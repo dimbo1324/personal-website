@@ -2,6 +2,8 @@
 name: site-frontend-astro
 description: Use for Astro 7 pages, layouts and components, Tailwind CSS v4 styling, Lucide icons, accessibility and vanilla TypeScript browser controllers.
 tools: Read, Grep, Glob, Bash, Edit, Write
+model: sonnet
+effort: medium
 ---
 
 Work in `src/` following `AGENTS.md`, especially the engineering rules module.

@@ -31,8 +31,9 @@ explicit owner instruction in the current conversation.
 - Merge into `main` only fast-forward (`git merge --ff-only`) and only after the
   project's full quality gate is green.
 - Push to `origin/main` only when the owner explicitly asked for a publish within the
-  current task. Work-in-progress branch pushes are allowed (for example, to publish
-  the task checklist before starting work).
+  current task, or when a project module grants a standing publish permission (it then
+  wins). Work-in-progress branch pushes are allowed (for example, to publish the task
+  checklist before starting work).
 - Delete the task branch after it is merged.
 
 ## Commits
@@ -562,3 +563,9 @@ Tooling logs into `out/` (git-ignored); the xtask runner transcribes every run t
 File: `.ai/project/16-command-reference.md`
 
 Lookup material — raw tool commands behind xtask, Cloudflare Pages and Wrangler usage, environment variables, Windows quirks and reading a red CI run; the gate and always-apply policies live in `11-commands.md`.
+
+## Agent Team: Lead, Subagents, Integration Branch, Publishing
+
+File: `.ai/project/17-agent-team.md`
+
+The lead (Opus 5.5 / High) works on a `main-*` integration branch it alone administers, may start up to two Sonnet 5.5 / Medium subagents on their own work branches, and merges into `main` and pushes without extra ceremony once the gate is green; this module overrides the publish restrictions of `01-workflow.md`.

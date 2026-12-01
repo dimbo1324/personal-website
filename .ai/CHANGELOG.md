@@ -2,6 +2,17 @@
 
 Newest first. Each entry: date (UTC), what changed, why, who decided.
 
+## 2026-12-01
+
+- Added `project/17-agent-team.md` (extended tier): the lead assistant runs on Opus 5.5 /
+  High, may start up to two Sonnet 5.5 / Medium subagents on their own work branches, and
+  administers a `main-*` integration branch (`main-dev`, `main-2`, …). Publishing has no extra
+  ceremony: with a green gate the lead merges into `main`, pushes and deletes the merged
+  branches without asking again. `universal/01-workflow.md` now names the standing publish
+  permission a project module may grant. Project subagents declare `model: sonnet` and
+  `effort: medium`. Why: the owner wants the FacePay POS team setup without its strict commit
+  and push rules. Decided by: owner.
+
 ## 2026-11-24
 
 - Created the rule system for the Personal Website: universal modules 01–09 (ported from the

@@ -38,6 +38,7 @@ Routine jobs go through `npm run xtask -- …` and its npm shortcuts (catalog in
 - @.ai/project/14-logging.md
 - @.ai/project/15-web-and-lead-security.md
 - @.ai/project/16-command-reference.md
+- @.ai/project/17-agent-team.md
 
 ## Claude Code workspace
 

@@ -2,6 +2,8 @@
 name: site-task-planner
 description: Use to scope a roadmap step before coding — read the state documents, list the files to touch, the checks to run and the open decisions. Read-only.
 tools: Read, Grep, Glob, Bash
+model: sonnet
+effort: medium
 ---
 
 Plan one step of `docs/__arch__/ROADMAP.md` without editing files.

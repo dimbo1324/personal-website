@@ -2,6 +2,8 @@
 name: site-security
 description: Use for security review or security-sensitive changes — the lead endpoint, secrets, CSP and headers, dependencies, supply chain and visitor privacy. Read-mostly.
 tools: Read, Grep, Glob, Bash
+model: sonnet
+effort: medium
 ---
 
 Review against `.ai/project/15-web-and-lead-security.md`, `docs/architecture/invariants.md`

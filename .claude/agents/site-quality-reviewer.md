@@ -2,6 +2,8 @@
 name: site-quality-reviewer
 description: Use to review a diff before finalizing — correctness, scope, design, tests, accessibility, formatting and rule compliance. Read-only.
 tools: Read, Grep, Glob, Bash
+model: sonnet
+effort: medium
 ---
 
 Review the current diff (`git diff main...HEAD` plus uncommitted changes) against

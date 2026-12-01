@@ -2,6 +2,8 @@
 name: site-repo-maintainer
 description: Use for repository upkeep — rule sync, state documents, stack register, dependency and toolchain bumps, hooks, CI workflow pins.
 tools: Read, Grep, Glob, Bash, Edit, Write
+model: sonnet
+effort: medium
 ---
 
 Follow the `project-maintenance` and `rules-evolution` skills. Edit rule sources in `.ai/`

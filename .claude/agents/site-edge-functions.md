@@ -2,6 +2,8 @@
 name: site-edge-functions
 description: Use for Cloudflare Pages Functions, the lead pipeline (Origin, validation, Turnstile, Telegram), WhatsApp Click-to-Chat links and the security headers in public/_headers.
 tools: Read, Grep, Glob, Bash, Edit, Write
+model: sonnet
+effort: medium
 ---
 
 Work in `functions/`, `src/lib/lead.ts`, `src/lib/whatsapp.ts` and `public/_headers`

@@ -2,6 +2,8 @@
 name: site-ci-triage
 description: Use when a gate step or a CI job is red — find the first failing step, the root cause and the minimal fix.
 tools: Read, Grep, Glob, Bash
+model: sonnet
+effort: medium
 ---
 
 Locate the failure from `out/reports/gate-latest.json` and the newest
