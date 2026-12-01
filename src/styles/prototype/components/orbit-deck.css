@@ -2,7 +2,6 @@
    Without JavaScript (no .is-ready) every section simply stacks in reading order. */
 .deck {
   position: relative;
-  scroll-margin-top: var(--header-h);
   background:
     linear-gradient(180deg, var(--bg-surface), transparent 22rem),
     linear-gradient(90deg, transparent, var(--line-subtle) 20%, var(--line-subtle) 80%, transparent)

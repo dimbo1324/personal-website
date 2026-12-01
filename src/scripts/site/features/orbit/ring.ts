@@ -8,6 +8,10 @@ export interface RingPosition {
 }
 
 export const WHEEL_MIN_DELTA = 24;
+
+/** Elements that own the arrow keys themselves: the page must not steal them. */
+export const ARROW_OWNERS =
+  "[role='dialog'],[role='slider'],[role='listbox'],[role='tablist'],[role='menu'],[role='grid'],[role='radiogroup']";
 export const SWIPE_MIN_PX = 56;
 
 export function normalizeIndex(value: number, count: number): number {
@@ -87,6 +91,23 @@ export function canScrollHorizontally(target: EventTarget | null, deltaX: number
         const canRight = deltaX > 0 && node.scrollLeft + node.clientWidth < node.scrollWidth - 1;
         const canLeft = deltaX < 0 && node.scrollLeft > 1;
         if (canRight || canLeft) return true;
+      }
+    }
+    node = node.parentElement;
+  }
+  return false;
+}
+
+/** True when an element under the pointer can still scroll vertically in that direction. */
+export function canScrollVertically(target: EventTarget | null, deltaY: number): boolean {
+  let node = target instanceof HTMLElement ? target : null;
+  while (node && node !== document.body && node !== document.documentElement) {
+    if (node.scrollHeight > node.clientHeight + 1) {
+      const { overflowY } = window.getComputedStyle(node);
+      if (overflowY === "auto" || overflowY === "scroll") {
+        const canDown = deltaY > 0 && node.scrollTop + node.clientHeight < node.scrollHeight - 1;
+        const canUp = deltaY < 0 && node.scrollTop > 1;
+        if (canDown || canUp) return true;
       }
     }
     node = node.parentElement;

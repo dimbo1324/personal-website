@@ -1,17 +1,13 @@
 import { Component } from "../../core/component";
 import { motion } from "../../core/motion";
 import type { OrbitDeck } from "./OrbitDeck";
-import { isEditableTarget } from "./ring";
+import { ARROW_OWNERS, isEditableTarget } from "./ring";
 
 interface OrbitNavigatorOptions {
   readonly decks: readonly OrbitDeck[];
   readonly onReveal?: (id: string) => void;
   readonly onMapKey?: () => void;
 }
-
-/** Elements that own the arrow keys themselves: the page must not steal them. */
-const ARROW_OWNERS =
-  "[role='dialog'],[role='slider'],[role='listbox'],[role='tablist'],[role='menu'],[role='grid'],[role='radiogroup']";
 
 /**
  * Page-level glue for the orbital decks: in-page links and the URL hash open the slide

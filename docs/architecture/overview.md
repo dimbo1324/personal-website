@@ -43,6 +43,10 @@ Ported from the FacePay POS operator console (`web/console`) and rebuilt in vani
   needle, arrow keys on the tablist, wheel and swipe; inactive slides are `hidden` + `inert`.
 - `features/orbit/OrbitNavigator.ts` — page glue: in-page links and the URL hash open the
   slide that holds their target, ← / → turn the deck in view, `M` opens the section map.
+- `features/orbit/scrollChain.ts` (pure rules) and `DeckScrollChain.ts` — the vertical reading
+  path runs through every slide: the wheel and the scroll keys stop at the end of a slide, then
+  turn the deck and show the next slide's start (upwards: the previous slide's end); the page
+  moves on only after the last slide. Touch scrolling stays native.
 - `features/orbit/SectionMap.ts` + `components/SectionMap.astro` — modal map of every section.
 - `features/chrome/chromePolicy.ts` (pure rules) and `AutoHideChrome.ts` — the header and the
   bottom dock fold away while reading and return near the screen edges, on a scroll up and on
@@ -99,7 +103,7 @@ hooks in `.githooks/` call it (format on commit, message check, quick gate on pu
 
 ## Tests
 
-Vitest: `orbit-ring`, `orbit-deck` (deck and navigator), `chrome` (chrome policy,
+Vitest: `orbit-ring`, `orbit-deck` (deck and navigator), `scroll-chain`, `chrome` (chrome policy,
 auto-hide, dock label, section map, deck-aware scroll spy), `whatsapp`, `phone-reveal`, `env`, `i18n-parity`, `lead-validation`,
 `lead-handler` (fake `fetch`, success and every failing step), `lead-notifier`
 (stub notifier, factory), `request-gateways` (demo gateway) and `xtask`

@@ -5,6 +5,7 @@ import { MobileMenu } from "../../features/nav/MobileMenu";
 import { ScrollTopButton } from "../../features/scroll/ScrollTopButton";
 import { OrbitDeck } from "../../features/orbit/OrbitDeck";
 import { OrbitNavigator } from "../../features/orbit/OrbitNavigator";
+import { DeckScrollChain } from "../../features/orbit/DeckScrollChain";
 import { SectionMap } from "../../features/orbit/SectionMap";
 import type { AppContext } from "../types";
 
@@ -12,7 +13,8 @@ const NAV_ALIASES = Object.freeze({ request: "contact" });
 
 /**
  * Two axes of movement: the page scrolls down through its chapters (the direct children
- * of <main>), and the orbital decks turn sideways between the sections they hold. Also
+ * of <main>), and the orbital decks turn sideways between the sections they hold. The wheel
+ * and the scroll keys walk through every slide of a deck before the page moves on. Also
  * wires the desktop nav, the mobile drawer, the section map and back-to-top.
  */
 export function initNavigation({ use, dispose, store, scroll, i18n }: AppContext): void {
@@ -47,6 +49,8 @@ export function initNavigation({ use, dispose, store, scroll, i18n }: AppContext
         ...(map ? { onMapKey: () => map.toggle() } : {}),
       }),
   );
+
+  use(document.documentElement, (root) => new DeckScrollChain(root, { decks }));
 
   use(
     document.querySelector<HTMLElement>(".site-nav"),
