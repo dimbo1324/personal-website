@@ -23,7 +23,6 @@
 /* ---------- components ---------- */
 @import url("./prototype/components/icon.css") layer(proto-components);
 @import url("./prototype/components/button.css") layer(proto-components);
-@import url("./prototype/components/pill-button.css") layer(proto-components);
 @import url("./prototype/components/badge.css") layer(proto-components);
 @import url("./prototype/components/chip.css") layer(proto-components);
 @import url("./prototype/components/concept-badge.css") layer(proto-components);
@@ -60,6 +59,9 @@
 @import url("./prototype/components/theater.css") layer(proto-components);
 @import url("./prototype/components/scroll-progress.css") layer(proto-components);
 @import url("./prototype/components/scroll-top.css") layer(proto-components);
+@import url("./prototype/components/orbit-deck.css") layer(proto-components);
+@import url("./prototype/components/dock.css") layer(proto-components);
+@import url("./prototype/components/section-map.css") layer(proto-components);
 @import url("./prototype/components/toast.css") layer(proto-components);
 @import url("./prototype/components/file-guard.css") layer(proto-components);
 

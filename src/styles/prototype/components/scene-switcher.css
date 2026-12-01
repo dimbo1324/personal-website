@@ -72,3 +72,16 @@
     align-items: stretch;
   }
 }
+
+/* quiet until wanted: the scene switch appears when the pointer or focus reaches the reel */
+@media (hover: hover) and (pointer: fine) {
+  .hero__visual .scene-switcher {
+    transition:
+      opacity var(--dur-base) ease,
+      transform var(--dur-base) var(--ease-out);
+  }
+  .hero__visual:not(:hover):not(:focus-within) .scene-switcher {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}

@@ -1,29 +1,18 @@
+/* Back-to-top, docked: the ring around the arrow fills with the page progress. */
 .scroll-top {
-  position: fixed;
-  right: clamp(1rem, 2.4vw, 2rem);
-  bottom: clamp(1rem, 2.4vw, 2rem);
-  z-index: var(--z-floating);
+  position: relative;
   display: grid;
   place-items: center;
-  width: 3.25rem;
-  height: 3.25rem;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 50%;
-  background: var(--bg-elevated);
-  box-shadow: var(--shadow-card);
   color: var(--accent);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(14px);
   transition:
-    opacity var(--dur-base) var(--ease-out),
-    visibility var(--dur-base),
-    transform var(--dur-base) var(--ease-out),
-    background-color var(--dur-fast) ease;
+    background-color var(--dur-fast) ease,
+    opacity var(--dur-base) ease;
 }
-.scroll-top.is-visible {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
+.scroll-top:not(.is-visible) {
+  opacity: 0.55;
 }
 .scroll-top:hover {
   background: var(--bg-hover);
@@ -40,17 +29,11 @@
 .scroll-top__track {
   fill: none;
   stroke: var(--line-subtle);
-  stroke-width: 1.8;
+  stroke-width: 2.4;
 }
 .scroll-top__progress {
   fill: none;
   stroke: var(--accent);
-  stroke-width: 2.2;
+  stroke-width: 2.8;
   stroke-linecap: round;
-}
-
-/* hidden while a full-screen layer (menu, lightbox) holds the scroll lock */
-.is-scroll-locked .scroll-top {
-  opacity: 0;
-  visibility: hidden;
 }

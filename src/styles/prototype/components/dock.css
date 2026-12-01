@@ -1,0 +1,127 @@
+/* The dock — a floating glass bar at the bottom: back-to-top with the page progress ring,
+   "you are here", the section map, the ACS widget and the pin. It folds away with the
+   header (see AutoHideChrome) and never covers the first screen. */
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(0.75rem, 2vw, 1.25rem);
+  z-index: var(--z-floating);
+  max-width: calc(100% - 1.5rem);
+  transform: translate(-50%, calc(100% + 2rem));
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform var(--dur-slow) var(--ease-out),
+    opacity var(--dur-base) ease,
+    visibility var(--dur-slow);
+}
+[data-dock="shown"] .dock {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  visibility: visible;
+}
+.is-scroll-locked .dock {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.dock__inner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.45rem 0.35rem 0.35rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-glass);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+}
+
+.dock__label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 7.5rem;
+  padding-inline: 0.25rem;
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dock__index {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--accent);
+}
+
+.dock__sep {
+  align-self: stretch;
+  width: 1px;
+  margin-block: 0.35rem;
+  background: var(--line-subtle);
+}
+
+.dock__button,
+.dock__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 2.25rem;
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
+}
+.dock__button {
+  padding-inline: 0.7rem;
+}
+.dock__icon {
+  width: 2.25rem;
+}
+.dock__button:hover,
+.dock__icon:hover {
+  border-color: var(--line-strong);
+  color: var(--text-primary);
+}
+.dock__kbd {
+  padding: 0 0.3rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  font-family: inherit;
+  color: var(--text-muted);
+}
+
+.dock__icon[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  background: var(--tint-accent);
+  color: var(--accent);
+}
+.dock__pin-on,
+.dock__icon[aria-pressed="true"] .dock__pin-off {
+  display: none;
+}
+.dock__icon[aria-pressed="true"] .dock__pin-on {
+  display: inline-block;
+}
+
+@media (max-width: 640px) {
+  .dock__button-label,
+  .dock__kbd,
+  .dock__sep {
+    display: none;
+  }
+  .dock__label {
+    min-width: 0;
+  }
+}

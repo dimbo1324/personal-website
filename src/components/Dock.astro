@@ -1,0 +1,83 @@
+---
+import Icon from "./Icon.astro";
+import { SECTIONS } from "./sections";
+---
+
+<div class="dock" data-js="dock">
+  <div class="dock__inner">
+    <button
+      data-i18n-attr="aria-label:ui.scroll-to-top"
+      type="button"
+      class="scroll-top"
+      data-js="scroll-top"
+      aria-label="Scroll to top"
+    >
+      <svg class="scroll-top__ring" viewBox="0 0 52 52" aria-hidden="true">
+        <circle class="scroll-top__track" cx="26" cy="26" r="24"></circle>
+        <circle class="scroll-top__progress" data-js="scroll-ring" cx="26" cy="26" r="24"></circle>
+      </svg>
+      <Icon name="arrow-up" class="icon scroll-top__arrow" />
+    </button>
+
+    <span class="dock__label" data-js="dock-label" aria-live="polite">
+      <span class="dock__index" data-dock-index aria-hidden="true">
+        00
+      </span>
+      {SECTIONS.map((section, index) => (
+        <span
+          class="dock__title"
+          data-dock-section={section.id}
+          data-dock-index={section.index}
+          data-i18n={section.key}
+          hidden={index !== 0}
+        >
+          {section.label}
+        </span>
+      ))}
+    </span>
+
+    <span class="dock__sep" aria-hidden="true"></span>
+
+    <button
+      type="button"
+      class="dock__button"
+      data-js="map-open"
+      aria-haspopup="dialog"
+      aria-controls="section-map"
+      aria-expanded="false"
+    >
+      <Icon name="map" size="sm" />
+      <span class="dock__button-label" data-i18n="dock.map">
+        Map
+      </span>
+      <kbd class="dock__kbd" aria-hidden="true">
+        M
+      </kbd>
+    </button>
+
+    <button
+      type="button"
+      class="dock__button"
+      data-js="open-widget"
+      title="Open the interactive ACS widget"
+      data-i18n-attr="title:header.open-the-interactive-acs-widget"
+    >
+      <span class="live-dot" aria-hidden="true"></span>
+      <Icon name="cpu" size="sm" />
+      <span class="dock__button-label" data-i18n="header.acs-widget">
+        ACS Widget
+      </span>
+    </button>
+
+    <button
+      type="button"
+      class="dock__icon"
+      data-js="chrome-pin"
+      aria-pressed="false"
+      aria-label="Keep the bars on screen"
+    >
+      <Icon name="pin-off" size="sm" class="icon dock__pin-off" />
+      <Icon name="pin" size="sm" class="icon dock__pin-on" />
+    </button>
+  </div>
+</div>

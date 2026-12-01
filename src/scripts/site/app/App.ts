@@ -6,6 +6,7 @@ import type { AppContext, InitModule } from "./types";
 import { initI18n } from "./modules/initI18n";
 import { initHeader } from "./modules/initHeader";
 import { initNavigation } from "./modules/initNavigation";
+import { initChrome } from "./modules/initChrome";
 import { initHero } from "./modules/initHero";
 import { initReel } from "./modules/initReel";
 import { initUtilities } from "./modules/initUtilities";
@@ -18,11 +19,12 @@ import { initRequest } from "./modules/initRequest";
 import { initFooter } from "./modules/initFooter";
 /** Composition root: creates shared services and wires every feature module. */
 export class App {
-  /** The first screen: header, navigation, hero, reel. */
+  /** The first screen: header, navigation, chrome, hero, reel. */
   static readonly CRITICAL: readonly InitModule[] = Object.freeze([
     initI18n,
     initHeader,
     initNavigation,
+    initChrome,
     initHero,
     initReel,
     initUtilities,

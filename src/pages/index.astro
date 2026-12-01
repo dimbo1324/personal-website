@@ -11,6 +11,19 @@ import Request from "../components/Request.astro";
 import Footer from "../components/Footer.astro";
 import ScadaWindow from "../components/ScadaWindow.astro";
 import FloatingUi from "../components/FloatingUi.astro";
+import OrbitDeck from "../components/OrbitDeck.astro";
+import Dock from "../components/Dock.astro";
+import SectionMap from "../components/SectionMap.astro";
+
+const workSlides = [
+  { id: "telemetry", index: "01", key: "nav.telemetry", label: "Telemetry" },
+  { id: "cases", index: "02", key: "nav.cases", label: "Cases" },
+  { id: "gallery", index: "03", key: "nav.gallery", label: "Gallery" },
+];
+const reachSlides = [
+  { id: "contact", index: "05", key: "nav.contact", label: "Contact" },
+  { id: "request", index: "06", key: "map.request", label: "Request" },
+];
 ---
 
 <BaseLayout>
@@ -27,12 +40,26 @@ import FloatingUi from "../components/FloatingUi.astro";
   <div class="page-flow" data-js="page-flow">
     <main id="main">
       <Hero />
-      <Telemetry />
-      <Cases />
-      <Gallery />
+      <OrbitDeck
+        name="work"
+        label="Work: telemetry, cases and gallery"
+        labelKey="orbit.work"
+        slides={workSlides}
+      >
+        <Telemetry />
+        <Cases />
+        <Gallery />
+      </OrbitDeck>
       <Dossier />
-      <Contact />
-      <Request />
+      <OrbitDeck
+        name="reach"
+        label="Contact and request"
+        labelKey="orbit.reach"
+        slides={reachSlides}
+      >
+        <Contact />
+        <Request />
+      </OrbitDeck>
     </main>
 
     <Footer />
@@ -40,4 +67,6 @@ import FloatingUi from "../components/FloatingUi.astro";
 
   <ScadaWindow />
   <FloatingUi />
+  <Dock />
+  <SectionMap />
 </BaseLayout>
