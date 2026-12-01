@@ -29,3 +29,8 @@ Changing an entry here requires the owner's explicit approval (see
     rebuildable, enforced by the gate.
 12. **Commercially usable dependencies only** (MIT, ISC, Apache-2.0, BSD), recorded in
     `docs/__arch__/sources.md`.
+13. **Inline whitespace survives the build:** `compressHTML: false` in `astro.config.mjs`.
+    The markup separates inline words by line breaks ("Case Studies."); compression glues
+    them together. Guarded by `tests/astro-config.test.ts`.
+14. **Proper names and language codes are `translate="no"`** (brand, hero name, the EN / ES /
+    RU switch): browser translators otherwise "translate" `ES` as the Spanish word "es".
