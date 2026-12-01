@@ -84,4 +84,34 @@ describe("ThemeToggle", () => {
 
     toggle.destroy();
   });
+
+  it("lands on the right theme after a quick double click during a view transition", () => {
+    setBody('<button data-js="theme-toggle"></button>');
+    const root = document.querySelector<HTMLButtonElement>("[data-js=theme-toggle]");
+    if (!root) throw new Error("missing fixture");
+    const pending: (() => void)[] = [];
+    const ready = Promise.resolve();
+    Object.defineProperty(document, "startViewTransition", {
+      configurable: true,
+      value: (update: () => void) => {
+        pending.push(update);
+        return { ready };
+      },
+    });
+    theme.start();
+    const toggle = new ThemeToggle(root, theme, store, i18n).mount();
+
+    root.click();
+    root.click();
+    expect(store.get("theme")).toBe("dark");
+    for (const update of pending.splice(0)) update();
+    expect(store.get("theme")).toBe("dark");
+
+    root.click();
+    for (const update of pending.splice(0)) update();
+    expect(store.get("theme")).toBe("light");
+
+    toggle.destroy();
+    delete (document as { startViewTransition?: unknown }).startViewTransition;
+  });
 });

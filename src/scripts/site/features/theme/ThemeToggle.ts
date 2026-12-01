@@ -4,7 +4,7 @@ import { motion } from "../../core/motion";
 import { Component } from "../../core/component";
 import type { I18nService } from "../../i18n/service";
 import { ThemeTransition } from "./ThemeTransition";
-import type { ThemeService } from "./ThemeService";
+import type { Theme, ThemeService } from "./ThemeService";
 
 /**
  * The orb in the header. Owns its click choreography
@@ -17,6 +17,8 @@ export class ThemeToggle extends Component<HTMLButtonElement> {
   readonly #themeService: ThemeService;
   readonly #transition = new ThemeTransition();
   #timer = 0;
+  /** The theme the latest click asked for while a view transition has not applied it yet. */
+  #intended: Theme | null = null;
   readonly #store: Store<AppState>;
   readonly #i18n: I18nService;
 
@@ -44,9 +46,16 @@ export class ThemeToggle extends Component<HTMLButtonElement> {
   }
 
   #toggle(event: MouseEvent): void {
-    const next = this.#themeService.next;
+    // A view transition applies the change later, so a quick second click must flip the
+    // theme the first click asked for, not the one still on screen.
+    const base = this.#intended ?? this.#themeService.current;
+    const next: Theme = base === "dark" ? "light" : "dark";
+    this.#intended = next;
     this.#playChoreography(next === "light" ? "to-light" : "to-dark");
-    this.#transition.run(() => this.#themeService.set(next), this.#originOf(event));
+    this.#transition.run(() => {
+      this.#themeService.set(next);
+      if (this.#intended === next) this.#intended = null;
+    }, this.#originOf(event));
   }
 
   #originOf(event: MouseEvent): { readonly x: number; readonly y: number } {
