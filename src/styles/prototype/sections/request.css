@@ -179,7 +179,7 @@
 
 @media (max-width: 1024px) {
   .request-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .request-intro {
     position: static;

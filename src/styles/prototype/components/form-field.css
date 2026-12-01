@@ -193,6 +193,6 @@
 @media (max-width: 720px) {
   .form-grid--2,
   .form-grid--3 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
