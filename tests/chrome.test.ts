@@ -28,7 +28,7 @@ const i18n = new I18nService({ dictionaries: { en, es, ru }, initial: "en" });
 type FakeScroll = ScrollService & { move(y: number): void };
 
 function fakeScroll(y = 0): FakeScroll {
-  const state: ScrollState = { y, progress: 0, viewportHeight: 800 };
+  let state: ScrollState = { y, progress: 0, viewportHeight: 800 };
   const listeners = new Set<(value: ScrollState) => void>();
   return {
     get state() {
@@ -40,7 +40,7 @@ function fakeScroll(y = 0): FakeScroll {
       return () => listeners.delete(callback);
     },
     move(next: number): void {
-      state.y = next;
+      state = { ...state, y: next };
       for (const listener of listeners) listener(state);
     },
   } as unknown as FakeScroll;
