@@ -48,6 +48,8 @@ interface OpenOptions {
 export class Theater extends Component<HTMLElement> {
   static readonly OPEN_MS = 760;
   static readonly CLOSE_MS = 560;
+  /** Extra time the close waits for its animation before finishing anyway. */
+  static readonly CLOSE_GRACE_MS = 250;
 
   readonly #el: TheaterElements;
   readonly #playlist: TheaterPlaylist;
@@ -132,7 +134,17 @@ export class Theater extends Component<HTMLElement> {
     this.#player.pause();
 
     const target = this.#sourceRect ?? this.#hooks.sourceRect?.() ?? null;
-    const finish = (): void => this.#finishClose();
+    // The animation's promise never settles while the tab is not painting (background tab,
+    // hidden pane), which would leave the page inert; a timer finishes the close regardless.
+    let done = false;
+    const finish = (): void => {
+      if (done) return;
+      done = true;
+      window.clearTimeout(guard);
+      if (this.#open) unlockScroll();
+      else this.#finishClose();
+    };
+    const guard = window.setTimeout(finish, Theater.CLOSE_MS + Theater.CLOSE_GRACE_MS);
 
     if (target && !motion.reduced && this.#playlist.current?.type === "video") {
       const animation = flipFromRect(this.#el.stage, target, {

@@ -173,6 +173,82 @@ describe("Theater", () => {
   });
 });
 
+describe("Theater closing a video", () => {
+  it("finishes the close even when the animation never settles", () => {
+    vi.useFakeTimers();
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = vi.fn(
+      () => ({ finished: new Promise(() => undefined), cancel: vi.fn() }) as unknown as Animation,
+    );
+    setBody(`
+      <div data-js="theater">
+        <div data-js="backdrop"></div><div data-js="stage"><video></video><img /></div>
+        <button data-js="close"></button><button data-js="prev"></button><button data-js="next"></button>
+        <span data-js="title"></span><p data-js="caption"></p><span data-js="counter"></span>
+        <span data-js="concept"></span><ul data-js="rail"></ul>
+        <div data-js="controls"><button data-js="play"><svg><use data-js="icon"></use></svg></button>
+        <div data-js="progress"><span data-js="fill"></span></div><span data-js="time"></span></div>
+      </div>
+      <main id="page"></main>
+    `);
+    const get = (name: string): HTMLElement => {
+      const element = document.querySelector<HTMLElement>(`[data-js="${name}"]`);
+      if (!element) throw new Error(`missing ${name}`);
+      return element;
+    };
+    const video = get("stage").querySelector("video") as HTMLVideoElement;
+    video.pause = vi.fn();
+    video.play = vi.fn(() => Promise.resolve());
+    const player = new TheaterPlayer(
+      video,
+      {
+        controls: get("controls"),
+        play: get("play") as HTMLButtonElement,
+        playIcon: get("icon") as unknown as SVGUseElement,
+        progress: get("progress"),
+        fill: get("fill"),
+        time: get("time"),
+      },
+      i18n,
+    );
+    const page = document.getElementById("page") as HTMLElement;
+    const theater = new Theater(get("theater"), {
+      playlist: new TheaterPlaylist([clip], []),
+      player,
+      i18n,
+      background: [page],
+      elements: {
+        stage: get("stage"),
+        image: get("stage").querySelector("img") as HTMLImageElement,
+        title: get("title"),
+        caption: get("caption"),
+        concept: get("concept"),
+        counter: get("counter"),
+        rail: get("rail"),
+        close: get("close") as HTMLButtonElement,
+        backdrop: get("backdrop"),
+        prev: get("prev") as HTMLButtonElement,
+        next: get("next") as HTMLButtonElement,
+      },
+      hooks: { sourceRect: () => new DOMRect(0, 0, 100, 60) },
+    }).mount();
+
+    theater.open({});
+    expect(page.inert).toBe(true);
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(get("theater").getAttribute("aria-hidden")).toBe("false");
+
+    vi.advanceTimersByTime(Theater.CLOSE_MS + Theater.CLOSE_GRACE_MS);
+    expect(get("theater").getAttribute("aria-hidden")).toBe("true");
+    expect(page.inert).toBe(false);
+    expect(document.body.classList.contains("is-scroll-locked")).toBe(false);
+
+    theater.destroy();
+    Element.prototype.animate = animate;
+    vi.useRealTimers();
+  });
+});
+
 describe("TheaterLauncher", () => {
   it("launches on click and on keyboard activation", () => {
     setBody('<div data-js="frame" role="button"><span data-js="dwell"></span></div>');
