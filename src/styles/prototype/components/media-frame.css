@@ -190,9 +190,10 @@
   opacity: 1;
 }
 
+/* centred in the screen, clear of the corner badges (concept, counters) */
 .media-frame__dwell {
   position: absolute;
-  top: 1.7rem;
+  top: 50%;
   left: 50%;
   z-index: 5;
   display: inline-flex;
@@ -210,15 +211,16 @@
   white-space: nowrap;
   color: #f3f4fc;
   opacity: 0;
-  transform: translate(-50%, -6px);
+  transform: translate(-50%, calc(-50% + 6px));
   transition:
     opacity var(--dur-base) ease,
     transform var(--dur-base) var(--ease-out);
+  pointer-events: none;
 }
 .media-frame__dwell .icon {
   color: #4fe0c0;
 }
 .media-frame.is-dwelling .media-frame__dwell {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translate(-50%, -50%);
 }

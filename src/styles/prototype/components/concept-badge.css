@@ -22,9 +22,10 @@
   display: none;
 }
 
+/* sits under the reel's progress segments (top 0.85rem, 3px high), not on them */
 .media-frame__concept {
   position: absolute;
-  top: 0.75rem;
+  top: 1.6rem;
   left: 0.75rem;
   z-index: 4;
 }
