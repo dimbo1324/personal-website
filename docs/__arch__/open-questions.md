@@ -25,3 +25,8 @@
 
 1. Скрипты установки `esbuild` и `workerd` npm может блокировать до одобрения
    (`npm install-scripts approve <pkg>`); при проблемах см. `16-command-reference.md`.
+2. Сборка Astro не запускается внутри worktree Claude Code (`.claude/worktrees/…` лежит внутри
+   основного checkout): Vite находит родительский `tsconfig.json`, рядом с которым нет
+   `node_modules`, и падает с `Tsconfig not found astro/tsconfigs/strict`. В чистом клоне и в CI
+   всё собирается. Обход: гейт запускать в отдельном worktree вне репозитория
+   (`git worktree add --detach <путь вне репо> main-dev`, затем `npm ci` и `npm run gate`).

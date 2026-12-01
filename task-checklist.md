@@ -11,38 +11,44 @@ finish with a merge into `main`, a push and the removal of every work branch.
 
 ## Preparation
 
-- [ ] Orientation ritual; reference console studied (palette, orbital ring, chrome folds)
-- [ ] Integration branch `main-dev` from up-to-date `main`; this checklist committed first
+- [+] Orientation ritual; reference console studied (palette, orbital ring, chrome folds)
+- [+] Integration branch `main-dev` from up-to-date `main`; this checklist committed first
 
 ## Assistant team rules
 
-- [ ] Project module for agent modes: Opus 5.5 / High lead, up to two Sonnet 5.5 / Medium
-      subagents, `main-*` integration branch, easy merge and push (owner decision)
-- [ ] Project subagents default to Sonnet / medium; project settings default the lead to Opus
-- [ ] Changelog, decisions log, `npm run sync-agents`
+- [+] Project module for agent modes: Opus 5.5 / High lead, up to two Sonnet 5.5 / Medium
+  subagents, `main-*` integration branch, easy merge and push (owner decision)
+- [+] Project subagents default to Sonnet / medium
+- [-] Project settings defaulting the lead to Opus: not done — an assistant may not edit its own
+  permission settings; the owner can set `"model": "opus"` in `.claude/settings.json`
+- [+] Changelog, decisions log, `npm run sync-agents`
 
 ## Palette and themes
 
-- [ ] Dark "Indigo Petrol": near-black indigo base, navy raised layers, petrol-green accent,
-      sky-blue secondary; light "Daylight": classic bright surfaces, navy text
-- [ ] Theme-colour meta, hero scrim and hover-laser colours follow the new palette
-- [ ] Console atmosphere: masked micro-grid backdrop
+- [+] Dark "Indigo Petrol": near-black indigo base, navy raised layers, petrol-green accent,
+  sky-blue secondary; light "Daylight": classic bright surfaces, navy text
+- [+] Theme-colour meta, hero scrim and hover-laser colours follow the new palette
+- [+] Console atmosphere: masked micro-grid backdrop
 
 ## Navigation and decluttering
 
-- [ ] Orbital decks: sections grouped into horizontal rings inside the vertical page
-      (wings, compass, tabs, arrow keys, horizontal wheel and touch swipe, wrap-around)
-- [ ] Section map overlay (`M`), deep links and nav links activate the right slide
-- [ ] Auto-hiding chrome: header and bottom dock fold away while reading, return near the
-      screen edges, on scroll-up and on focus; pin toggle persisted
-- [ ] Less clutter: duplicate header widget pill and standalone scroll-top button folded into
-      the dock; secondary hero controls appear on hover
-- [ ] EN / ES / RU strings for every new control
+- [+] Orbital decks: sections grouped into horizontal rings inside the vertical page
+  (wings, compass, tabs, arrow keys, horizontal wheel and touch swipe, wrap-around)
+- [+] Section map overlay (`M`), deep links and nav links activate the right slide
+- [+] Auto-hiding chrome: header and bottom dock fold away while reading, return near the
+  screen edges, on scroll-up and on focus; pin toggle persisted
+- [+] Less clutter: duplicate header widget pill and standalone scroll-top button folded into
+  the dock; secondary hero controls appear on hover
+- [+] EN / ES / RU strings for every new control
 
 ## Verification and completion
 
-- [ ] Unit tests for the ring maths, the chrome visibility rules, the deck controller and the
-      updated scroll spy
-- [ ] `npm run gate` green; dev build checked
-- [ ] Architecture overview and roadmap updated
-- [ ] Merge `main-dev` into `main`, push, delete work branches
+- [+] Unit tests for the ring maths, the chrome visibility rules, the deck controller and the
+  updated scroll spy
+- [+] `npm run gate` green (all 8 stages, 207 tests); built site checked in headless Edge in
+  both themes and on mobile. Note: inside `.claude/worktrees/` the Astro build cannot run
+  (Vite picks up the parent checkout's tsconfig), so the gate ran in a detached worktree
+  outside the repository; the in-app browser pane did not respond
+- [+] Architecture overview and roadmap updated
+- [+] Merge `main-dev` into `main`, push, delete work branches; Dependabot switched off and its
+  pull request closed with its branch (owner's word)
