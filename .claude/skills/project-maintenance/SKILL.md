@@ -12,7 +12,7 @@ description: Use for periodic upkeep — toolchain and dependency bumps, doctor 
    Tailwind, ESLint and Prettier plugins, Vitest, Wrangler); full gate green. Update
    `docs/__arch__/sources.md` for every changed version.
 4. GitHub Actions: pins in `.github/workflows/` stay full commit SHAs with the tag in a
-   comment; Dependabot moves both.
+   comment; bump both together during this maintenance pass (no Dependabot).
 5. Documents: compare `docs/architecture/overview.md`, `README.md` and
    `docs/__arch__/ROADMAP.md` with the code; fix drift.
 6. `out/` is disposable: delete it freely when it grows; nothing in it is a source.

@@ -1,6 +1,6 @@
 # CI runs the same `npm run gate` developers run locally, so a green local gate and a green
 # CI mean the same thing. Every action is pinned to a full commit SHA with its release tag
-# in a trailing comment; Dependabot moves both together.
+# in a trailing comment; maintenance bumps both together (Dependabot is off).
 # Deployment is done by Cloudflare Pages connected to this repository, not by this workflow.
 
 name: CI
