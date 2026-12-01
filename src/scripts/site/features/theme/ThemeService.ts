@@ -13,8 +13,8 @@ export interface ThemeStore {
 }
 
 const META_COLORS: Readonly<Record<Theme, string>> = Object.freeze({
-  dark: "#0a1114",
-  light: "#f3f7f7",
+  dark: "#07061a",
+  light: "#f7f8fb",
 });
 
 /**

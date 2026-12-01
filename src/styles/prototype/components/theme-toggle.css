@@ -188,7 +188,7 @@
   --burst-color: var(--amber);
 }
 .theme-toggle.is-to-dark {
-  --burst-color: #34d6b6;
+  --burst-color: #4fe0c0;
 }
 .theme-toggle.is-switching .theme-toggle__burst {
   animation: orb-burst 720ms var(--ease-out) both;

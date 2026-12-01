@@ -43,11 +43,11 @@ export class PrintHead {
     const glow = context.createRadialGradient(x, yc, 0, x, yc, radius);
     glow.addColorStop(
       0,
-      isDark ? `rgba(52, 214, 182, ${0.16 * alpha})` : `rgba(11, 122, 102, ${0.1 * alpha})`,
+      isDark ? `rgba(79, 224, 192, ${0.16 * alpha})` : `rgba(11, 122, 102, ${0.1 * alpha})`,
     );
     glow.addColorStop(
       0.5,
-      isDark ? `rgba(242, 153, 74, ${0.04 * alpha})` : `rgba(180, 83, 9, ${0.03 * alpha})`,
+      isDark ? `rgba(242, 166, 90, ${0.04 * alpha})` : `rgba(180, 83, 9, ${0.03 * alpha})`,
     );
     glow.addColorStop(1, "rgba(0, 0, 0, 0)");
     context.fillStyle = glow;

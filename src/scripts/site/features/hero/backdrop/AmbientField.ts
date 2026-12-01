@@ -48,9 +48,9 @@ export class AmbientField {
       const edge = Math.min(1, dot.x / 80, (width - dot.x) / 80);
       const alpha = Math.max(0, dot.alpha * edge).toFixed(3);
       context.fillStyle = dot.amber
-        ? `rgba(242, 153, 74, ${alpha})`
+        ? `rgba(242, 166, 90, ${alpha})`
         : isDark
-          ? `rgba(52, 214, 182, ${alpha})`
+          ? `rgba(79, 224, 192, ${alpha})`
           : `rgba(11, 122, 102, ${alpha})`;
       context.beginPath();
       context.arc(dot.x, y, dot.radius, 0, Math.PI * 2);

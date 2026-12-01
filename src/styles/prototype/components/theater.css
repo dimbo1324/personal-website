@@ -14,14 +14,14 @@
   visibility: hidden;
   pointer-events: none;
 
-  --text-primary: #f2f6f7;
-  --text-secondary: #bdd0d6;
-  --text-muted: #8aa3ad;
-  --line-subtle: rgba(154, 194, 200, 0.14);
-  --line-strong: rgba(154, 194, 200, 0.3);
-  --bg-glass: rgba(10, 17, 20, 0.6);
-  --accent: #24b89b;
-  --tint-accent: rgba(36, 184, 155, 0.14);
+  --text-primary: #f3f4fc;
+  --text-secondary: #c9cfee;
+  --text-muted: #8f93bd;
+  --line-subtle: rgba(162, 190, 235, 0.14);
+  --line-strong: rgba(162, 190, 235, 0.3);
+  --bg-glass: rgba(9, 8, 30, 0.6);
+  --accent: #2cc5a5;
+  --tint-accent: rgba(44, 197, 165, 0.14);
 }
 .theater.is-open {
   visibility: visible;
@@ -32,12 +32,12 @@
   position: fixed;
   inset: 0;
   background:
-    radial-gradient(ellipse 70% 55% at 50% 35%, rgba(36, 184, 155, 0.1), transparent 70%),
+    radial-gradient(ellipse 70% 55% at 50% 35%, rgba(44, 197, 165, 0.1), transparent 70%),
     linear-gradient(
       180deg,
-      rgba(4, 8, 10, 0.72) 0%,
-      rgba(4, 8, 10, 0.42) 45%,
-      rgba(4, 8, 10, 0.78) 100%
+      rgba(5, 4, 18, 0.72) 0%,
+      rgba(5, 4, 18, 0.42) 45%,
+      rgba(5, 4, 18, 0.78) 100%
     );
   opacity: 0;
   transition: opacity 500ms var(--ease-out);
@@ -126,7 +126,7 @@
   margin-inline: auto;
   overflow: hidden;
   border-radius: var(--radius-lg);
-  background: #05090b;
+  background: #050412;
   box-shadow:
     0 40px 120px rgba(0, 0, 0, 0.65),
     0 0 0 1px var(--line-strong);
@@ -146,7 +146,7 @@
 }
 .theater__image {
   object-fit: contain;
-  background: radial-gradient(ellipse at center, #10191d, #05090b);
+  background: radial-gradient(ellipse at center, #120f38, #050412);
   animation: theater-media-in 420ms var(--ease-out);
 }
 
@@ -167,7 +167,7 @@
   height: 2.75rem;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(5, 9, 11, 0.55);
+  background: rgba(5, 4, 18, 0.55);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: #ffffff;
@@ -189,8 +189,8 @@
   opacity: 1;
 }
 .theater__nav:hover {
-  border-color: #34d6b6;
-  color: #34d6b6;
+  border-color: #4fe0c0;
+  color: #4fe0c0;
 }
 
 .theater__controls {
@@ -204,7 +204,7 @@
   gap: var(--space-3);
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-pill);
-  background: rgba(5, 9, 11, 0.62);
+  background: rgba(5, 4, 18, 0.62);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   transition: opacity var(--dur-base) ease;
@@ -220,12 +220,12 @@
   height: 2rem;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #24b89b;
+  background: #2cc5a5;
   color: #061311;
   transition: background-color var(--dur-fast) ease;
 }
 .theater__play:hover {
-  background: #34d6b6;
+  background: #4fe0c0;
 }
 .theater__play .icon {
   width: 0.95rem;
@@ -246,7 +246,7 @@
   inset: 0 auto 0 0;
   width: 0;
   border-radius: inherit;
-  background: linear-gradient(90deg, #24b89b, #f2994a);
+  background: linear-gradient(90deg, #2cc5a5, #f2a65a);
 }
 
 .theater__time {
@@ -296,7 +296,7 @@
   overflow: hidden;
   border-radius: var(--radius-sm);
   border: 1.5px solid transparent;
-  background: #0d161a;
+  background: #0b0a22;
   scroll-snap-align: start;
   opacity: 0.62;
   transition:
@@ -313,7 +313,7 @@
 }
 .theater-thumb.is-pending {
   background:
-    radial-gradient(rgba(52, 214, 182, 0.18) 1px, transparent 1px) 0 0 / 10px 10px,
+    radial-gradient(rgba(79, 224, 192, 0.18) 1px, transparent 1px) 0 0 / 10px 10px,
     linear-gradient(160deg, #17272d, #0e171b);
 }
 .theater-thumb.is-fallback img {
@@ -321,7 +321,7 @@
 }
 .theater-thumb.is-fallback {
   background:
-    radial-gradient(rgba(154, 194, 200, 0.12) 1px, transparent 1px) 0 0 / 10px 10px,
+    radial-gradient(rgba(162, 190, 235, 0.12) 1px, transparent 1px) 0 0 / 10px 10px,
     linear-gradient(160deg, #17272d, #0e171b);
 }
 .theater-thumb:hover {
@@ -329,19 +329,19 @@
 }
 .theater-thumb.is-active {
   opacity: 1;
-  border-color: #34d6b6;
+  border-color: #4fe0c0;
 }
 .theater-thumb__label {
   position: absolute;
   inset: auto 0 0;
   padding: 1.2rem 0.5rem 0.35rem;
-  background: linear-gradient(transparent, rgba(4, 8, 10, 0.85));
+  background: linear-gradient(transparent, rgba(5, 4, 18, 0.85));
   font-family: var(--font-mono);
   font-size: 0.56rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-align: left;
-  color: #f2f6f7;
+  color: #f3f4fc;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -355,7 +355,7 @@
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 50%;
-  background: #24b89b;
+  background: #2cc5a5;
   color: #061311;
 }
 .theater-thumb__badge .icon {

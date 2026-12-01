@@ -115,10 +115,10 @@ export class FormAssembly extends Component<HTMLElement> {
 
     const dark = this.#isDark();
     const colors: Record<DotTarget["kind"], string> = {
-      frame: dark ? "154, 194, 200" : "84, 110, 122",
-      field: dark ? "52, 214, 182" : "11, 122, 102",
+      frame: dark ? "162, 190, 235" : "84, 110, 122",
+      field: dark ? "79, 224, 192" : "11, 122, 102",
       text: dark ? "189, 208, 214" : "38, 56, 63",
-      button: dark ? "242, 153, 74" : "180, 83, 9",
+      button: dark ? "242, 166, 90" : "180, 83, 9",
     };
 
     context.clearRect(0, 0, this.#size.width, this.#size.height);

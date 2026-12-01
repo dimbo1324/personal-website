@@ -1,63 +1,70 @@
-/* Daylight theme. Accents are darkened for WCAG AA on light surfaces. */
+/* Daylight — classic bright theme. White and cool-paper surfaces, navy text, a deep
+   petrol-green accent and the brand blue; every accent keeps WCAG AA on white. */
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg-void: #f7f9f9;
-  --bg-surface: #ecf2f2;
+  --bg-void: #f7f8fb;
+  --bg-surface: #eef1f8;
   --bg-elevated: #ffffff;
-  --bg-hover: #f3f7f7;
-  --bg-glass: rgba(243, 247, 247, 0.82);
+  --bg-hover: #f1f3f8;
+  --bg-glass: rgba(255, 255, 255, 0.84);
 
-  --line-subtle: rgba(11, 23, 27, 0.09);
-  --line-strong: rgba(11, 23, 27, 0.18);
+  --line-subtle: rgba(36, 30, 107, 0.09);
+  --line-strong: rgba(36, 30, 107, 0.18);
 
-  --text-muted: #50666e;
-  --text-secondary: #26383f;
-  --text-primary: #0b1518;
+  --text-muted: #5b6078;
+  --text-secondary: #333a5c;
+  --text-primary: #16133f;
 
   --accent: #0b7a66;
-  --accent-bright: #0f8a74;
-  --accent-deep: #0b6b5a;
+  --accent-bright: #0d8a73;
+  --accent-deep: #08604f;
   --on-accent: #ffffff;
   --amber: #b45309;
-  --steel: #546e7a;
+  --steel: #3f60a0;
   --rose: #c81e3a;
+  --sky: #507db9;
+  --navy: #241e6b;
 
   --tint-accent: rgba(11, 122, 102, 0.1);
   --tint-amber: rgba(180, 83, 9, 0.1);
-  --tint-steel: rgba(84, 110, 122, 0.1);
+  --tint-steel: rgba(63, 96, 160, 0.1);
   --tint-rose: rgba(200, 30, 58, 0.1);
+  --tint-sky: rgba(80, 125, 185, 0.1);
 
-  --chart-grid: rgba(11, 23, 27, 0.08);
+  --chart-grid: rgba(36, 30, 107, 0.08);
   --chart-fill: rgba(11, 122, 102, 0.1);
   --chart-fill-strong: rgba(11, 122, 102, 0.16);
 
-  --shadow-sm: 0 1px 2px rgba(11, 23, 27, 0.06);
-  --shadow-card: 0 12px 28px -16px rgba(11, 23, 27, 0.14);
-  --shadow-window: 0 24px 60px rgba(11, 23, 27, 0.12);
+  --shadow-sm: 0 1px 2px rgba(36, 30, 107, 0.06);
+  --shadow-card: 0 12px 28px -16px rgba(36, 30, 107, 0.16);
+  --shadow-window: 0 24px 60px rgba(36, 30, 107, 0.14);
 
-  --hero-photo-opacity: 0.42;
+  --hero-photo-opacity: 0.4;
   --hero-scrim:
     linear-gradient(
       96deg,
-      rgba(243, 247, 247, 0.95) 0%,
-      rgba(243, 247, 247, 0.7) 50%,
-      rgba(243, 247, 247, 0.36) 100%
+      rgba(247, 248, 251, 0.95) 0%,
+      rgba(247, 248, 251, 0.72) 50%,
+      rgba(235, 243, 250, 0.38) 100%
     ),
     linear-gradient(
       180deg,
-      rgba(243, 247, 247, 0.74) 0%,
-      rgba(243, 247, 247, 0.16) 38%,
-      rgba(243, 247, 247, 0.97) 100%
+      rgba(247, 248, 251, 0.76) 0%,
+      rgba(247, 248, 251, 0.16) 38%,
+      rgba(247, 248, 251, 0.98) 100%
     );
-  --dot-grid: rgba(11, 23, 27, 0.08);
+  --dot-grid: rgba(36, 30, 107, 0.08);
+  --grid-line: rgba(36, 30, 107, 0.045);
+  --atmosphere-glow:
+    radial-gradient(ellipse 60% 45% at 12% 0%, rgba(162, 211, 248, 0.35), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 100% 100%, rgba(11, 122, 102, 0.06), transparent 70%);
 
-  /* on light surfaces teal disappears — the laser switches to an
-     electric blue → violet comet with a magenta spark, and gets thicker */
-  --tile-ring: rgba(124, 58, 237, 0.28);
-  --laser-tail: #2563eb;
-  --laser-mid: #7c3aed;
-  --laser-head: #db2777;
+  /* on light surfaces the laser runs brand blue → navy with a petrol spark, thicker */
+  --tile-ring: rgba(63, 96, 160, 0.28);
+  --laser-tail: #507db9;
+  --laser-mid: #241e6b;
+  --laser-head: #0d8a73;
   --laser-width: 2.25px;
   --focus-ring: rgba(11, 122, 102, 0.6);
 }

@@ -53,7 +53,7 @@ describe("ThemeService", () => {
     expect(theme.current).toBe("light");
     expect(theme.next).toBe("dark");
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
-    expect(meta.content).toBe("#f3f7f7");
+    expect(meta.content).toBe("#f7f8fb");
     expect(localStorage.getItem("dp.theme")).toBe("light");
     unsubscribe();
     meta.remove();

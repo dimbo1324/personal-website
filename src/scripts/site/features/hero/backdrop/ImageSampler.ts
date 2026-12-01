@@ -15,11 +15,11 @@ export interface SampleGrid {
 /** Samples an <img> into a colour grid using the same crop as object-fit: cover. */
 export class ImageSampler {
   static readonly FALLBACK_PALETTE = [
-    [36, 184, 155],
-    [52, 214, 182],
+    [44, 197, 165],
+    [79, 224, 192],
     [107, 136, 150],
     [184, 214, 222],
-    [242, 153, 74],
+    [242, 166, 90],
   ] as const;
 
   readonly #cache = new Map<string, readonly SampledCell[]>();
