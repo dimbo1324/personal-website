@@ -20,7 +20,7 @@ const DECK = `
     <button data-deck-step="1" aria-label="Next section"></button>
     <div class="deck__viewport">
       <section id="a"><a id="a-link" href="#c">to c</a></section>
-      <section id="b"><span id="deep-b">deep</span></section>
+      <section id="b"><span id="deep-b" class="reveal">deep</span></section>
       <section id="c"><input id="field" /></section>
     </div>
   </div>
@@ -104,7 +104,9 @@ describe("OrbitDeck", () => {
 
   it("finishes the leave on animationend", () => {
     const deck = mountDeck();
+    expect(slide("deep-b").classList.contains("is-inview")).toBe(false);
     deck.step(1);
+    expect(slide("deep-b").classList.contains("is-inview")).toBe(true);
     slide("a").dispatchEvent(new Event("animationend"));
     expect(slide("a").hidden).toBe(true);
   });

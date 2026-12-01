@@ -33,6 +33,7 @@ type DeckListener = (change: DeckChange) => void;
 export class OrbitDeck extends Component<HTMLElement> {
   static readonly WHEEL_COOLDOWN_MS = 450;
   static readonly LEAVE_FALLBACK_MS = 700;
+  static readonly REVEAL_SELECTOR = ".reveal";
 
   readonly #tabs: HTMLButtonElement[];
   readonly #slides: HTMLElement[];
@@ -158,6 +159,10 @@ export class OrbitDeck extends Component<HTMLElement> {
       if (leaving === null) return;
       if (isActive) {
         slide.classList.add(direction > 0 ? "ring-enter-from-right" : "ring-enter-from-left");
+        // The slide-in is the motion; the scroll reveal must not replay on top of it.
+        for (const block of Array.from(slide.querySelectorAll(OrbitDeck.REVEAL_SELECTOR))) {
+          block.classList.add("is-inview");
+        }
       } else if (isLeaving) {
         slide.classList.add(direction > 0 ? "ring-leave-to-left" : "ring-leave-to-right");
       }

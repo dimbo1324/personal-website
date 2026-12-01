@@ -1,8 +1,8 @@
 # Architecture Overview — What Is Built Now
 
-State as of 2026-11-24: repository foundation only. No production site content yet; the
-archived prototype in `docs/__arch__/reference/dmitrii-portfolio-prototype/` is the design
-reference for the rebuild.
+State as of 2026-12-01: the prototype is ported to Astro with strict TypeScript, restyled
+after the FacePay POS console (themes, orbital navigation, auto-hiding chrome). The archived
+prototype in `docs/__arch__/reference/dmitrii-portfolio-prototype/` stays the content reference.
 
 ## Site (`src/`)
 
@@ -28,6 +28,32 @@ reference for the rebuild.
   (link or honest placeholder, no secrets in HTML).
 - `scripts/site/features/request/gateways/DemoGateway.ts` — client-side demo delivery:
   validates and acknowledges without network call, selected only by `PUBLIC_LEAD_MODE=demo`.
+
+## Navigation, chrome and themes (2026-12-01)
+
+Ported from the FacePay POS operator console (`web/console`) and rebuilt in vanilla TS.
+
+- Two axes of movement. The page scrolls down through its chapters (the direct children
+  of `<main>`: hero, the Work deck, the dossier, the Reach deck). `components/OrbitDeck.astro`
+  turns a group of sections into a horizontal ring: Work = telemetry · cases · gallery,
+  Reach = contact · request. Without JavaScript every section stacks in reading order.
+- `scripts/site/features/orbit/ring.ts` — pure ring maths (wrap-around, explicit direction,
+  unbounded needle turn) and gesture thresholds (horizontal wheel, touch swipe).
+- `features/orbit/OrbitDeck.ts` — one deck: tabs (`role="tab"`/`tabpanel`), wings, compass
+  needle, arrow keys on the tablist, wheel and swipe; inactive slides are `hidden` + `inert`.
+- `features/orbit/OrbitNavigator.ts` — page glue: in-page links and the URL hash open the
+  slide that holds their target, ← / → turn the deck in view, `M` opens the section map.
+- `features/orbit/SectionMap.ts` + `components/SectionMap.astro` — modal map of every section.
+- `features/chrome/chromePolicy.ts` (pure rules) and `AutoHideChrome.ts` — the header and the
+  bottom dock fold away while reading and return near the screen edges, on a scroll up and on
+  focus; the pin in the dock keeps them (`localStorage` `dp.chrome-pinned`). State is written to
+  `<html data-header data-dock>`.
+- `components/Dock.astro` + `features/chrome/DockLabel.ts` — the dock: back-to-top with the
+  progress ring, "you are here", the map, the ACS widget, the pin.
+- `features/nav/ScrollSpy.ts` takes a `resolve` hook so a deck stands for its active slide.
+- Themes: `styles/prototype/base/palette-dark.css` "Indigo Petrol" (near-black indigo, navy
+  layers, petrol-green accent, sky-blue secondary) and `palette-light.css` "Daylight" (classic
+  bright surfaces, navy text). A masked micro-grid backdrop lives in `base/global.css`.
 
 ## Pages Functions (`functions/`)
 
@@ -73,7 +99,8 @@ hooks in `.githooks/` call it (format on commit, message check, quick gate on pu
 
 ## Tests
 
-Vitest: `whatsapp`, `phone-reveal`, `env`, `i18n-parity`, `lead-validation`,
+Vitest: `orbit-ring`, `orbit-deck` (deck and navigator), `chrome` (chrome policy,
+auto-hide, dock label, section map, deck-aware scroll spy), `whatsapp`, `phone-reveal`, `env`, `i18n-parity`, `lead-validation`,
 `lead-handler` (fake `fetch`, success and every failing step), `lead-notifier`
 (stub notifier, factory), `request-gateways` (demo gateway) and `xtask`
 (commit messages, entry-point rule, git-clean safety).
