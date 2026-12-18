@@ -1,22 +1,8 @@
-/** Every page: header, reveal, pointer effects, counters and the sky. */
-import { startCounters } from "./features/counter";
-import { startHeader } from "./features/header";
-import { startPointerEffects } from "./features/pointer";
-import { startReveal } from "./features/reveal";
-import { startSky } from "./features/sky";
+/** Every page: theme, menu, language links. */
+import { initHeader } from "./header";
+import { initLangLinks } from "./lang";
+import { initTheme } from "./theme";
 
-const starters: ReadonlyArray<[string, () => void]> = [
-  ["header", startHeader],
-  ["reveal", startReveal],
-  ["pointer", startPointerEffects],
-  ["counters", startCounters],
-  ["sky", startSky],
-];
-
-for (const [name, start] of starters) {
-  try {
-    start();
-  } catch (error) {
-    console.error(`[celeste] ${name} failed to start`, error);
-  }
-}
+initTheme();
+initHeader();
+initLangLinks();

@@ -1,0 +1,56 @@
+---
+import Base from "../layouts/Base.astro";
+import type { I18n } from "../i18n";
+import { pathFor } from "../i18n/routes";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { i18n } = Astro.props;
+const { t } = i18n;
+---
+
+<Base i18n={i18n} page="home" top="night">
+  <section class="stage2-next" data-anchor id="next">
+    <svg class="edge" viewBox="0 0 1440 72" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 -2 L1440 -2 L1440 0 Q720 140 0 0Z"></path>
+    </svg>
+    <div class="wrap">
+      <h2>{t.soon.title}</h2>
+      <p>{t.soon.text}</p>
+      <a class="btn btn-chip" href={pathFor(i18n.locale, "how")}>{t.nav.how}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Stage 2 shows the first screen and the Rust block; the sections between them come next. */
+  .stage2-gap {
+    height: clamp(6rem, 14vh, 10rem);
+    background: var(--bg);
+  }
+
+  .stage2-next {
+    position: relative;
+    padding: clamp(7rem, 16vh, 12rem) 0 clamp(5rem, 12vh, 9rem);
+    background: var(--bg);
+  }
+
+  .stage2-next .edge {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    height: clamp(32px, 5vw, 72px);
+    fill: var(--rust-soot);
+  }
+
+  .stage2-next h2 {
+    font-size: var(--fs-h2);
+  }
+
+  .stage2-next p {
+    margin: 1.25rem 0 2rem;
+    color: var(--tx2);
+  }
+</style>

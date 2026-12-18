@@ -1,0 +1,93 @@
+---
+/** Sun and moon. The pill is 60 × 32 as in the mockup; the button around it is 44 px tall. */
+import type { I18n } from "../../i18n";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { t } = Astro.props.i18n;
+---
+
+<button
+  class="theme-toggle"
+  type="button"
+  data-theme-toggle
+  data-label-dark={t.a11y.themeToDark}
+  data-label-light={t.a11y.themeToLight}
+  aria-label={t.a11y.themeToDark}
+>
+  <span class="pill" aria-hidden="true">
+    <span class="knob">
+      <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle></svg>
+      <svg class="moon" viewBox="0 0 24 24"><path d="M21 14.2 A9.6 9.6 0 1 1 9.8 3 A7.6 7.6 0 0 0 21 14.2Z"></path></svg>
+    </span>
+  </span>
+</button>
+
+<style>
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    min-width: 3.75rem;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    border-radius: 999px;
+  }
+
+  :global(html:not(.js)) .theme-toggle {
+    display: none;
+  }
+
+  .pill {
+    position: relative;
+    display: block;
+    width: 3.75rem;
+    height: 2rem;
+    border: 1.5px solid color-mix(in srgb, currentColor 30%, transparent);
+    border-radius: 999px;
+  }
+
+  .knob {
+    position: absolute;
+    top: 3.5px;
+    left: 4px;
+    width: 1.375rem;
+    height: 1.375rem;
+    transition: transform 0.45s var(--ease-out);
+  }
+
+  .knob svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: var(--sun);
+    transition:
+      opacity 0.3s,
+      transform 0.45s var(--ease-out);
+  }
+
+  .moon {
+    opacity: 0;
+    transform: rotate(-60deg) scale(0.6);
+  }
+
+  :global(html[data-theme="dark"]) .knob {
+    transform: translateX(1.75rem);
+  }
+
+  :global(html[data-theme="dark"]) .sun {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  :global(html[data-theme="dark"]) .moon {
+    opacity: 1;
+    transform: none;
+  }
+</style>

@@ -1,126 +1,71 @@
 /**
- * Every figure on the site, with where it comes from. The owner's rule for Celeste: show
- * only what exists in the code and has been checked; anything not done yet is not shown
- * as done. Sources are in the celeste-pos repository unless a URL is given.
+ * Every figure on the site, with where it comes from and when. The owner's rule for Celeste:
+ * show only what exists in the code and has been checked; nothing is invented, and anything not
+ * done yet is not shown as done. Pages format the numbers for each language with Intl.
  */
 
-export interface Stat {
-  readonly value: number;
-  readonly decimals?: number;
-  readonly prefix?: string;
-  readonly suffix?: string;
-  readonly label: string;
-  readonly note: string;
-}
-
-/** The scale of the project, counted in the celeste-pos repository on 2026-12-18. */
-export const SCALE: readonly Stat[] = [
-  {
-    value: 1080,
-    suffix: "+",
-    label: "commits",
-    note: "1,083 in the repository history",
-  },
-  {
-    value: 115,
-    suffix: "K",
-    label: "lines of Rust",
-    note: "services, shared crates, CLI and tooling",
-  },
-  {
-    value: 50,
-    prefix: "≈",
-    suffix: "K",
-    label: "lines of Kotlin",
-    note: "the Android terminal app",
-  },
-  {
-    value: 1250,
-    suffix: "+",
-    label: "Rust tests",
-    note: "unit and integration test functions",
-  },
-  {
-    value: 7,
-    label: "services",
-    note: "plus 7 shared crates and the admin CLI",
-  },
-  {
-    value: 40,
-    label: "database migrations",
-    note: "PostgreSQL 18 with row-level security",
-  },
-];
-
-/** Measured performance. Each one is a measurement, not a guarantee. */
-export const MEASURED: readonly Stat[] = [
-  {
-    value: 0.3,
-    decimals: 1,
-    suffix: " s",
-    label: "from smile to answer",
-    note: "fastest approval measured on a NEW9220 terminal: 316 ms, December 3, 2026",
-  },
-  {
-    value: 107,
-    suffix: " ms",
-    label: "server face check, median",
-    note: "biometric worker on synthetic frames, p50",
-  },
-  {
-    value: 4,
-    suffix: " GB",
-    label: "of memory, no GPU",
-    note: "the “small” server: 2 vCPU, 4 GB, no GPU; ≈0.5 GB used under load",
-  },
-  {
-    value: 10,
-    suffix: " of 10",
-    label: "screen attacks stopped",
-    note: "manual test, December 14, 2026: photos and videos shown on a screen",
-  },
-];
-
-export interface MarketFact {
-  readonly value: string;
-  readonly text: string;
+export interface Fact<T> {
+  readonly value: T;
   readonly source: string;
-  readonly href: string;
+  /** ISO date of the count or measurement. */
+  readonly date: string;
 }
 
-export const MARKET: readonly MarketFact[] = [
-  {
-    value: "3.5B",
-    text: "people will pay with biometrics by 2030",
-    source: "Goode Intelligence, 2025",
-    href: "https://www.biometricupdate.com/202501/biometric-payments-to-generate-11-3b-in-revenue-for-suppliers-by-2030",
-  },
-  {
-    value: "85%",
-    text: "of shoppers in Latin America prefer biometrics to passwords when buying online",
-    source: "Mastercard, 2024",
-    href: "https://prnewswire.com/news-releases/85-of-latin-americans-prefer-biometric-authentication-for-online-payments-by-mastercard-302326234.html",
-  },
-  {
-    value: "2022",
-    text: "Mastercard pilots paying with a smile in Brazilian supermarkets",
-    source: "Mastercard, 2022",
-    href: "https://newsroom.mastercard.com/news/press/2022/may/with-a-smile-or-a-wave-paying-in-store-just-got-personal",
-  },
-];
+/** Lines of Rust in celeste-pos: about 115,000, across seven services, shared crates and tools. */
+export const RUST_LINES: Fact<number> = {
+  value: 115_000,
+  source: "Line count of the celeste-pos repository",
+  date: "2026-12-18",
+};
 
-/** Where the project is today (chapter 11 of the film, December 2026). */
-export const TODAY = {
-  working: [
-    "Enrollment",
-    "Face recognition",
-    "Liveness",
-    "Smile confirmation",
-    "Payments through a bank simulator",
-    "Audit log",
-    "Opt-out",
-  ],
-  trial: "In trial operation on our test server since December 2026, with Android POS terminals.",
-  tuning: "Calibrating the smile and liveness thresholds with live tests on real terminals.",
-  next: "Connecting a real bank.",
-} as const;
+/** Services of the Rust server. */
+export const SERVICES: Fact<number> = {
+  value: 7,
+  source: "Line count of the celeste-pos repository",
+  date: "2026-12-18",
+};
+
+/** Rust tests: more than 1,250. */
+export const RUST_TESTS: Fact<number> = {
+  value: 1_250,
+  source: "Count of test functions in the celeste-pos repository",
+  date: "2026-12-18",
+};
+
+/** Lines of Kotlin in the Android terminal app: about 50,000. */
+export const KOTLIN_LINES: Fact<number> = {
+  value: 50_000,
+  source: "Line count of the celeste-pos repository",
+  date: "2026-12-18",
+};
+
+/**
+ * From smile to answer: 0.3 s. The best result so far, not a promise:
+ * 316 ms measured on a terminal against the test server.
+ */
+export const FASTEST_PAYMENT: Fact<{ seconds: number; measuredMs: number }> = {
+  value: { seconds: 0.3, measuredMs: 316 },
+  source: "Measured on a terminal with the test server",
+  date: "2026-12-03",
+};
+
+/** The test server: 2 CPU cores, 4 GB of memory, no graphics card. */
+export const SERVER: Fact<{ cores: number; memoryGb: number; gpu: false }> = {
+  value: { cores: 2, memoryGb: 4, gpu: false },
+  source: "The test server",
+  date: "2026-12-18",
+};
+
+/** Terminals: Android 10 or newer. */
+export const ANDROID_MIN: Fact<number> = {
+  value: 10,
+  source: "Requirements of the terminal app",
+  date: "2026-12-18",
+};
+
+/** On the test server, snapshots are kept for up to 7 days to find mistakes. */
+export const SNAPSHOT_DAYS: Fact<number> = {
+  value: 7,
+  source: "Retention on the test server",
+  date: "2026-12-18",
+};
