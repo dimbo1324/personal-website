@@ -4,7 +4,7 @@
  * into a smile, the coin rolls to the middle and becomes the sun with a tick, and the day comes.
  * The markup is the night; without JavaScript the page shows the finished day instead.
  */
-import type { I18n } from "../../i18n";
+import { longest, type I18n } from "../../i18n";
 
 interface Props {
   i18n: I18n;
@@ -23,7 +23,7 @@ const coinScale = coin.length <= 2 ? 0.8 : coin.length <= 3 ? 0.64 : 0.54;
   </div>
 
   <div class="hero-copy wrap">
-    <h1 id="hero-title" class="hero-title" style={`--hero-scale: ${locale.heroScale}`}>
+    <h1 id="hero-title" class="hero-title fit" style={`--hero-scale: ${locale.heroScale}; --longest: ${longest(t.hero.title)}`}>
       {t.hero.title.map((line) => <span class="hl"><span>{line}</span></span>)}
     </h1>
     <p class="hero-sub" data-lang-fade>{t.hero.sub}</p>
@@ -130,7 +130,8 @@ const coinScale = coin.length <= 2 ? 0.8 : coin.length <= 3 ? 0.64 : 0.54;
   }
 
   .hero-title {
-    font-size: min(calc(var(--fs-hero) * var(--hero-scale)), 15svh);
+    --fit: min(calc(var(--fs-hero) * var(--hero-scale)), 15svh);
+    --glyph: 0.54;
     line-height: 1;
   }
 

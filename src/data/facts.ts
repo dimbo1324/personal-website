@@ -69,3 +69,13 @@ export const SNAPSHOT_DAYS: Fact<number> = {
   source: "Retention on the test server",
   date: "2026-12-18",
 };
+
+/** Real terminals in trial use since December 2026: the status of the project. */
+export const TRIAL_SINCE: Fact<string> = {
+  value: "2026-12-01",
+  source: "Project status from the owner",
+  date: "2026-12-18",
+};
+
+/** The date the site's copy describes ("A non-commercial project, December 2026"). */
+export const STATUS_DATE = "2026-12-18";

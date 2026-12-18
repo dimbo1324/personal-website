@@ -91,6 +91,109 @@ const en = {
     },
   },
 
+  steps: {
+    label: "How a payment goes, in three steps",
+    items: [
+      { title: "Look.", text: "The terminal finds your face. Nothing is charged yet." },
+      { title: "Smile.", text: "Your smile is the yes. The server compares it with your calm face." },
+      { title: "Paid.", text: "The cashier sees the result. You take your coffee." },
+    ],
+  },
+
+  doubt: {
+    title: "Any doubt means no.",
+    text: "If a check fails, takes too long or isn’t sure, nothing is charged. The customer simply pays another way.",
+    rows: [
+      { case: "A real customer, smiling", result: "Paid" },
+      { case: "A photo on a phone screen", result: "Not a live person" },
+      { case: "A known face, no smile", result: "Not charged" },
+      { case: "A smile, but not enough money", result: "Declined by the bank" },
+    ],
+  },
+
+  facts: {
+    statement: "The quickest payment so far took\n**{seconds} seconds** from smile to answer.",
+    note: "Measured on a terminal with our test server on {date}: {ms} ms. It is the best result, not a promise.",
+    status: [
+      {
+        title: "Works today",
+        text: "Turning it on, recognizing a face, checking the smile, paying through a bank simulator.",
+      },
+      {
+        title: "Being tuned",
+        text: "Dark rooms and strong backlight, on real terminals in trial use since {month}.",
+      },
+      { title: "Next", text: "A first real bank. Celeste is non-commercial until then." },
+    ],
+  },
+
+  video: {
+    title: "Latest video",
+    text: "The newest upload from the Celeste channel is always here. Press play, and it stays with you while you scroll.",
+    textClip:
+      "A fragment of the Celeste film. When the channel publishes, its newest video plays right here, and it stays with you while you scroll.",
+    open: "Open on YouTube",
+    play: "Play the video",
+    pause: "Pause the video",
+    close: "Close the small player",
+    cover: "The Celeste emblem in a face frame, the cover of the video",
+  },
+
+  people: {
+    title: "Who I’d like to meet",
+    cards: [
+      {
+        title: "Investors",
+        text: "To take Celeste from a working prototype to its first real bank.",
+        go: "Talk about investing",
+      },
+      {
+        title: "Banks, fintechs and terminal makers",
+        text: "To build paying with a smile into your own product, under your own name.",
+        go: "Talk about integration",
+      },
+      {
+        title: "Employers",
+        text: "To bring the engineer who built all of this onto your team.",
+        go: "Talk about work",
+      },
+    ],
+  },
+
+  me: {
+    title: "Hi, I’m Dmitrii.",
+    text: "I’m a free, independent software and automation engineer, and I’m open to work. I live in Montevideo and build Celeste on my own.",
+    cv: "Read my CV",
+    photo: "Dmitrii Prikhodko",
+    turn: "Dmitrii turns to you",
+    facts: [
+      {
+        title: "Engineering",
+        text: "More than five years in oil and gas, nuclear and thermal power: automation, industrial IoT, digital twins.",
+      },
+      {
+        title: "Languages of code",
+        text: "C++ and Python. Three months with Rust: I see it as my new language in place of C++.",
+      },
+      {
+        title: "Education",
+        text: "Master’s degree in thermal power engineering, with honors. C++ developer diploma, 2025.",
+      },
+    ],
+  },
+
+  footer: {
+    title: "Built in Montevideo by one developer.",
+    text: "The Rust server, the Android app and the brand are all the work of Dmitrii Prikhodko. In Spanish, celeste means sky blue.",
+    contacts: "Contacts",
+    email: "Email",
+    telegram: "Telegram",
+    youtube: "YouTube",
+    linkedin: "LinkedIn",
+    fine: "A non-commercial project, {month}",
+    place: "Montevideo, Uruguay, UTC−3",
+  },
+
   soon: {
     title: "This page is on its way.",
     text: "It arrives in the next stage of the work.",
