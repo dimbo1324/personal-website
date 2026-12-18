@@ -1,0 +1,170 @@
+---
+/**
+ * The terminal app's mesh head as an SVG group for a 200 × 250 viewBox. Dots and links
+ * that move with the smile carry data-morph, data-n (neutral) and data-s (smile);
+ * scripts/features/faceMorph.ts interpolates them.
+ */
+import { HEAD, LANDMARKS, LINKS } from "../../data/faceMesh";
+
+interface Props {
+  /** Unique prefix for the clip path id. */
+  id: string;
+  /** Draw the neck and shoulders. */
+  shoulders?: boolean;
+}
+
+const { id, shoulders = true } = Astro.props;
+const clipId = `${id}-head`;
+
+const point = (name: string): { n: readonly [number, number]; s: readonly [number, number] } => {
+  const landmark = LANDMARKS[name];
+  if (!landmark) throw new Error(`unknown landmark ${name}`);
+  return { n: landmark.at, s: landmark.smile ?? landmark.at };
+};
+
+const links = LINKS.map(([a, b]) => {
+  const pa = point(a);
+  const pb = point(b);
+  const moves = pa.n !== pa.s || pb.n !== pb.s;
+  return { pa, pb, moves };
+});
+
+const dots = Object.entries(LANDMARKS).map(([name, landmark]) => ({
+  name,
+  n: landmark.at,
+  s: landmark.smile ?? landmark.at,
+  moves: Boolean(landmark.smile),
+  key: Boolean(landmark.key),
+}));
+
+const parallels = [56, 80, 104, 128, 152, 176];
+---
+
+<g class="face-mesh">
+  <defs>
+    <clipPath id={clipId}>
+      <ellipse cx={HEAD.cx} cy={HEAD.cy} rx={HEAD.rx} ry={HEAD.ry}></ellipse>
+    </clipPath>
+    <radialGradient id={`${id}-skin`} cx="50%" cy="38%" r="62%">
+      <stop offset="0" stop-color="#2a63d8" stop-opacity="0.55"></stop>
+      <stop offset="1" stop-color="#0d1a6a" stop-opacity="0.15"></stop>
+    </radialGradient>
+    <linearGradient id={`${id}-body`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a57c9" stop-opacity="0.55"></stop>
+      <stop offset="1" stop-color="#0b1360" stop-opacity="0.05"></stop>
+    </linearGradient>
+  </defs>
+
+  {
+    shoulders && (
+      <g class="face-mesh__body">
+        <path
+          d="M14 250 C20 220 52 204 82 198 L82 176 L118 176 L118 198 C148 204 180 220 186 250 Z"
+          fill={`url(#${id}-body)`}
+        />
+        <path
+          d="M14 250 C20 220 52 204 82 198 L82 176 M118 176 L118 198 C148 204 180 220 186 250"
+          fill="none"
+          class="face-mesh__outline"
+        />
+      </g>
+    )
+  }
+
+  <ellipse
+    class="face-mesh__head"
+    cx={HEAD.cx}
+    cy={HEAD.cy}
+    rx={HEAD.rx}
+    ry={HEAD.ry}
+    fill={`url(#${id}-skin)`}
+  ></ellipse>
+
+  <g class="face-mesh__grid" clip-path={`url(#${clipId})`}>
+    <ellipse cx={HEAD.cx} cy={HEAD.cy} rx="38" ry={HEAD.ry} fill="none"></ellipse>
+    <ellipse cx={HEAD.cx} cy={HEAD.cy} rx="18" ry={HEAD.ry} fill="none"></ellipse>
+    <line x1={HEAD.cx} y1="20" x2={HEAD.cx} y2="200"></line>
+    {parallels.map((y) => <line x1="30" y1={y} x2="170" y2={y} />)}
+  </g>
+
+  <ellipse
+    class="face-mesh__outline"
+    cx={HEAD.cx}
+    cy={HEAD.cy}
+    rx={HEAD.rx}
+    ry={HEAD.ry}
+    fill="none"
+  ></ellipse>
+
+  <g class="face-mesh__links">
+    {
+      links.map(({ pa, pb, moves }) =>
+        moves ? (
+          <line
+            x1={pa.n[0]}
+            y1={pa.n[1]}
+            x2={pb.n[0]}
+            y2={pb.n[1]}
+            data-morph="x1,y1,x2,y2"
+            data-n={`${pa.n[0]},${pa.n[1]},${pb.n[0]},${pb.n[1]}`}
+            data-s={`${pa.s[0]},${pa.s[1]},${pb.s[0]},${pb.s[1]}`}
+          />
+        ) : (
+          <line x1={pa.n[0]} y1={pa.n[1]} x2={pb.n[0]} y2={pb.n[1]} />
+        ),
+      )
+    }
+  </g>
+
+  <g class="face-mesh__dots">
+    {
+      dots.map((dot) =>
+        dot.moves ? (
+          <circle
+            class:list={[{ "is-key": dot.key }]}
+            cx={dot.n[0]}
+            cy={dot.n[1]}
+            r={dot.key ? 2.6 : 1.7}
+            data-morph="cx,cy"
+            data-n={`${dot.n[0]},${dot.n[1]}`}
+            data-s={`${dot.s[0]},${dot.s[1]}`}
+          />
+        ) : (
+          <circle
+            class:list={[{ "is-key": dot.key }]}
+            cx={dot.n[0]}
+            cy={dot.n[1]}
+            r={dot.key ? 2.6 : 1.5}
+          />
+        ),
+      )
+    }
+  </g>
+</g>
+
+<style>
+  .face-mesh__grid {
+    stroke: rgb(162 211 248 / 0.22);
+    stroke-width: 0.6;
+  }
+
+  .face-mesh__outline {
+    stroke: rgb(162 211 248 / 0.45);
+    stroke-width: 0.9;
+  }
+
+  .face-mesh__links {
+    stroke: rgb(205 232 255 / 0.55);
+    stroke-width: 0.7;
+    stroke-linecap: round;
+  }
+
+  .face-mesh__dots {
+    fill: #dff1ff;
+  }
+
+  .face-mesh__dots .is-key {
+    fill: #fff;
+    filter: drop-shadow(0 0 3px rgb(162 211 248 / 0.9));
+  }
+</style>

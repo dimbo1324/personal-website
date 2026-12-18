@@ -1,0 +1,79 @@
+---
+import type { Stat } from "../../data/facts";
+
+interface Props {
+  stats: readonly Stat[];
+  class?: string;
+}
+
+const { stats, class: className } = Astro.props;
+const format = (stat: Stat): string =>
+  new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: stat.decimals ?? 0,
+    maximumFractionDigits: stat.decimals ?? 0,
+  }).format(stat.value);
+---
+
+<dl class:list={["stats", className]} data-reveal-group>
+  {
+    stats.map((stat) => (
+      <div class="stat" data-reveal>
+        <dt class="stat__label">{stat.label}</dt>
+        <dd class="stat__value num">
+          {stat.prefix && <span class="stat__affix">{stat.prefix}</span>}
+          <span data-count-to={stat.value} data-decimals={stat.decimals ?? 0}>
+            {format(stat)}
+          </span>
+          {stat.suffix && <span class="stat__affix">{stat.suffix}</span>}
+        </dd>
+        <dd class="stat__note">{stat.note}</dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    border-top: 1px solid var(--line);
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1.75rem 1.5rem 1.75rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .stat__value {
+    order: -1;
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 1.8rem + 2.6vw, 4rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    background: linear-gradient(180deg, #fff 30%, #a2d3f8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .stat__affix {
+    font-size: 0.55em;
+    letter-spacing: -0.02em;
+  }
+
+  .stat__label {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .stat__note {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.5;
+    color: var(--color-faint);
+  }
+</style>

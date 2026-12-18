@@ -1,0 +1,149 @@
+---
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
+import MapPin from "@lucide/astro/icons/map-pin";
+import { AUTHOR } from "../../data/site";
+
+interface Props {
+  /** Show the "write to" button (hidden on the contact page itself). */
+  cta?: boolean;
+}
+
+const { cta = true } = Astro.props;
+const skills = [
+  "Rust",
+  "Kotlin · Compose",
+  "Computer vision",
+  "NATS · PostgreSQL · Qdrant",
+  "Security",
+  "Docker · Helm",
+  "Blender · Python",
+];
+---
+
+<article class="author glass" data-reveal>
+  <div class="author__avatar lock-on-hover" aria-hidden="true">
+    <span class="corners"></span>
+    <span class="author__initials">{AUTHOR.initials}</span>
+  </div>
+  <div class="author__body">
+    <p class="eyebrow">Built by</p>
+    <h2 class="author__name">{AUTHOR.name}</h2>
+    <p class="author__role">
+      {AUTHOR.role} <span class="author__place"><MapPin /> {AUTHOR.location}</span>
+    </p>
+    <p class="author__text">{AUTHOR.celesteRole}</p>
+    <ul class="author__skills">
+      {skills.map((skill) => <li class="chip">{skill}</li>)}
+    </ul>
+    <div class="author__actions">
+      {
+        cta && (
+          <a class="btn btn-primary" href="/contact/" data-magnetic>
+            Write to Dmitrii <ArrowRight />
+          </a>
+        )
+      }
+      {
+        AUTHOR.links.map((link) => (
+          <a class="btn btn-ghost" href={link.href} target="_blank" rel="noopener noreferrer">
+            {link.label} <ArrowUpRight />
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  .author {
+    display: grid;
+    gap: clamp(1.75rem, 4vw, 3rem);
+    padding: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  @media (min-width: 820px) {
+    .author {
+      grid-template-columns: auto 1fr;
+      align-items: center;
+    }
+  }
+
+  .author__avatar {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: clamp(8rem, 18vw, 12rem);
+    aspect-ratio: 1;
+    border-radius: 32px;
+    background:
+      radial-gradient(circle at 30% 25%, rgb(95 211 255 / 0.45), transparent 55%),
+      linear-gradient(145deg, #1d4fe0, #141c5c 60%, #0b1360);
+    box-shadow: 0 30px 80px -30px rgb(29 123 255 / 0.7);
+  }
+
+  .author__avatar .corners {
+    --corner: 26px;
+    --scan-inset: -12px;
+    --scan-color: rgb(162 211 248 / 0.8);
+  }
+
+  .author:hover .author__avatar .corners {
+    --scan-inset: -4px;
+  }
+
+  .author__initials {
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 6vw, 4rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+  }
+
+  .author__body {
+    display: grid;
+    justify-items: start;
+    gap: 0.9rem;
+  }
+
+  .author__name {
+    font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  }
+
+  .author__role {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1rem;
+    color: var(--color-muted);
+  }
+
+  .author__place {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--color-faint);
+  }
+
+  .author__place :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .author__text {
+    max-width: 40rem;
+    font-size: 1.0625rem;
+  }
+
+  .author__skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .author__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 0.5rem;
+  }
+</style>

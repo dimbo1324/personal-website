@@ -1,0 +1,72 @@
+---
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
+import { MARKET } from "../../data/facts";
+import SectionHead from "../ui/SectionHead.astro";
+---
+
+<section class="section market" aria-labelledby="market-title">
+  <div class="container-x">
+    <SectionHead eyebrow="The market" id="market-title">
+      The world is moving to biometrics.
+    </SectionHead>
+    <ul class="market__grid" data-reveal-group>
+      {
+        MARKET.map((fact) => (
+          <li class="market__item" data-reveal>
+            <p class="market__value">{fact.value}</p>
+            <p class="market__text">{fact.text}</p>
+            <a class="source-note market__source" href={fact.href} target="_blank" rel="noopener noreferrer">
+              {fact.source} <ArrowUpRight />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .market__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 2.5rem 2rem;
+  }
+
+  .market__item {
+    display: grid;
+    align-content: start;
+    gap: 0.8rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .market__value {
+    font-family: var(--font-display);
+    font-size: clamp(3.4rem, 2.4rem + 3.6vw, 5.6rem);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    background: var(--grad-brand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .market__text {
+    max-width: 22rem;
+    font-size: 1.0625rem;
+    color: var(--color-muted);
+  }
+
+  .market__source {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    text-decoration: none !important;
+  }
+
+  .market__source :global(svg) {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+</style>
