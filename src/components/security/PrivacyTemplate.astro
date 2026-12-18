@@ -1,0 +1,280 @@
+---
+/**
+ * A camera frame turns into a face template and is gone: chapter 8 of the film. The
+ * frame is an abstract pixel face (no real face anywhere on the site); the template is
+ * 128 cells, as the 128 values of the server's face embedding.
+ */
+let seed = 1218;
+const random = (): number => {
+  seed = (seed * 1664525 + 1013904223) % 4294967296;
+  return seed / 4294967296;
+};
+
+const COLS = 12;
+const ROWS = 14;
+const frame: { a: number; dx: number; dy: number; d: number }[] = [];
+for (let row = 0; row < ROWS; row += 1) {
+  for (let col = 0; col < COLS; col += 1) {
+    const x = (col + 0.5) / COLS - 0.5;
+    const y = (row + 0.5) / ROWS - 0.45;
+    const head = (x / 0.34) ** 2 + (y / 0.42) ** 2;
+    const shoulders = row >= ROWS - 3 ? 1 - Math.abs(x) * 1.6 : 0;
+    let a = head < 1 ? 0.75 - head * 0.45 : Math.max(0, shoulders) * 0.5;
+    const eye = Math.abs(Math.abs(x) - 0.13) < 0.06 && Math.abs(y + 0.08) < 0.05;
+    const mouth = Math.abs(x) < 0.12 && Math.abs(y - 0.17) < 0.04;
+    if (eye || mouth) a = 0.12;
+    frame.push({
+      a: Math.round((a + random() * 0.12) * 100) / 100,
+      dx: Math.round((random() - 0.3) * 140),
+      dy: Math.round((random() - 0.5) * 120),
+      d: Math.round(random() * 600),
+    });
+  }
+}
+
+const template = Array.from({ length: 128 }, (_, index) => ({
+  a: Math.round((0.2 + random() * 0.8) * 100) / 100,
+  d: index * 9 + Math.round(random() * 120),
+}));
+---
+
+<figure
+  class="pt"
+  data-privacy
+  data-phase="capture"
+  aria-label="Animation: a camera frame is turned into a face template of 128 values, then the frame is deleted from memory. The template is linked to a pseudonymous ID, not a name."
+>
+  <div class="pt__frame" aria-hidden="true">
+    <span class="pt__tag mono">camera frame · in memory</span>
+    <div class="pt__pixels">
+      {
+        frame.map((cell) => (
+          <span style={`--a: ${cell.a}; --dx: ${cell.dx}px; --dy: ${cell.dy}px; --d: ${cell.d}ms`} />
+        ))
+      }
+    </div>
+    <span class="pt__deleted">frame deleted</span>
+  </div>
+
+  <div class="pt__arrow" aria-hidden="true">
+    <span></span>
+  </div>
+
+  <div class="pt__template" aria-hidden="true">
+    <span class="pt__tag mono">face template · 128 values</span>
+    <div class="pt__cells">
+      {template.map((cell) => <span style={`--a: ${cell.a}; --d: ${cell.d}ms`} />)}
+    </div>
+    <div class="pt__ids">
+      <span class="pt__id mono">ID 7f3a…c91e</span>
+      <span class="pt__noname">no name here</span>
+    </div>
+  </div>
+</figure>
+
+<script>
+  import { mountAll, wait } from "../../scripts/core/dom";
+  import { watchInView } from "../../scripts/core/loop";
+  import { prefersReducedMotion } from "../../scripts/core/motion";
+
+  mountAll("[data-privacy]", (root) => {
+    if (prefersReducedMotion()) {
+      root.dataset.phase = "done";
+      return;
+    }
+    let visible = false;
+    let running = false;
+    const cycle = async (): Promise<void> => {
+      running = true;
+      while (visible) {
+        root.dataset.phase = "capture";
+        await wait(1800);
+        root.dataset.phase = "encode";
+        await wait(2000);
+        root.dataset.phase = "done";
+        await wait(3600);
+      }
+      running = false;
+    };
+    watchInView(root, (inView) => {
+      visible = inView;
+      if (visible && !running) void cycle();
+    });
+  });
+</script>
+
+<style>
+  .pt {
+    display: grid;
+    align-items: center;
+    gap: 1.25rem;
+    margin: 0;
+  }
+
+  @media (min-width: 640px) {
+    .pt {
+      grid-template-columns: minmax(0, 0.75fr) 2.5rem minmax(0, 1.25fr);
+    }
+  }
+
+  .pt__frame,
+  .pt__template {
+    position: relative;
+    display: grid;
+    gap: 0.8rem;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: rgb(5 8 36 / 0.6);
+  }
+
+  .pt__tag {
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+    color: var(--color-faint);
+  }
+
+  .pt__pixels {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 3px;
+    aspect-ratio: 12 / 14;
+  }
+
+  .pt__pixels span {
+    border-radius: 3px;
+    background: rgb(162 211 248 / var(--a));
+    transition:
+      opacity 0.9s var(--ease-out-expo),
+      transform 1.1s var(--ease-out-expo);
+    transition-delay: var(--d);
+  }
+
+  [data-phase="encode"] .pt__pixels span,
+  [data-phase="done"] .pt__pixels span {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.3);
+  }
+
+  [data-phase="capture"] .pt__pixels span {
+    transition-delay: 0ms;
+    transition-duration: 0.6s;
+  }
+
+  .pt__deleted {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid rgb(255 92 108 / 0.5);
+    border-radius: 999px;
+    background: rgb(40 8 24 / 0.9);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #ffb3bb;
+    white-space: nowrap;
+    opacity: 0;
+    translate: -50% -50%;
+    scale: 0.8;
+    transition:
+      opacity 0.5s,
+      scale 0.6s var(--ease-spring);
+  }
+
+  [data-phase="done"] .pt__deleted {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .pt__arrow {
+    display: grid;
+    place-items: center;
+    height: 2.5rem;
+  }
+
+  .pt__arrow span {
+    position: relative;
+    width: 2px;
+    height: 100%;
+    background: linear-gradient(180deg, transparent, var(--color-cyan));
+  }
+
+  @media (min-width: 640px) {
+    .pt__arrow {
+      height: auto;
+    }
+
+    .pt__arrow span {
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--color-cyan));
+    }
+  }
+
+  .pt__arrow span::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    filter: drop-shadow(0 0 6px var(--color-cyan));
+    opacity: 0;
+  }
+
+  [data-phase="encode"] .pt__arrow span::after {
+    animation: arrow-flash 1.6s var(--ease-in-out-quint);
+  }
+
+  @keyframes arrow-flash {
+    50% {
+      opacity: 1;
+    }
+  }
+
+  .pt__cells {
+    display: grid;
+    grid-template-columns: repeat(16, 1fr);
+    gap: 3px;
+  }
+
+  .pt__cells span {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: rgb(29 123 255 / 0.12);
+    transition: background-color 0.5s;
+  }
+
+  [data-phase="encode"] .pt__cells span,
+  [data-phase="done"] .pt__cells span {
+    background: rgb(95 211 255 / var(--a));
+    transition-delay: var(--d);
+  }
+
+  .pt__ids {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    opacity: 0.25;
+    transition: opacity 0.6s;
+  }
+
+  [data-phase="done"] .pt__ids {
+    opacity: 1;
+  }
+
+  .pt__id,
+  .pt__noname {
+    padding: 0.25rem 0.6rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font-size: 0.6875rem;
+  }
+
+  .pt__id {
+    color: var(--color-sky);
+  }
+
+  .pt__noname {
+    border-style: dashed;
+    color: var(--color-faint);
+  }
+</style>

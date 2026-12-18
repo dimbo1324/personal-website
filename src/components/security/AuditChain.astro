@@ -1,0 +1,200 @@
+---
+/**
+ * The audit log as a moving chain: each record carries the hash of the one before, and an
+ * anchor is signed every hour. An illustration: the hashes are made up, and real records
+ * hold no photos and no names.
+ */
+---
+
+<figure
+  class="chain"
+  data-chain
+  aria-label="Animation: audit records join a chain one by one; each points to the previous record's hash, and every few records an hourly signed anchor appears."
+>
+  <div class="chain__viewport" aria-hidden="true">
+    <ol class="chain__row" data-chain-row></ol>
+  </div>
+  <figcaption class="source-note">Illustration. Real records carry no photos and no names.</figcaption>
+</figure>
+
+<script>
+  import { mountAll, wait } from "../../scripts/core/dom";
+  import { watchInView } from "../../scripts/core/loop";
+  import { prefersReducedMotion } from "../../scripts/core/motion";
+
+  const KINDS = ["identify", "sale", "identify", "sale", "void", "enroll", "identify", "sale", "erase"];
+  const LOCK =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+
+  const hex = (n: number): string => {
+    let h = n ^ 0x9e3779b9;
+    h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+    h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+    h ^= h >>> 16;
+    return (h >>> 0).toString(16).padStart(8, "0").slice(0, 4);
+  };
+
+  const block = (n: number): HTMLLIElement => {
+    const item = document.createElement("li");
+    item.className = "chain__block";
+    const anchored = n % 4 === 0;
+    if (anchored) item.classList.add("is-anchor");
+    item.innerHTML = `<span class="chain__lock">${LOCK}</span><span class="chain__id">#${n}</span><span class="chain__kind"></span><span class="chain__hash">prev ${hex(n - 1)}…</span>${anchored ? '<span class="chain__seal">signed · hourly</span>' : ""}`;
+    const kind = item.querySelector(".chain__kind");
+    if (kind) kind.textContent = KINDS[n % KINDS.length] ?? "sale";
+    return item;
+  };
+
+  mountAll("[data-chain]", (root) => {
+    const row = root.querySelector<HTMLElement>("[data-chain-row]");
+    if (!row) return;
+    let next = 1041;
+    for (let index = 0; index < 10; index += 1) row.append(block(next++));
+    if (prefersReducedMotion()) return;
+
+    let visible = false;
+    let running = false;
+    const step = async (): Promise<void> => {
+      running = true;
+      while (visible) {
+        await wait(1500);
+        const first = row.firstElementChild as HTMLElement | null;
+        if (!first) break;
+        const shift = first.getBoundingClientRect().width + parseFloat(getComputedStyle(row).columnGap || "0");
+        const incoming = block(next++);
+        incoming.classList.add("is-new");
+        row.append(incoming);
+        const animation = row.animate(
+          [{ transform: "translateX(0)" }, { transform: `translateX(${-shift}px)` }],
+          { duration: 900, easing: "cubic-bezier(0.65, 0, 0.35, 1)" },
+        );
+        await animation.finished.catch(() => undefined);
+        first.remove();
+      }
+      running = false;
+    };
+    watchInView(root, (inView) => {
+      visible = inView;
+      if (visible && !running) void step();
+    });
+  });
+</script>
+
+<style>
+  .chain {
+    display: grid;
+    gap: 0.8rem;
+    margin: 0;
+  }
+
+  .chain__viewport {
+    overflow: hidden;
+    padding-block: 1.4rem 1.8rem;
+    mask: linear-gradient(90deg, transparent, #000 8%, #000 86%, transparent);
+  }
+
+  .chain__row {
+    display: flex;
+    gap: 2.2rem;
+    width: max-content;
+    padding-left: 1rem;
+  }
+
+  .chain__row :global(.chain__block) {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.2rem;
+    width: 7.5rem;
+    padding: 0.9rem 0.6rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgb(20 28 92 / 0.95), rgb(10 13 52 / 0.95));
+    text-align: center;
+  }
+
+  .chain__row :global(.chain__block:not(:first-child)::before) {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    width: 2.2rem;
+    height: 2px;
+    background: linear-gradient(90deg, rgb(95 211 255 / 0.2), var(--color-cyan));
+  }
+
+  .chain__row :global(.chain__block:not(:first-child)::after) {
+    content: "";
+    position: absolute;
+    top: calc(50% - 4px);
+    right: calc(100% - 1px);
+    border: 5px solid transparent;
+    border-left: 6px solid var(--color-cyan);
+    border-right: 0;
+  }
+
+  .chain__row :global(.chain__block.is-new) {
+    animation: block-in 0.9s var(--ease-out-expo);
+  }
+
+  @keyframes block-in {
+    from {
+      opacity: 0;
+      scale: 0.85;
+    }
+  }
+
+  .chain__row :global(.chain__lock) {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin-bottom: 0.2rem;
+    border-radius: 10px;
+    background: rgb(95 211 255 / 0.12);
+    color: var(--color-cyan);
+  }
+
+  .chain__row :global(.chain__lock svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .chain__row :global(.chain__id) {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chain__row :global(.chain__kind) {
+    font-size: 0.75rem;
+    color: var(--color-muted);
+  }
+
+  .chain__row :global(.chain__hash) {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    color: var(--color-faint);
+  }
+
+  .chain__row :global(.chain__block.is-anchor) {
+    border-color: rgb(61 220 151 / 0.55);
+  }
+
+  .chain__row :global(.chain__block.is-anchor .chain__lock) {
+    background: rgb(61 220 151 / 0.16);
+    color: var(--color-success);
+  }
+
+  .chain__row :global(.chain__seal) {
+    position: absolute;
+    bottom: -0.75rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: var(--color-success);
+    font-size: 0.5625rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #04351f;
+    white-space: nowrap;
+  }
+</style>
