@@ -1,0 +1,451 @@
+---
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
+import X from "@lucide/astro/icons/x";
+import { NAV, SITE, isCurrent } from "../../data/site";
+import CelesteMark from "../brand/CelesteMark.astro";
+
+const path = Astro.url.pathname;
+const primary = NAV.filter((item) => item.href !== "/contact/");
+const onContact = isCurrent("/contact/", path);
+---
+
+<header class="site-header" data-header>
+  <div class="site-header__inner container-x">
+    <a class="brand" href="/" aria-label="Celeste: overview">
+      <CelesteMark class="brand__mark" animated />
+      <span class="brand__word">Celeste</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Main">
+      <ul class="site-nav__list">
+        {
+          primary.map((item) => {
+            const current = isCurrent(item.href, path);
+            return (
+              <li>
+                <a
+                  class="site-nav__link"
+                  href={item.href}
+                  aria-current={current ? "page" : undefined}
+                >
+                  {current && <span class="nav-pill" aria-hidden="true" />}
+                  <span class="site-nav__label">{item.label}</span>
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <span class="status-chip header-status" title={SITE.status.detail}>
+        <span class="live-dot" aria-hidden="true"></span>
+        {SITE.status.label}
+      </span>
+      <a
+        class:list={["btn btn-primary header-cta", { "is-current": onContact }]}
+        href="/contact/"
+        aria-current={onContact ? "page" : undefined}
+        data-magnetic="0.18"
+      >
+        Get in touch
+      </a>
+      <button
+        class="menu-btn"
+        type="button"
+        popovertarget="site-menu"
+        aria-controls="site-menu"
+        aria-expanded="false"
+        aria-label="Open the menu"
+      >
+        <span class="menu-btn__bars" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="site-menu" class="site-menu" popover data-menu>
+  <div class="site-menu__top container-x">
+    <a class="brand" href="/" aria-label="Celeste: overview">
+      <CelesteMark class="brand__mark" />
+      <span class="brand__word">Celeste</span>
+    </a>
+    <button
+      class="menu-close"
+      type="button"
+      popovertarget="site-menu"
+      popovertargetaction="hide"
+      aria-label="Close the menu"
+    >
+      <X />
+    </button>
+  </div>
+
+  <nav class="site-menu__nav container-x" aria-label="Main, mobile">
+    <ol class="site-menu__list">
+      {
+        NAV.map((item, index) => (
+          <li style={`--i: ${index}`}>
+            <a
+              class="site-menu__link"
+              href={item.href}
+              aria-current={isCurrent(item.href, path) ? "page" : undefined}
+            >
+              <span class="site-menu__index mono">{String(index + 1).padStart(2, "0")}</span>
+              <span class="site-menu__text">
+                <span class="site-menu__label">{item.label}</span>
+                <span class="site-menu__hint">{item.hint}</span>
+              </span>
+              <ArrowUpRight class="site-menu__arrow" />
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+
+  <div class="site-menu__foot container-x">
+    <span class="status-chip">
+      <span class="live-dot" aria-hidden="true"></span>
+      {SITE.status.label}
+    </span>
+    <p>{SITE.status.detail}.</p>
+  </div>
+</div>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    height: var(--header-h);
+    border-bottom: 1px solid transparent;
+    view-transition-name: site-header;
+    transition:
+      translate 0.55s var(--ease-out-expo),
+      background-color 0.4s,
+      border-color 0.4s,
+      backdrop-filter 0.4s;
+  }
+
+  .site-header[data-scrolled] {
+    background-color: rgb(5 7 31 / 0.6);
+    border-color: var(--line);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+  }
+
+  .site-header[data-hidden] {
+    translate: 0 -100%;
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    height: 100%;
+  }
+
+  .brand {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+
+  .brand :global(.brand__mark) {
+    width: 34px;
+    height: 34px;
+    filter: drop-shadow(0 0 12px rgb(29 123 255 / 0.45));
+    transition: transform 0.6s var(--ease-spring);
+  }
+
+  .brand:hover :global(.brand__mark) {
+    transform: rotate(-6deg) scale(1.08);
+  }
+
+  .site-nav {
+    margin-inline: auto;
+  }
+
+  .site-nav__list {
+    display: flex;
+    gap: 0.15rem;
+    padding: 0.3rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.025);
+    backdrop-filter: blur(10px);
+  }
+
+  .site-nav__link {
+    position: relative;
+    display: block;
+    padding: 0.5rem 0.95rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-muted);
+    transition: color 0.3s;
+  }
+
+  .site-nav__link:hover,
+  .site-nav__link[aria-current="page"] {
+    color: #fff;
+  }
+
+  .nav-pill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgb(162 211 248 / 0.18), rgb(162 211 248 / 0.05));
+    box-shadow:
+      inset 0 0 0 1px rgb(162 211 248 / 0.24),
+      0 0 26px -6px rgb(95 211 255 / 0.5);
+    view-transition-name: nav-pill;
+  }
+
+  .site-nav__label {
+    position: relative;
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
+  }
+
+  .site-nav + .site-header__actions {
+    margin-left: 0;
+  }
+
+  .header-cta {
+    min-height: 2.6rem;
+    padding-inline: 1.15rem;
+    font-size: 0.875rem;
+  }
+
+  .header-cta.is-current {
+    box-shadow:
+      0 0 0 2px rgb(5 7 31),
+      0 0 0 3px var(--color-cyan);
+  }
+
+  .menu-btn {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.04);
+    color: #fff;
+  }
+
+  .menu-btn__bars,
+  .menu-btn__bars::before {
+    display: block;
+    width: 1.05rem;
+    height: 1.5px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+
+  .menu-btn__bars {
+    position: relative;
+    translate: 0 -3px;
+  }
+
+  .menu-btn__bars::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    width: 0.7rem;
+    right: 0;
+  }
+
+  @media (max-width: 1023px) {
+    .site-nav,
+    .header-status {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .menu-btn {
+      display: none;
+    }
+  }
+
+  @media (max-width: 1279px) {
+    .header-status {
+      display: none;
+    }
+  }
+
+  @media (max-width: 439px) {
+    .header-cta {
+      display: none;
+    }
+  }
+
+  /* Mobile menu ------------------------------------------------------------------- */
+  .site-menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0 0 2rem;
+    overflow-y: auto;
+    border: 0;
+    background:
+      radial-gradient(80% 60% at 100% 0%, rgb(91 63 217 / 0.28), transparent 70%),
+      radial-gradient(70% 60% at 0% 100%, rgb(16 70 210 / 0.3), transparent 70%),
+      rgb(4 5 26 / 0.94);
+    color: var(--color-text);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    opacity: 0;
+    transition:
+      opacity 0.45s var(--ease-out-expo),
+      overlay 0.45s allow-discrete,
+      display 0.45s allow-discrete;
+  }
+
+  .site-menu:popover-open {
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+  }
+
+  @starting-style {
+    .site-menu:popover-open {
+      opacity: 0;
+    }
+  }
+
+  .site-menu::backdrop {
+    background: transparent;
+  }
+
+  .site-menu__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--header-h);
+  }
+
+  .menu-close {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.04);
+    color: #fff;
+  }
+
+  .menu-close :global(svg) {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+
+  .site-menu__nav {
+    flex: 1;
+    padding-block: 1.5rem;
+  }
+
+  .site-menu__list {
+    display: grid;
+  }
+
+  .site-menu__list li {
+    border-bottom: 1px solid var(--line);
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 0.6s var(--ease-out-expo),
+      translate 0.7s var(--ease-out-expo);
+    transition-delay: calc(80ms + var(--i) * 55ms);
+  }
+
+  @starting-style {
+    .site-menu:popover-open .site-menu__list li {
+      opacity: 0;
+      translate: 0 24px;
+    }
+  }
+
+  .site-menu__link {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1.1rem;
+    padding-block: 1.05rem;
+  }
+
+  .site-menu__index {
+    font-size: 0.75rem;
+    color: var(--color-faint);
+  }
+
+  .site-menu__text {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .site-menu__label {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 1.2rem + 3vw, 2.5rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .site-menu__hint {
+    font-size: 0.875rem;
+    color: var(--color-faint);
+  }
+
+  .site-menu__link[aria-current="page"] .site-menu__label {
+    background: var(--grad-brand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .site-menu__link :global(.site-menu__arrow) {
+    width: 1.4rem;
+    height: 1.4rem;
+    color: var(--color-cyan);
+    transition: transform 0.4s var(--ease-out-expo);
+  }
+
+  .site-menu__link:hover :global(.site-menu__arrow) {
+    transform: translate(3px, -3px);
+  }
+
+  .site-menu__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    font-size: 0.875rem;
+    color: var(--color-faint);
+  }
+
+  :global(html.menu-open) {
+    overflow: hidden;
+  }
+</style>
