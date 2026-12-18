@@ -1,0 +1,282 @@
+---
+import Terminal from "../visuals/Terminal.astro";
+
+const steps = [
+  {
+    title: "The cashier enters the amount",
+    text: "It is typed on the terminal, then “Charge with face”. The shopper needs no app, no card and no phone.",
+    chips: ["Android POS", "Kotlin · Jetpack Compose"],
+  },
+  {
+    title: "The shopper looks at the camera",
+    text: "CameraX and an on-device detector find the face, check the distance and the light, and keep a few calm frames: an aligned crop and a wide view.",
+    chips: ["YuNet on the device", "calm frames"],
+  },
+  {
+    title: "Then smiles",
+    text: "The terminal films a short series: one to three calm frames, then the smile, at most eight frames. It never judges the smile itself: the series goes to the server.",
+    chips: ["up to 8 frames", "mutual TLS"],
+  },
+  {
+    title: "The server decides",
+    text: "Liveness on the wide view, the customer found among the enrolled, the smile held over several frames. Only an explicit approval is a payment; anything else is “pay another way”.",
+    chips: ["fail closed", "0.3 s fastest measured"],
+  },
+];
+---
+
+<div class="checkout" data-checkout>
+  <div class="checkout__device">
+    <div class="checkout__sticky">
+      <Terminal id="steps-terminal" mode="steps" class="checkout__terminal" />
+      <div class="checkout__progress" aria-hidden="true">
+        {steps.map((_, index) => <span class="checkout__tick" data-checkout-tick={index} />)}
+      </div>
+    </div>
+  </div>
+
+  <ol class="checkout__steps" data-checkout-steps aria-label="The payment, step by step">
+    {
+      steps.map((step, index) => (
+        <li class="cstep" data-checkout-step={index}>
+          <div class="cstep__card glass">
+            <span class="cstep__n mono">Step {index + 1} of 4</span>
+            <h3 class="cstep__title">{step.title}</h3>
+            <p class="cstep__text">{step.text}</p>
+            <ul class="cstep__chips">
+              {step.chips.map((chip) => (
+                <li class="chip">{chip}</li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="checkout__hint mono" aria-hidden="true">Swipe the steps →</p>
+</div>
+
+<script>
+  import { mountAll } from "../../scripts/core/dom";
+  import { startTerminals, terminalFor } from "../../scripts/features/terminal";
+
+  startTerminals();
+
+  mountAll("[data-checkout]", (root) => {
+    const terminalElement = root.querySelector<HTMLElement>("[data-terminal]");
+    const player = terminalElement ? terminalFor(terminalElement) : undefined;
+    const list = root.querySelector<HTMLElement>("[data-checkout-steps]");
+    const steps = [...root.querySelectorAll<HTMLElement>("[data-checkout-step]")];
+    const ticks = [...root.querySelectorAll<HTMLElement>("[data-checkout-tick]")];
+    if (!player || !list) return;
+
+    const wide = window.matchMedia("(min-width: 1024px)");
+    let current = -1;
+
+    const activate = (index: number): void => {
+      if (index === current) return;
+      current = index;
+      steps.forEach((step, position) => step.classList.toggle("is-current", position === index));
+      ticks.forEach((tick, position) => tick.classList.toggle("is-on", position <= index));
+      player.playStep(index);
+    };
+
+    // Wide screens: the step crossing the middle of the viewport is the current one.
+    const pageObserver = new IntersectionObserver(
+      (entries) => {
+        if (!wide.matches) return;
+        for (const entry of entries) {
+          if (entry.isIntersecting) activate(Number((entry.target as HTMLElement).dataset.checkoutStep));
+        }
+      },
+      { rootMargin: "-48% 0px -48% 0px" },
+    );
+
+    // Phones: the steps are a swipeable row; the card in view is the current one.
+    const rowObserver = new IntersectionObserver(
+      (entries) => {
+        if (wide.matches) return;
+        for (const entry of entries) {
+          if (entry.isIntersecting) activate(Number((entry.target as HTMLElement).dataset.checkoutStep));
+        }
+      },
+      { root: list, threshold: 0.6 },
+    );
+
+    for (const step of steps) {
+      pageObserver.observe(step);
+      rowObserver.observe(step);
+    }
+
+    // Start with the first step as soon as the section shows up.
+    const start = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting) && current < 0) activate(0);
+    });
+    start.observe(root);
+  });
+</script>
+
+<style>
+  .checkout {
+    position: relative;
+    display: grid;
+    gap: 2rem;
+  }
+
+  @media (min-width: 1024px) {
+    .checkout {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+  }
+
+  .checkout__device {
+    position: relative;
+  }
+
+  .checkout__sticky {
+    display: grid;
+    justify-items: center;
+    gap: 3.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .checkout__sticky {
+      position: sticky;
+      top: var(--header-h);
+      height: calc(100svh - var(--header-h));
+      align-content: center;
+      gap: 3rem;
+    }
+  }
+
+  .checkout__sticky :global(.checkout__terminal) {
+    --device-w: clamp(210px, 56vw, 270px);
+  }
+
+  @media (min-width: 1024px) {
+    .checkout__sticky :global(.checkout__terminal) {
+      --device-w: clamp(220px, min(21vw, 33svh), 310px);
+    }
+  }
+
+  .checkout__progress {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .checkout__tick {
+    width: 2.25rem;
+    height: 3px;
+    border-radius: 3px;
+    background: rgb(162 211 248 / 0.18);
+    transition:
+      background-color 0.5s,
+      box-shadow 0.5s;
+  }
+
+  .checkout__tick.is-on {
+    background: var(--color-cyan);
+    box-shadow: 0 0 10px var(--color-cyan);
+  }
+
+  /* Steps: a swipeable row on phones, a tall column on wide screens. */
+  .checkout__steps {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(84%, 24rem);
+    gap: 0.85rem;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 0.5rem var(--gutter) 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+
+  .checkout__steps::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cstep {
+    scroll-snap-align: start;
+  }
+
+  .cstep__card {
+    display: grid;
+    align-content: start;
+    gap: 0.8rem;
+    height: 100%;
+    padding: 1.5rem;
+    opacity: 0.55;
+    transition:
+      opacity 0.5s,
+      translate 0.6s var(--ease-out-expo);
+  }
+
+  .cstep.is-current .cstep__card {
+    opacity: 1;
+  }
+
+  .cstep__n {
+    font-size: 0.75rem;
+    color: var(--color-cyan);
+  }
+
+  .cstep__title {
+    font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem);
+    line-height: 1.12;
+  }
+
+  .cstep__text {
+    color: var(--color-muted);
+  }
+
+  .cstep__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.3rem;
+  }
+
+  .checkout__hint {
+    margin-top: -1.25rem;
+    font-size: 0.6875rem;
+    color: var(--color-faint);
+    text-align: right;
+  }
+
+  @media (min-width: 1024px) {
+    .checkout__steps {
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      gap: 0;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      scroll-snap-type: none;
+    }
+
+    .cstep {
+      display: grid;
+      align-items: center;
+      min-height: 78vh;
+    }
+
+    .cstep__card {
+      height: auto;
+      padding: 2rem 2.2rem;
+      opacity: 0.25;
+      translate: 0 18px;
+    }
+
+    .cstep.is-current .cstep__card {
+      translate: 0 0;
+    }
+
+    .checkout__hint {
+      display: none;
+    }
+  }
+</style>

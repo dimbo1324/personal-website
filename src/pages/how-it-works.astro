@@ -1,0 +1,304 @@
+---
+import { Image } from "astro:assets";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import Ban from "@lucide/astro/icons/ban";
+import CreditCard from "@lucide/astro/icons/credit-card";
+import Laptop from "@lucide/astro/icons/laptop";
+import RotateCcw from "@lucide/astro/icons/rotate-ccw";
+import Smartphone from "@lucide/astro/icons/smartphone";
+import Trash2 from "@lucide/astro/icons/trash";
+import CheckoutSteps from "../components/how/CheckoutSteps.astro";
+import PageHero from "../components/ui/PageHero.astro";
+import SectionHead from "../components/ui/SectionHead.astro";
+import PaymentPath from "../components/visuals/PaymentPath.astro";
+import enrollStill from "../assets/film/s255.webp";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const enrollment = [
+  {
+    icon: "laptop",
+    title: "Turn it on in online banking",
+    text: "In the bank's own web cabinet: one live webcam frame, a liveness check and the customer's consent. A plain photo is refused, and a face that is already enrolled is refused as a duplicate.",
+  },
+  {
+    icon: "phone",
+    title: "Or right at the terminal",
+    text: "Enrollment also works at the checkout, with the same liveness check on the server.",
+  },
+  {
+    icon: "trash",
+    title: "Turn it off any time",
+    text: "Deleting the enrollment deletes the face template. From then on the terminal no longer recognises the person.",
+  },
+];
+
+const refusals = [
+  {
+    icon: "retry",
+    title: "No smile?",
+    text: "The shopper can try again: up to two more times.",
+  },
+  {
+    icon: "ban",
+    title: "Any doubt?",
+    text: "An error, a timeout, an uncertain check: “pay another way”.",
+  },
+  {
+    icon: "card",
+    title: "Nothing is charged",
+    text: "A refusal at any step never moves money.",
+  },
+];
+---
+
+<BaseLayout
+  title="How it works"
+  description="One Celeste payment, step by step: the terminal films, the gateway checks the terminal, the server checks the face, the payment bridge charges the account and every decision is logged."
+>
+  <PageHero eyebrow="How it works">
+    One payment, <span class="text-gradient">step by step.</span>
+    <Fragment slot="lead">
+      From the amount on the screen to the approval: what the terminal does, what the server
+      checks, and where the money goes today.
+    </Fragment>
+  </PageHero>
+
+  <section class="section section--tight" aria-labelledby="checkout-title">
+    <div class="container-x">
+      <SectionHead eyebrow="At the checkout" id="checkout-title">
+        Look. Smile. Paid.
+        <Fragment slot="lead">
+          The terminal only films. Scroll through the four steps and watch the real app's
+          screens play on the terminal.
+        </Fragment>
+      </SectionHead>
+      <CheckoutSteps />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="hood-title">
+    <div class="container-x">
+      <SectionHead eyebrow="Under the hood" id="hood-title">
+        Five steps behind one smile.
+        <Fragment slot="lead">
+          The terminal talks only to the gateway. Behind it, the services check the face, charge
+          the account and write the audit log. Pick a step or let it play.
+        </Fragment>
+      </SectionHead>
+      <div data-reveal>
+        <PaymentPath />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="refusal-title">
+    <div class="container-x">
+      <SectionHead eyebrow="On a refusal" id="refusal-title">
+        Fail closed, always.
+      </SectionHead>
+      <ul class="refusals" data-reveal-group>
+        {
+          refusals.map((item) => (
+            <li class="refusal glass" data-reveal>
+              <span class="refusal__icon" aria-hidden="true">
+                {item.icon === "retry" && <RotateCcw />}
+                {item.icon === "ban" && <Ban />}
+                {item.icon === "card" && <CreditCard />}
+              </span>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="enroll-title">
+    <div class="container-x enroll">
+      <div class="enroll__copy">
+        <SectionHead eyebrow="Enrollment and opting out" id="enroll-title">
+          Turn it on. Turn it off.
+        </SectionHead>
+        <ol class="enroll__list" data-reveal-group>
+          {
+            enrollment.map((item) => (
+              <li class="enroll__item" data-reveal>
+                <span class="enroll__icon" aria-hidden="true">
+                  {item.icon === "laptop" && <Laptop />}
+                  {item.icon === "phone" && <Smartphone />}
+                  {item.icon === "trash" && <Trash2 />}
+                </span>
+                <div>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <figure class="enroll__still lock-on-hover" data-reveal="scale">
+        <span class="corners" aria-hidden="true"></span>
+        <Image
+          src={enrollStill}
+          alt="A frame from the Celeste film: the bank's web cabinet on a laptop, with the camera and the customer's consent."
+          widths={[640, 960, 1280, 1600]}
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          loading="lazy"
+        />
+        <figcaption class="source-note">Chapter 9 of the film. The bank cabinet is a demo cabinet today.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-label="Next">
+    <div class="container-x">
+      <a class="next-card glass lock-on-hover" href="/security/" data-reveal data-spotlight>
+        <span class="corners" aria-hidden="true"></span>
+        <span class="eyebrow">Next</span>
+        <span class="next-card__title display-3">Security and privacy</span>
+        <span class="next-card__text">Four checks, mutual TLS, no photos kept, a tamper-evident log.</span>
+        <span class="link-arrow">Continue <ArrowRight /></span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .section--tight {
+    padding-block: clamp(3rem, 7vw, 6rem);
+  }
+
+  .refusals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+  }
+
+  .refusal {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.5rem;
+  }
+
+  .refusal h3 {
+    font-size: 1.3rem;
+  }
+
+  .refusal p {
+    color: var(--color-muted);
+  }
+
+  .refusal__icon {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    margin-bottom: 0.5rem;
+    border-radius: 14px;
+    background: rgb(246 196 83 / 0.12);
+    color: var(--color-smile);
+  }
+
+  .refusal:last-child .refusal__icon {
+    background: rgb(61 220 151 / 0.14);
+    color: var(--color-success);
+  }
+
+  .refusal__icon :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .enroll {
+    display: grid;
+    align-items: center;
+    gap: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  @media (min-width: 1024px) {
+    .enroll {
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    }
+  }
+
+  .enroll__list {
+    display: grid;
+    gap: 1.6rem;
+  }
+
+  .enroll__item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+  }
+
+  .enroll__item h3 {
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+
+  .enroll__item p {
+    margin-top: 0.35rem;
+    color: var(--color-muted);
+  }
+
+  .enroll__icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background: rgb(95 211 255 / 0.08);
+    color: var(--color-cyan);
+  }
+
+  .enroll__icon :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .enroll__still {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+  }
+
+  .enroll__still :global(img) {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line-strong);
+    border-radius: 24px;
+    box-shadow: 0 50px 100px -50px rgb(29 123 255 / 0.6);
+  }
+
+  .enroll__still .corners {
+    --corner: 30px;
+    --scan-inset: -12px;
+    --scan-color: rgb(162 211 248 / 0.6);
+    bottom: 1.5rem;
+  }
+
+  .next-card {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: 0.9rem;
+    padding: clamp(1.75rem, 5vw, 3.5rem);
+    overflow: hidden;
+  }
+
+  .next-card .corners {
+    --corner: 26px;
+    --scan-inset: 12px;
+    opacity: 0.6;
+  }
+
+  .next-card__text {
+    max-width: 34rem;
+    color: var(--color-muted);
+  }
+</style>

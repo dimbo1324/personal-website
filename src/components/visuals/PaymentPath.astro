@@ -1,0 +1,376 @@
+---
+/**
+ * One payment through Celeste, as in chapter 5 of the film: terminal → gateway → the
+ * services → stores and the bank. scripts/features/flow.ts draws the wires and plays the
+ * five steps.
+ */
+import Check from "@lucide/astro/icons/check";
+import CreditCard from "@lucide/astro/icons/credit-card";
+import Database from "@lucide/astro/icons/database";
+import Landmark from "@lucide/astro/icons/landmark";
+import LockKeyhole from "@lucide/astro/icons/lock-keyhole";
+import ScanFace from "@lucide/astro/icons/scan-face";
+import ScrollText from "@lucide/astro/icons/scroll-text";
+import ShieldCheck from "@lucide/astro/icons/shield-check";
+import Smartphone from "@lucide/astro/icons/smartphone";
+import UserSearch from "@lucide/astro/icons/user-search";
+
+const edges = [
+  { from: "terminal", to: "gateway", label: "mutual TLS" },
+  { from: "gateway", to: "recognition", fan: true },
+  { from: "gateway", to: "search", fan: true },
+  { from: "gateway", to: "bridge", fan: true },
+  { from: "gateway", to: "audit", fan: true },
+  { from: "search", to: "templates" },
+  { from: "bridge", to: "bank" },
+  { from: "audit", to: "records" },
+];
+
+const steps = [
+  {
+    title: "The terminal sends the frames",
+    text: "Over mutual TLS. Each terminal has its own certificate.",
+    waves: "terminal-gateway",
+    marks: "",
+    focus: "",
+  },
+  {
+    title: "The gateway checks the terminal",
+    text: "Its certificate, a single-use request and its rate limit. A copied request can't be replayed.",
+    waves: "",
+    marks: "gateway:checked",
+    focus: "gateway",
+  },
+  {
+    title: "The server checks the face",
+    text: "A live person, a known customer, a real smile.",
+    waves: "gateway-recognition,gateway-search|search-templates",
+    marks: "recognition:ok search:ok",
+    focus: "",
+  },
+  {
+    title: "The payment bridge charges the account",
+    text: "Today it talks to a bank simulator. A real bank plugs in through the same bridge.",
+    waves: "gateway-bridge|bridge-bank",
+    marks: "bridge:ok bank:approved",
+    focus: "",
+  },
+  {
+    title: "Every decision is logged",
+    text: "No photos, no names. Each record is chained to the one before.",
+    waves: "gateway-audit|audit-records",
+    marks: "audit:ok records:ok",
+    focus: "",
+  },
+];
+---
+
+<div class="pp" data-flow data-edges={JSON.stringify(edges)}>
+  <div class="pp__diagram">
+    <svg class="pp__wires" data-wires aria-hidden="true"></svg>
+
+    <div class="pp__zone" aria-hidden="true">
+      <span class="pp__zone-label">Celeste server</span>
+      <span class="pp__zone-note">runs on your server</span>
+    </div>
+
+    <div class="fnode pp__terminal" data-node="terminal">
+      <span class="fnode__icon"><Smartphone /></span>
+      <span class="fnode__title">Terminal</span>
+      <span class="fnode__sub">Android POS</span>
+    </div>
+
+    <div class="fnode pp__gateway" data-node="gateway">
+      <span class="fnode__icon"><ShieldCheck /></span>
+      <span class="fnode__title">Gateway</span>
+      <ul class="fnode__checks">
+        <li style="--c: 0"><Check /> certificate</li>
+        <li style="--c: 1"><Check /> single-use</li>
+        <li style="--c: 2"><Check /> rate limit</li>
+      </ul>
+    </div>
+
+    <div class="fnode fnode--row pp__recognition" data-node="recognition">
+      <span class="fnode__icon"><ScanFace /></span>
+      <span class="fnode__text">
+        <span class="fnode__title">Recognition</span>
+        <span class="fnode__sub">face and liveness</span>
+      </span>
+      <span class="fnode__ok"><Check /></span>
+    </div>
+
+    <div class="fnode fnode--row pp__search" data-node="search">
+      <span class="fnode__icon"><UserSearch /></span>
+      <span class="fnode__text">
+        <span class="fnode__title">Customer search</span>
+        <span class="fnode__sub">enrolled customers</span>
+      </span>
+      <span class="fnode__ok"><Check /></span>
+    </div>
+
+    <div class="fnode fnode--row pp__bridge" data-node="bridge">
+      <span class="fnode__icon"><CreditCard /></span>
+      <span class="fnode__text">
+        <span class="fnode__title">Payment bridge</span>
+        <span class="fnode__sub">one interface for any bank</span>
+      </span>
+      <span class="fnode__ok"><Check /></span>
+    </div>
+
+    <div class="fnode fnode--row pp__audit" data-node="audit">
+      <span class="fnode__icon"><ScrollText /></span>
+      <span class="fnode__text">
+        <span class="fnode__title">Audit log</span>
+        <span class="fnode__sub">no photos, no names</span>
+      </span>
+      <span class="fnode__ok"><Check /></span>
+    </div>
+
+    <div class="fnode fnode--store pp__templates" data-node="templates">
+      <span class="fnode__icon"><Database /></span>
+      <span class="fnode__text">
+        <span class="fnode__title">Face templates</span>
+        <span class="fnode__sub">pseudonymous</span>
+      </span>
+    </div>
+
+    <div class="fnode fnode--store pp__bank" data-node="bank">
+      <span class="fnode__icon"><Landmark /></span>
+      <span class="fnode__text">
+        <span class="fnode__title">Bank</span>
+        <span class="fnode__sub">simulator today</span>
+      </span>
+      <span class="fnode__badge">approved</span>
+    </div>
+
+    <div class="fnode fnode--store pp__records" data-node="records">
+      <span class="fnode__icon"><LockKeyhole /></span>
+      <span class="fnode__text">
+        <span class="fnode__title">Audit records</span>
+        <span class="fnode__sub">hash-chained</span>
+      </span>
+    </div>
+  </div>
+
+  <ol class="flow-steps">
+    {
+      steps.map((step, index) => (
+        <li
+          class="flow-step"
+          data-step
+          data-waves={step.waves}
+          data-marks={step.marks}
+          data-focus={step.focus || undefined}
+        >
+          <button type="button" class="flow-step__button">
+            <span class="flow-step__n mono">{index + 1}</span>
+            <span class="flow-step__body">
+              <span class="flow-step__title">{step.title}</span>
+              <span class="flow-step__text">{step.text}</span>
+            </span>
+          </button>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<script>
+  import { startFlows } from "../../scripts/features/flow";
+
+  startFlows();
+</script>
+
+<style>
+  .pp {
+    position: relative;
+    display: grid;
+    gap: clamp(2rem, 4vw, 3rem);
+  }
+
+  @media (min-width: 1100px) {
+    .pp {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      align-items: center;
+    }
+  }
+
+  .pp__diagram {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-auto-rows: auto;
+    gap: 0.9rem 1.5rem;
+    padding: 1rem 0.25rem;
+  }
+
+  .pp__wires {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* Phone layout: one column, the stores to the right of their services. */
+  .pp__terminal {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+
+  .pp__gateway {
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin-top: 1.4rem;
+  }
+
+  .pp__zone {
+    grid-column: 1 / -1;
+    grid-row: 2 / 7;
+    margin: -0.4rem -0.4rem -0.6rem;
+  }
+
+  .pp__recognition {
+    grid-row: 3;
+  }
+
+  .pp__search {
+    grid-row: 4;
+  }
+
+  .pp__templates {
+    grid-row: 4;
+    grid-column: 2;
+  }
+
+  .pp__bridge {
+    grid-row: 5;
+  }
+
+  .pp__bank {
+    grid-row: 5;
+    grid-column: 2;
+  }
+
+  .pp__audit {
+    grid-row: 6;
+  }
+
+  .pp__records {
+    grid-row: 6;
+    grid-column: 2;
+  }
+
+  .pp__recognition,
+  .pp__search,
+  .pp__bridge,
+  .pp__audit {
+    grid-column: 1;
+    margin-left: 1.6rem;
+  }
+
+  /* Wide layout: left to right, as in the film. */
+  @media (min-width: 760px) {
+    .pp__diagram {
+      grid-template-columns: minmax(7rem, 0.8fr) minmax(8.5rem, 0.9fr) minmax(11rem, 1.35fr) minmax(9rem, 1fr);
+      grid-template-rows: repeat(4, auto);
+      gap: 1rem clamp(1.5rem, 3.2vw, 3rem);
+      padding: 2.6rem 0.5rem 1rem;
+    }
+
+    .pp__terminal {
+      grid-column: 1;
+      grid-row: 1 / 5;
+      align-self: center;
+    }
+
+    .pp__gateway {
+      grid-column: 2;
+      grid-row: 1 / 5;
+      align-self: center;
+      margin: 0;
+    }
+
+    .pp__zone {
+      grid-column: 2 / 4;
+      grid-row: 1 / 5;
+      margin: -2.4rem -1rem -1rem;
+    }
+
+    .pp__recognition,
+    .pp__search,
+    .pp__bridge,
+    .pp__audit {
+      grid-column: 3;
+      margin: 0;
+    }
+
+    .pp__recognition {
+      grid-row: 1;
+    }
+
+    .pp__search,
+    .pp__templates {
+      grid-row: 2;
+    }
+
+    .pp__bridge,
+    .pp__bank {
+      grid-row: 3;
+    }
+
+    .pp__audit,
+    .pp__records {
+      grid-row: 4;
+    }
+
+    .pp__templates,
+    .pp__bank,
+    .pp__records {
+      grid-column: 4;
+    }
+  }
+
+  .pp__zone {
+    position: relative;
+    z-index: 0;
+    border: 1px solid rgb(162 211 248 / 0.22);
+    border-radius: 26px;
+    background:
+      radial-gradient(80% 60% at 50% 0%, rgb(29 123 255 / 0.12), transparent 70%),
+      rgb(255 255 255 / 0.015);
+  }
+
+  .pp__zone-label,
+  .pp__zone-note {
+    position: absolute;
+    top: 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .pp__zone-label {
+    left: 1rem;
+    font-weight: 600;
+    color: var(--color-sky);
+  }
+
+  .pp__zone-note {
+    right: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    color: var(--color-faint);
+  }
+
+  @media (max-width: 759px) {
+    .pp__zone-label,
+    .pp__zone-note {
+      top: -1.5rem;
+    }
+
+    .pp__zone-label {
+      left: 0.5rem;
+    }
+  }
+</style>

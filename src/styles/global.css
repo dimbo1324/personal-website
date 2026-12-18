@@ -1,11 +1,12 @@
 @import "tailwindcss";
 @import "./fonts.css";
+@import "./flow.css";
 
 /* ------------------------------------------------------------------------------------
    Design tokens. The palette comes from the Celeste emblem and the app's dark theme
    (celeste-pos design/tokens.json and design/assets/brand/celeste/README.md).
    ------------------------------------------------------------------------------------ */
-@theme {
+@theme static {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Inter Display", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
