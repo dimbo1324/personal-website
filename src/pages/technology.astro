@@ -1,0 +1,322 @@
+---
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import Cpu from "@lucide/astro/icons/cpu";
+import Languages from "@lucide/astro/icons/languages";
+import Package from "@lucide/astro/icons/package";
+import Palette from "@lucide/astro/icons/palette";
+import Server from "@lucide/astro/icons/server";
+import LayerStack from "../components/tech/LayerStack.astro";
+import PageHero from "../components/ui/PageHero.astro";
+import SectionHead from "../components/ui/SectionHead.astro";
+import StatGrid from "../components/ui/StatGrid.astro";
+import { MEASURED, SCALE } from "../data/facts";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const models = [
+  {
+    question: "Is there a face?",
+    name: "YuNet",
+    where: "on the terminal · ONNX Runtime",
+    text: "Finds the face in the camera stream, checks the distance and the light, and picks the calm frames.",
+  },
+  {
+    question: "Who is it?",
+    name: "SFace",
+    where: "on the server",
+    text: "Turns an aligned face into 128 values. The customer is searched 1:N among the enrolled templates.",
+  },
+  {
+    question: "Is it alive?",
+    name: "MiniFASNet V2 + V1SE",
+    where: "on the server",
+    text: "Two models look at a wide view around the face; their answers are averaged. No view or no face is “uncertain”, and uncertain is a refusal.",
+  },
+  {
+    question: "Is it a smile?",
+    name: "MediaPipe Face Mesh + Blendshapes",
+    where: "on the server",
+    text: "Reads the smile frame by frame against the shopper's own calm face: it must rise and hold over several frames.",
+  },
+];
+
+const services = [
+  { name: "gateway", text: "The one door: mutual TLS, the replay guard, rate limits, the terminal, bank and admin APIs." },
+  { name: "biometric-worker", text: "Crops, embeddings, liveness and the smile. Measures its models at start and adapts how much it runs at once." },
+  { name: "identity-service", text: "Identify (matched, not found, ambiguous), enroll with duplicate detection, erase." },
+  { name: "audit-service", text: "The append-only, hash-chained audit trail, with signed anchors every hour." },
+  { name: "payment-adapter", text: "Sale, void and status behind one payment bridge; the bank simulator today." },
+  { name: "db-migrator", text: "Applies the database migrations compiled into it, once, when the stand starts." },
+  { name: "log-terminal", text: "A local operator console: logs, request traces, the live pipeline, the fleet." },
+  { name: "celeste-admin", text: "The operations CLI: mutual TLS to the admin API, a reason for every action, dry runs." },
+];
+
+const deploy = [
+  { icon: "server", title: "Docker on one Linux server", text: "The whole stand, from the gateway to the databases, in containers. A secure overlay adds TLS and a user per service on every link." },
+  { icon: "cpu", title: "No GPU", text: "Every model runs on the CPU. The small profile fits 2 vCPU and 4 GB of memory." },
+  { icon: "package", title: "Open-source parts", text: "Components with permissive licences: Apache-2.0, MIT, BSD." },
+  { icon: "palette", title: "The bank's look", text: "One palette for every app, with light and dark themes." },
+  { icon: "languages", title: "Three languages", text: "The checkout app speaks Spanish, English and Russian." },
+];
+---
+
+<BaseLayout
+  title="Technology"
+  description="How Celeste is built: a Kotlin terminal app, Rust services on NATS JetStream, PostgreSQL and Qdrant, face models on the CPU, and the operations around them."
+>
+  <PageHero eyebrow="Technology">
+    Engineered <span class="text-gradient">end to end.</span>
+    <Fragment slot="lead">
+      A Kotlin terminal app, Rust services on a message bus, face models running on the CPU,
+      and everything needed to run them: in one repository.
+    </Fragment>
+  </PageHero>
+
+  <section class="section section--tight" aria-labelledby="layers-title">
+    <div class="container-x">
+      <SectionHead eyebrow="Architecture" id="layers-title">
+        Six layers, one payment.
+        <Fragment slot="lead">Point at a layer to lift it out of the stack.</Fragment>
+      </SectionHead>
+      <LayerStack />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="models-title">
+    <div class="container-x">
+      <SectionHead eyebrow="Face models" id="models-title">
+        Four questions, four models.
+        <Fragment slot="lead">
+          The terminal answers only the first one. The server answers the rest, and only the
+          server decides.
+        </Fragment>
+      </SectionHead>
+      <ol class="models" data-reveal-group>
+        {
+          models.map((model, index) => (
+            <li class="model glass" data-reveal data-spotlight>
+              <span class="model__n mono">0{index + 1}</span>
+              <p class="model__q">{model.question}</p>
+              <h3 class="model__name">{model.name}</h3>
+              <p class="model__where mono">{model.where}</p>
+              <p class="model__text">{model.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="models__note source-note" data-reveal>
+        The server's models run on the CPU through tract, an inference engine written in Rust.
+        Each model file is checked by SHA-256 at start; a wrong file stops the worker.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="services-title">
+    <div class="container-x">
+      <SectionHead eyebrow="Services" id="services-title">
+        Small services, one job each.
+      </SectionHead>
+      <ul class="services" data-reveal-group>
+        {
+          services.map((service) => (
+            <li class="service" data-reveal>
+              <h3 class="service__name mono">{service.name}</h3>
+              <p class="service__text">{service.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="scale-title">
+    <div class="container-x">
+      <SectionHead eyebrow="Scale" id="scale-title">
+        A large system,<br /><span class="text-gradient">built by one engineer.</span>
+        <Fragment slot="lead">Counted in the repository on December 18, 2026.</Fragment>
+      </SectionHead>
+      <StatGrid stats={SCALE} />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="deploy-title">
+    <div class="container-x">
+      <SectionHead eyebrow="Deployment and speed" id="deploy-title">
+        Runs on a small server.
+      </SectionHead>
+      <ul class="deploy" data-reveal-group>
+        {
+          deploy.map((item) => (
+            <li class="deploy__item" data-reveal>
+              <span class="deploy__icon" aria-hidden="true">
+                {item.icon === "server" && <Server />}
+                {item.icon === "cpu" && <Cpu />}
+                {item.icon === "package" && <Package />}
+                {item.icon === "palette" && <Palette />}
+                {item.icon === "languages" && <Languages />}
+              </span>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="measured">
+        <StatGrid stats={MEASURED.slice(0, 3)} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-label="Next">
+    <div class="container-x">
+      <a class="next-card glass lock-on-hover" href="/film/" data-reveal data-spotlight>
+        <span class="corners" aria-hidden="true"></span>
+        <span class="eyebrow">Next</span>
+        <span class="display-3">The film</span>
+        <span class="next-card__text">Celeste in six minutes, twelve chapters, rendered from code.</span>
+        <span class="link-arrow">Continue <ArrowRight /></span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .section--tight {
+    padding-block: clamp(3rem, 7vw, 6rem);
+  }
+
+  .models {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+  }
+
+  .model {
+    display: grid;
+    align-content: start;
+    gap: 0.45rem;
+    padding: 1.5rem;
+  }
+
+  .model__n {
+    font-size: 0.75rem;
+    color: var(--color-faint);
+  }
+
+  .model__q {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    background: var(--grad-brand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .model__name {
+    font-size: 1.05rem;
+  }
+
+  .model__where {
+    font-size: 0.6875rem;
+    color: var(--color-cyan);
+  }
+
+  .model__text {
+    margin-top: 0.3rem;
+    font-size: 0.9375rem;
+    color: var(--color-muted);
+  }
+
+  .models__note {
+    max-width: 44rem;
+    margin-top: 1.5rem;
+    line-height: 1.6;
+  }
+
+  .services {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    border-top: 1px solid var(--line);
+  }
+
+  .service {
+    display: grid;
+    align-content: start;
+    gap: 0.4rem;
+    padding: 1.4rem 1.5rem 1.6rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .service__name {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-sky);
+  }
+
+  .service__text {
+    font-size: 0.9375rem;
+    color: var(--color-muted);
+  }
+
+  .deploy {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 2rem 1.5rem;
+  }
+
+  .deploy__item {
+    display: grid;
+    align-content: start;
+    gap: 0.45rem;
+  }
+
+  .deploy__item h3 {
+    font-size: 1.15rem;
+  }
+
+  .deploy__item p {
+    font-size: 0.9375rem;
+    color: var(--color-muted);
+  }
+
+  .deploy__icon {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    margin-bottom: 0.4rem;
+    border-radius: 14px;
+    background: rgb(95 211 255 / 0.1);
+    color: var(--color-cyan);
+  }
+
+  .deploy__icon :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .measured {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .next-card {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: 0.9rem;
+    padding: clamp(1.75rem, 5vw, 3.5rem);
+    overflow: hidden;
+  }
+
+  .next-card .corners {
+    --corner: 26px;
+    --scan-inset: 12px;
+    opacity: 0.6;
+  }
+
+  .next-card__text {
+    max-width: 34rem;
+    color: var(--color-muted);
+  }
+</style>
