@@ -35,20 +35,20 @@ Acceptance criteria:
 
 ## Preparation
 
-- [ ] Study the mockup: screens, film frames, motion board, sources
-- [ ] Plan to the owner; branch `feat/smile-site`; checklist committed first
+- [+] Study the mockup: screens, film frames, motion board, sources
+- [+] Plan to the owner; branch `feat/smile-site`; checklist committed first
 
 ## Stage 2: foundation and first show
 
-- [ ] Fonts (Geologica, JetBrains Mono, OFL, self-hosted), tokens of both themes, base styles
-- [ ] Languages: locale list, dictionaries, routing, validation, `Intl` formatting
-- [ ] Layout: head, theme without flash, SEO switch on the domain, robots
-- [ ] Header: transparent, floating bar, hidden in the Rust block, language menu, theme toggle
-- [ ] Full-screen menu below 1200 px
-- [ ] First screen: pull the line, spring, coin to the sun, day; keyboard; replay on the coin
-- [ ] Rust block: pinned, camera move driven by scroll, typing, bars, embers
-- [ ] Page and theme curtains (View Transitions)
-- [ ] Shots for the owner: desktop and phone, light and dark, en and ru; stop and show
+- [+] Fonts (Geologica, JetBrains Mono, OFL, self-hosted), tokens of both themes, base styles
+- [+] Languages: locale list, dictionaries, routing, validation, `Intl` formatting
+- [+] Layout: head, theme without flash, SEO switch on the domain, robots
+- [+] Header: transparent, floating bar, hidden in the Rust block, language menu, theme toggle
+- [+] Full-screen menu below 1200 px
+- [+] First screen: pull the line, spring, coin to the sun, day; keyboard; replay on the coin
+- [+] Rust block: pinned, camera move driven by scroll, typing, bars, embers
+- [+] Page and theme curtains (View Transitions)
+- [+] Shots for the owner: desktop and phone, light and dark, en and ru; stop and show
 
 ## Stage 3: the rest of the home page
 
