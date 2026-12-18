@@ -1,0 +1,546 @@
+---
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
+import Copy from "@lucide/astro/icons/copy";
+import Eraser from "@lucide/astro/icons/eraser";
+import MessageCircle from "@lucide/astro/icons/message-circle";
+import Send from "@lucide/astro/icons/send";
+import AuthorCard from "../components/sections/AuthorCard.astro";
+import PageHero from "../components/ui/PageHero.astro";
+import SectionHead from "../components/ui/SectionHead.astro";
+import { MESSAGE_LIMIT, TELEGRAM, TOPICS, WHATSAPP } from "../data/contact";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const channels = [
+  {
+    id: "telegram",
+    name: "Telegram",
+    text: "The quickest way to reach the engineer behind Celeste.",
+    mode: TELEGRAM.mode,
+  },
+  {
+    id: "whatsapp",
+    name: "WhatsApp",
+    text: "If WhatsApp is where you live: the same conversation, another app.",
+    mode: WHATSAPP.mode,
+  },
+].filter((channel) => channel.mode !== "off");
+---
+
+<BaseLayout
+  title="Contact"
+  description="Write to the engineer behind Celeste on Telegram or WhatsApp: about the technology, a bank or a terminal network, working together, or the film."
+>
+  <PageHero eyebrow="Contact">
+    Let's <span class="text-gradient">talk.</span>
+    <Fragment slot="lead">
+      Celeste is a non-commercial project at this stage. Questions about the technology, the
+      film, or the engineer behind it are welcome.
+    </Fragment>
+  </PageHero>
+
+  <section class="section section--tight" aria-label="Channels">
+    <div class="container-x">
+      <ul class="channels" data-reveal-group>
+        {
+          channels.map((channel) => (
+            <li data-reveal>
+              <a
+                id={channel.id}
+                class={`channel channel--${channel.id} glass lock-on-hover`}
+                href="#composer"
+                data-channel={channel.id}
+                data-spotlight
+              >
+                <span class="corners" aria-hidden="true" />
+                <span class="channel__icon" aria-hidden="true">
+                  {channel.id === "telegram" ? <Send /> : <MessageCircle />}
+                </span>
+                <span class="channel__name">{channel.name}</span>
+                <span class="channel__text">{channel.text}</span>
+                <span class="channel__foot">
+                  {channel.mode === "live" ? (
+                    <span class="channel__state channel__state--live">
+                      <span class="live-dot" /> online
+                    </span>
+                  ) : (
+                    <span class="channel__state">being connected</span>
+                  )}
+                  <ArrowUpRight class="channel__arrow" />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section id="composer" class="section section--tight" aria-labelledby="composer-title">
+    <div class="container-x">
+      <SectionHead eyebrow="Write a message" id="composer-title">
+        Say it once, send it anywhere.
+        <Fragment slot="lead">
+          Pick a topic and write. The message opens in Telegram or WhatsApp already typed in;
+          nothing is sent until you press send there. There is no server behind this page.
+        </Fragment>
+      </SectionHead>
+
+      <div class="composer" data-composer data-reveal>
+        <form class="composer__form glass" novalidate>
+          <fieldset class="topics">
+            <legend class="field-label">Topic</legend>
+            <div class="topics__list">
+              {
+                TOPICS.map((topic, index) => (
+                  <label class="topic">
+                    <input type="radio" name="topic" value={topic.id} checked={index === 0} />
+                    <span>{topic.label}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <label class="field">
+            <span class="field-label">Your name <span class="field-optional">optional</span></span>
+            <input name="name" type="text" autocomplete="name" maxlength="80" placeholder="How should I call you?" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">
+              Message
+              <span class="field-counter mono" data-counter>0 / {MESSAGE_LIMIT}</span>
+            </span>
+            <textarea
+              name="message"
+              rows="6"
+              maxlength={MESSAGE_LIMIT}
+              placeholder="A few words about what you have in mind."></textarea>
+          </label>
+
+          <div class="composer__actions">
+            <button type="button" class="btn btn-primary" data-send="telegram" data-magnetic="0.15">
+              <Send /> Send via Telegram
+            </button>
+            <button type="button" class="btn btn-ghost" data-send="whatsapp">
+              <MessageCircle /> Send via WhatsApp
+            </button>
+          </div>
+          <div class="composer__tools">
+            <button type="button" class="tool" data-copy><Copy /> Copy the text</button>
+            <button type="button" class="tool" data-clear><Eraser /> Clear</button>
+          </div>
+        </form>
+
+        <div class="phone" aria-label="Preview of the message">
+          <div class="phone__bar">
+            <span class="phone__avatar" aria-hidden="true">DP</span>
+            <span class="phone__who">
+              <span class="phone__name">Dmitrii · Celeste</span>
+              <span class="phone__status">Telegram or WhatsApp</span>
+            </span>
+          </div>
+          <div class="phone__chat">
+            <div class="bubble">
+              <p class="bubble__text" data-preview aria-live="polite"></p>
+              <span class="bubble__meta mono"><span data-preview-time></span> ✓✓</span>
+            </div>
+          </div>
+          <p class="phone__note mono">preview · nothing is sent from this page</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="The author">
+    <div class="container-x">
+      <AuthorCard cta={false} />
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { startContact } from "../scripts/features/contact";
+
+  startContact();
+</script>
+
+<style>
+  .section--tight {
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  .channels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem;
+  }
+
+  .channel {
+    display: grid;
+    gap: 0.6rem;
+    min-height: 15rem;
+    padding: clamp(1.5rem, 4vw, 2.25rem);
+    overflow: hidden;
+    transition: translate 0.6s var(--ease-out-expo);
+  }
+
+  .channel:hover {
+    translate: 0 -4px;
+  }
+
+  .channel .corners {
+    --corner: 22px;
+    --scan-inset: 12px;
+    opacity: 0;
+  }
+
+  .channel:hover .corners {
+    opacity: 0.85;
+  }
+
+  .channel__icon {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: 0.6rem;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #5fd3ff, #1d7bff);
+    color: #fff;
+    box-shadow: 0 16px 40px -12px rgb(29 123 255 / 0.8);
+  }
+
+  .channel--whatsapp .channel__icon {
+    background: linear-gradient(145deg, #6ef0b0, #18a86b);
+    box-shadow: 0 16px 40px -12px rgb(24 168 107 / 0.7);
+  }
+
+  .channel__icon :global(svg) {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+
+  .channel__name {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.4rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .channel__text {
+    max-width: 24rem;
+    color: var(--color-muted);
+  }
+
+  .channel__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 0.8rem;
+  }
+
+  .channel__state {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px dashed rgb(246 196 83 / 0.5);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: #f8dfa6;
+  }
+
+  .channel__state--live {
+    border-style: solid;
+    border-color: rgb(61 220 151 / 0.4);
+    color: #bdf5dc;
+  }
+
+  .channel :global(.channel__arrow) {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--color-cyan);
+    transition: transform 0.4s var(--ease-out-expo);
+  }
+
+  .channel:hover :global(.channel__arrow) {
+    transform: translate(3px, -3px);
+  }
+
+  /* Composer --------------------------------------------------------------------- */
+  .composer {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .composer {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      align-items: start;
+    }
+  }
+
+  .composer__form {
+    display: grid;
+    gap: 1.4rem;
+    padding: clamp(1.25rem, 3.5vw, 2.25rem);
+  }
+
+  .topics {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .field-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .field-optional {
+    margin-right: auto;
+    font-weight: 400;
+    color: var(--color-faint);
+  }
+
+  .field-counter {
+    font-size: 0.6875rem;
+    font-weight: 400;
+    color: var(--color-faint);
+  }
+
+  .field-counter.is-near {
+    color: var(--color-smile);
+  }
+
+  .topics__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .topic {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .topic input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .topic span {
+    display: inline-flex;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+    transition:
+      border-color 0.3s,
+      background-color 0.3s,
+      color 0.3s;
+  }
+
+  .topic:hover span {
+    border-color: var(--line-strong);
+  }
+
+  .topic input:checked + span {
+    border-color: rgb(95 211 255 / 0.6);
+    background: rgb(95 211 255 / 0.12);
+    color: #fff;
+  }
+
+  .topic input:focus-visible + span {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 2px;
+  }
+
+  .field {
+    display: grid;
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background: rgb(2 4 24 / 0.6);
+    color: var(--color-text);
+    font: inherit;
+    resize: vertical;
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s;
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: rgb(138 149 201 / 0.7);
+  }
+
+  .field input:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--color-cyan);
+    box-shadow: 0 0 0 4px rgb(95 211 255 / 0.15);
+  }
+
+  .composer__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .composer__actions :global(.is-shaking) {
+    animation: shake 0.45s var(--ease-out-quart);
+  }
+
+  @keyframes shake {
+    20%,
+    60% {
+      transform: translateX(-4px);
+    }
+    40%,
+    80% {
+      transform: translateX(4px);
+    }
+  }
+
+  .composer__tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+  }
+
+  .tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-faint);
+    font: inherit;
+    font-size: 0.875rem;
+    transition: color 0.25s;
+  }
+
+  .tool:hover {
+    color: #fff;
+  }
+
+  .tool :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* The phone preview ------------------------------------------------------------ */
+  .phone {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    overflow: hidden;
+    min-height: 26rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 30px;
+    background:
+      radial-gradient(120% 60% at 50% 0%, rgb(29 123 255 / 0.2), transparent 60%),
+      rgb(6 9 38 / 0.9);
+    box-shadow: 0 50px 100px -50px rgb(29 123 255 / 0.6);
+  }
+
+  .phone__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid var(--line);
+    background: rgb(255 255 255 / 0.03);
+  }
+
+  .phone__avatar {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #1d4fe0, #141c5c);
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .phone__who {
+    display: grid;
+    line-height: 1.3;
+  }
+
+  .phone__name {
+    font-weight: 600;
+  }
+
+  .phone__status {
+    font-size: 0.75rem;
+    color: var(--color-faint);
+  }
+
+  .phone__chat {
+    display: grid;
+    align-content: end;
+    justify-items: end;
+    padding: 1.2rem;
+    background-image: radial-gradient(rgb(162 211 248 / 0.07) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  .bubble {
+    display: grid;
+    gap: 0.35rem;
+    max-width: 92%;
+    padding: 0.75rem 0.95rem 0.5rem;
+    border-radius: 18px 18px 4px 18px;
+    background: linear-gradient(160deg, #2a6af0, #1a47c4);
+    box-shadow: 0 12px 30px -12px rgb(29 123 255 / 0.7);
+  }
+
+  .bubble__text {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .bubble__meta {
+    justify-self: end;
+    font-size: 0.625rem;
+    color: rgb(255 255 255 / 0.7);
+  }
+
+  .phone__note {
+    padding: 0.7rem 1.2rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.625rem;
+    color: var(--color-faint);
+    text-align: center;
+  }
+
+  @media (max-width: 1023px) {
+    .phone {
+      position: static;
+      min-height: 0;
+    }
+  }
+</style>

@@ -1,0 +1,523 @@
+---
+import { getImage, Image } from "astro:assets";
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
+import Clapperboard from "@lucide/astro/icons/clapperboard";
+import Play from "@lucide/astro/icons/play";
+import Theater from "../components/film/Theater.astro";
+import SectionHead from "../components/ui/SectionHead.astro";
+import { CHAPTERS, FILM, MAKING } from "../data/film";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const published = FILM.youtubeId.length > 0;
+const chapters = await Promise.all(
+  CHAPTERS.map(async (chapter) => ({
+    ...chapter,
+    large: (await getImage({ src: chapter.still, width: 1600, format: "webp" })).src,
+  })),
+);
+---
+
+<BaseLayout
+  title="The film"
+  description="Celeste in six minutes: a film in twelve chapters, rendered from code, about how face payment with a smile works today."
+>
+  <section class="film-hero">
+    <div class="container-x film-hero__inner">
+      <div class="film-hero__copy">
+        <p class="eyebrow">The film</p>
+        <h1 class="display-1 film-hero__title">
+          Celeste in <span class="text-gradient">six minutes.</span>
+        </h1>
+        <p class="lead film-hero__lead">
+          Twelve chapters, rendered from code: how a payment works, why a smile, which checks
+          stop a photo on a screen, what is kept and what is not, and where the project is today.
+        </p>
+        <ul class="film-hero__meta">
+          {FILM.meta.map((item) => <li class="chip">{item}</li>)}
+        </ul>
+        <div class="film-hero__actions">
+          {
+            published ? (
+              <button
+                type="button"
+                class="btn btn-primary"
+                data-theater-open
+                data-theater-youtube={FILM.youtubeId}
+                data-theater-title={FILM.title}
+                data-magnetic
+              >
+                <Play /> Watch the film
+              </button>
+            ) : (
+              <button
+                type="button"
+                class="btn btn-primary"
+                data-theater-open
+                data-theater-video={FILM.opening.src}
+                data-theater-poster={FILM.opening.poster}
+                data-theater-title="The opening"
+                data-theater-text="The first two chapters with the original score. The full film premieres on YouTube."
+                data-magnetic
+              >
+                <Play /> Watch the opening · {FILM.opening.length}
+              </button>
+            )
+          }
+          {
+            !published && (
+              <span class="soon">
+                <Clapperboard /> Full film: premiere on YouTube soon
+              </span>
+            )
+          }
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="screen lock-on-hover"
+        data-theater-open
+        data-theater-video={FILM.opening.src}
+        data-theater-poster={FILM.opening.poster}
+        data-theater-title="The opening"
+        data-theater-text="The first two chapters with the original score."
+        aria-label="Play the opening of the film"
+      >
+        <span class="corners" aria-hidden="true"></span>
+        <video
+          class="screen__video"
+          src={FILM.teaser.src}
+          poster={FILM.teaser.poster}
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          aria-hidden="true"
+          data-autoplay-visible></video>
+        <span class="screen__bars" aria-hidden="true"></span>
+        <span class="screen__rec mono" aria-hidden="true"><span></span> 1080p · 60</span>
+        <span class="screen__play" aria-hidden="true"><Play /></span>
+      </button>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="chapters-title">
+    <div class="container-x">
+      <SectionHead eyebrow="Chapters" id="chapters-title">
+        Twelve chapters.
+        <Fragment slot="lead">
+          {
+            published
+              ? "Open a chapter to watch the film from there."
+              : "Open a chapter to see its frame. The full film premieres on YouTube."
+          }
+        </Fragment>
+      </SectionHead>
+      <ol class="chapters" data-reveal-group>
+        {
+          chapters.map((chapter, index) => (
+            <li class="chapter" data-reveal style={`--d: ${index % 3}`}>
+              <button
+                type="button"
+                class="chapter__button lock-on-hover"
+                data-theater-open
+                data-theater-youtube={published ? FILM.youtubeId : undefined}
+                data-theater-start={published ? chapter.start : undefined}
+                data-theater-still={published ? undefined : chapter.large}
+                data-theater-title={`${chapter.time} · ${chapter.title}`}
+                data-theater-text={chapter.text}
+              >
+                <span class="chapter__frame">
+                  <span class="corners" aria-hidden="true" />
+                  <Image
+                    src={chapter.still}
+                    alt=""
+                    widths={[480, 720, 960]}
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    loading="lazy"
+                    class="chapter__img"
+                  />
+                  <span class="chapter__time mono">{chapter.time}</span>
+                </span>
+                <span class="chapter__n mono">Chapter {index + 1}</span>
+                <span class="chapter__title">{chapter.title}</span>
+                <span class="chapter__text">{chapter.text}</span>
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="making-title">
+    <div class="container-x">
+      <SectionHead eyebrow="How it was made" id="making-title">
+        Rendered from code.
+        <Fragment slot="lead">
+          No video editor: the film is a program. Every line it says is checked against the
+          project's code first.
+        </Fragment>
+      </SectionHead>
+      <ol class="making" data-reveal-group>
+        {
+          MAKING.map((step, index) => (
+            <li class="making__step" data-reveal>
+              <span class="making__n mono">{String(index + 1).padStart(2, "0")}</span>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="making__note source-note" data-reveal>
+        Market figures in chapter 12:
+        <a href="/#market-title">Goode Intelligence (2025), Mastercard (2024, 2022)</a>
+        <ArrowUpRight />
+      </p>
+    </div>
+  </section>
+
+  <Theater />
+</BaseLayout>
+
+<script>
+  import { startAutoplayVideos } from "../scripts/features/videos";
+
+  startAutoplayVideos();
+</script>
+
+<style>
+  .film-hero {
+    padding-block: calc(var(--header-h) + clamp(3rem, 8vw, 6rem)) clamp(3rem, 6vw, 5rem);
+  }
+
+  .film-hero__inner {
+    display: grid;
+    align-items: center;
+    gap: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  @media (min-width: 1100px) {
+    .film-hero__inner {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+  }
+
+  .film-hero__copy {
+    display: grid;
+    justify-items: start;
+    gap: 1.4rem;
+    animation: rise 1.1s var(--ease-out-expo) both;
+  }
+
+  .film-hero__title {
+    max-width: 10ch;
+  }
+
+  .film-hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .film-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+
+  .soon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--color-faint);
+  }
+
+  .soon :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--color-smile);
+  }
+
+  /* The screen ------------------------------------------------------------------- */
+  .screen {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 28px;
+    background: #000;
+    box-shadow:
+      0 80px 160px -60px rgb(29 123 255 / 0.7),
+      0 0 0 1px rgb(255 255 255 / 0.04) inset;
+    isolation: isolate;
+    animation: screen-in 1.4s var(--ease-out-expo) 0.15s both;
+  }
+
+  .screen .corners {
+    --corner: 34px;
+    --scan-inset: 16px;
+    --scan-color: rgb(162 211 248 / 0.8);
+  }
+
+  .screen:hover .corners {
+    --scan-inset: 28px;
+  }
+
+  .screen__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .screen__bars::before,
+  .screen__bars::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    height: 12%;
+    background: #000;
+    animation: bars 1.6s var(--ease-in-out-quint) 0.4s both;
+  }
+
+  .screen__bars::before {
+    top: 0;
+    transform-origin: top;
+  }
+
+  .screen__bars::after {
+    bottom: 0;
+    transform-origin: bottom;
+  }
+
+  .screen__rec {
+    position: absolute;
+    top: 1.4rem;
+    left: 1.6rem;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.6875rem;
+    color: rgb(255 255 255 / 0.75);
+  }
+
+  .screen__rec span {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--color-danger);
+    animation: blink 1.4s steps(1) infinite;
+  }
+
+  .screen__play {
+    position: absolute;
+    right: 7%;
+    bottom: 16%;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: clamp(4rem, 8vw, 6rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+    backdrop-filter: blur(10px);
+    transition:
+      scale 0.6s var(--ease-spring),
+      background-color 0.3s;
+  }
+
+  .screen:hover .screen__play {
+    scale: 1.1;
+    background: rgb(162 211 248 / 0.3);
+  }
+
+  .screen__play :global(svg) {
+    width: 36%;
+    height: 36%;
+    margin-left: 8%;
+    fill: currentColor;
+  }
+
+  /* Chapters --------------------------------------------------------------------- */
+  .chapters {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 2.5rem 1.25rem;
+  }
+
+  .chapter__button {
+    display: grid;
+    gap: 0.45rem;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+  }
+
+  .chapter__frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    margin-bottom: 0.6rem;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #05071f;
+  }
+
+  .chapter__frame .corners {
+    --corner: 20px;
+    --scan-inset: 10px;
+    --scan-color: rgb(162 211 248 / 0.85);
+    opacity: 0;
+    transition:
+      opacity 0.4s,
+      --scan-inset 0.7s var(--ease-out-expo),
+      --corner 0.7s var(--ease-out-expo);
+  }
+
+  .chapter__button:hover .chapter__frame .corners,
+  .chapter__button:focus-visible .chapter__frame .corners {
+    --scan-inset: 16px;
+    opacity: 1;
+  }
+
+  .chapter__frame :global(.chapter__img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 1s var(--ease-out-expo);
+  }
+
+  .chapter__button:hover :global(.chapter__img) {
+    scale: 1.06;
+  }
+
+  .chapter__time {
+    position: absolute;
+    right: 0.7rem;
+    bottom: 0.7rem;
+    z-index: 2;
+    padding: 0.2rem 0.5rem;
+    border-radius: 8px;
+    background: rgb(2 3 20 / 0.8);
+    font-size: 0.6875rem;
+  }
+
+  .chapter__n {
+    font-size: 0.6875rem;
+    color: var(--color-cyan);
+  }
+
+  .chapter__title {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .chapter__text {
+    font-size: 0.9375rem;
+    color: var(--color-muted);
+  }
+
+  /* Making-of -------------------------------------------------------------------- */
+  .making {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 1px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--line);
+  }
+
+  .making__step {
+    display: grid;
+    align-content: start;
+    gap: 0.45rem;
+    padding: 1.5rem;
+    background: rgb(5 7 31 / 0.92);
+  }
+
+  .making__n {
+    font-size: 0.75rem;
+    color: var(--color-cyan);
+  }
+
+  .making__step h3 {
+    font-size: 1.15rem;
+  }
+
+  .making__step p {
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  .making__note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 1.5rem;
+  }
+
+  .making__note :global(svg) {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+      filter: blur(10px);
+    }
+  }
+
+  @keyframes screen-in {
+    from {
+      opacity: 0;
+      transform: translateY(40px) scale(0.96);
+      filter: blur(12px);
+    }
+  }
+
+  @keyframes bars {
+    from {
+      transform: scaleY(4.2);
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .film-hero__copy,
+    .screen,
+    .screen__bars::before,
+    .screen__bars::after,
+    .screen__rec span {
+      animation: none;
+    }
+  }
+</style>
