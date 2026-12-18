@@ -1,7 +1,0 @@
-node_modules/
-dist/
-.lighthouseci/
-.env
-.env.*
-!.env.example
-.DS_Store
