@@ -2,6 +2,7 @@
 import { initHeader } from "./header";
 import { initHero } from "./hero";
 import { initLangLinks } from "./lang";
+import { initRust } from "./rust";
 import { initTheme } from "./theme";
 
 initTheme();
@@ -10,3 +11,6 @@ initLangLinks();
 
 const hero = document.querySelector<HTMLElement>("[data-hero]");
 if (hero) initHero(hero);
+
+const rust = document.querySelector<HTMLElement>("[data-rust]");
+if (rust) initRust(rust);

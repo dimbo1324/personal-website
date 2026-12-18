@@ -1,0 +1,154 @@
+/**
+ * The Rust block: a camera move played by the scroll. The block is tall and its frame is sticky;
+ * how far it has scrolled becomes a time `T` on the mockup's timeline (seconds). Nothing listens to
+ * the wheel: the page scrolls as always.
+ */
+import { clamp, easeInOut, lerp, reducedMotion, smooth, span } from "./motion";
+
+const DURATION = 4.6; // seconds of the mockup's camera move played over the pinned scroll
+const PLAY_SHARE = 0.9; // the rest of the scroll holds the last frame and lets the bars go
+
+export function initRust(root: HTMLElement): void {
+  if (reducedMotion()) return;
+  const q = <T extends Element>(sel: string) => root.querySelector<T>(sel) as T;
+  const pin = q<HTMLElement>(".rust-pin");
+  const world = q<HTMLElement>("[data-world]");
+  const far = q<HTMLElement>("[data-far]");
+  const win = q<HTMLElement>("[data-win]");
+  const shade = q<HTMLElement>("[data-shade]");
+  const caret = q<HTMLElement>("[data-caret]");
+  const [barTop, barBottom] = [...root.querySelectorAll<HTMLElement>("[data-bars] i")];
+  const rows = [...root.querySelectorAll<HTMLElement>(".cl")];
+  const texts = rows.map((row) => row.querySelector<HTMLElement>(".ct") as HTMLElement);
+  const numbers = rows.map((row) => row.querySelector<HTMLElement>("em") as HTMLElement);
+  const term = [...root.querySelectorAll<HTMLElement>("[data-term] > div")];
+  const html = document.documentElement;
+  const phoneQuery = matchMedia("(max-aspect-ratio: 4/5)");
+
+  // Typing schedule: every line takes a little time, longer lines a little longer.
+  const lengths = rows.map((row) => Number(row.dataset.len) || 0);
+  let total = 0;
+  const starts = lengths.map((n) => {
+    const s = total;
+    total += n ? 0.05 + n * 0.0034 : 0.035;
+    return s;
+  });
+  const ends = lengths.map((n, i) => (starts[i] as number) + (n ? 0.05 + n * 0.0034 : 0.035));
+  let widths = texts.map((el) => el.offsetWidth);
+  const lastK = texts.map(() => -1);
+
+  const fit = () => {
+    const w = pin.clientWidth;
+    const h = pin.clientHeight;
+    // Phones fill the screen; tall tablets fit the height a little more, so the window's top shows.
+    const k = phoneQuery.matches
+      ? Math.min(Math.max(w / 390, h / 844), (h / 844) * 1.15)
+      : Math.max(w / 1440, h / 900);
+    world.style.setProperty("--k", k.toFixed(4));
+  };
+
+  let titled = false;
+  let pinned = false;
+
+  const update = () => {
+    const rect = root.getBoundingClientRect();
+    const range = Math.max(1, rect.height - innerHeight);
+    const p = clamp(-rect.top / range);
+    const T = (clamp(p / PLAY_SHARE) * DURATION);
+
+    const nowPinned = rect.top <= 1 && rect.bottom >= innerHeight - 1;
+    if (nowPinned !== pinned) {
+      pinned = nowPinned;
+      if (pinned) html.dataset.rust = "pinned";
+      else delete html.dataset.rust;
+    }
+
+    // Camera: from right over the first lines back to the whole window and the site.
+    const c = easeInOut(span(T, 0.35, 4.1));
+    const drift = Math.max(0, T - 3);
+    const sway = Math.sin(drift * 0.42);
+    if (phoneQuery.matches) {
+      win.style.transform =
+        `translate3d(${lerp(120, 0, c)}px, ${lerp(90, 0, c)}px, ${lerp(380, 0, c) + drift * 4}px) ` +
+        `rotateX(${lerp(34, 24, c) - sway * 1.2}deg) rotateY(${lerp(-36, -26, c) + sway * 2.4}deg) ` +
+        `rotateZ(${lerp(11, 7, c)}deg) scale(0.78)`;
+    } else {
+      const turn =
+        `rotateX(${lerp(42, 26, c) - sway * 1.2}deg) rotateY(${lerp(-40, -24, c) + sway * 2.4}deg) ` +
+        `rotateZ(${lerp(15, 7, c)}deg)`;
+      win.style.transform = `translate3d(${lerp(-430, 0, c)}px, ${lerp(90, 0, c)}px, ${lerp(820, 0, c) + drift * 5}px) ${turn}`;
+      far.style.transform = `translate3d(${lerp(-520, 0, c)}px, ${lerp(260, 0, c)}px, 0) ${turn} translateZ(${lerp(-900, -560, c) + drift * 2.4}px)`;
+      far.style.opacity = String(smooth(span(c, 0.18, 0.7)));
+    }
+    shade.style.opacity = String(lerp(0.25, 1, smooth(span(c, 0.35, 0.95))));
+
+    // The code types itself.
+    let current = 0;
+    texts.forEach((el, i) => {
+      const k = Math.round(span(T, starts[i] as number, ends[i] as number) * 100) / 100;
+      if (k !== lastK[i]) {
+        lastK[i] = k;
+        el.style.clipPath = k >= 1 ? "" : `inset(-4px ${((1 - k) * 100).toFixed(1)}% -4px -2px)`;
+        (numbers[i] as HTMLElement).style.opacity = T > (starts[i] as number) ? "1" : "0";
+      }
+      if (T > (starts[i] as number) && lengths[i]) current = i;
+    });
+    const typing = T <= total + 0.2;
+    const ck = span(T, starts[current] as number, ends[current] as number);
+    caret.style.transform = `translate(${76 + (widths[current] ?? 0) * ck}px, ${24 + current * 31}px)`;
+    caret.style.opacity = T > 0.01 ? "1" : "0";
+    caret.classList.toggle("blink", !typing);
+    term.forEach((el, i) => (el.style.opacity = T > total + 0.15 + i * 0.3 ? "1" : "0"));
+
+    // The title arrives with the camera, quickly.
+    if (!titled && T > 2.7) titled = true;
+    else if (titled && T < 2.3) titled = false;
+    root.classList.toggle("titled", titled);
+
+    // Cinema bars while the frame is pinned.
+    const bars = smooth(span(p, 0, 0.05)) * (1 - smooth(span(p, 0.94, 1)));
+    barTop?.style.setProperty("transform", `translateY(${(-100 * (1 - bars)).toFixed(1)}%)`);
+    barBottom?.style.setProperty("transform", `translateY(${(100 * (1 - bars)).toFixed(1)}%)`);
+  };
+
+  let frame = 0;
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(() => {
+      frame = 0;
+      update();
+    });
+  };
+
+  let near = false;
+  new IntersectionObserver(
+    ([entry]) => {
+      near = Boolean(entry?.isIntersecting);
+      root.classList.toggle("playing", near);
+      if (near) schedule();
+      else if (pinned) {
+        pinned = false;
+        delete html.dataset.rust;
+      }
+    },
+    { rootMargin: "50% 0px" },
+  ).observe(root);
+
+  addEventListener("scroll", () => near && schedule(), { passive: true });
+  addEventListener("resize", () => {
+    fit();
+    schedule();
+  });
+  phoneQuery.addEventListener("change", () => {
+    win.style.transform = "";
+    far.style.transform = "";
+    fit();
+    schedule();
+  });
+  document.fonts?.ready.then(() => {
+    widths = texts.map((el) => el.offsetWidth);
+    schedule();
+  });
+
+  fit();
+  update();
+}

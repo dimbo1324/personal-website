@@ -1,5 +1,6 @@
 ---
 import Hero from "../components/home/Hero.astro";
+import RustBlock from "../components/home/RustBlock.astro";
 import Base from "../layouts/Base.astro";
 import type { I18n } from "../i18n";
 import { pathFor } from "../i18n/routes";
@@ -14,6 +15,8 @@ const { t } = i18n;
 
 <Base i18n={i18n} page="home" top="night">
   <Hero i18n={i18n} />
+  <div class="stage2-gap"></div>
+  <RustBlock i18n={i18n} />
   <section class="stage2-next" data-anchor id="next">
     <svg class="edge" viewBox="0 0 1440 72" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 -2 L1440 -2 L1440 0 Q720 140 0 0Z"></path>
