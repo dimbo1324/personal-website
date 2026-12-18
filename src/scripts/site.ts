@@ -9,7 +9,8 @@ initTheme();
 initHeader();
 initLangLinks();
 
-const hero = document.querySelector<HTMLElement>("[data-hero]");
+// Not just [data-hero]: <html> carries data-hero="day" once the visitor has smiled.
+const hero = document.querySelector<HTMLElement>("section[data-hero]");
 if (hero) initHero(hero);
 
 const rust = document.querySelector<HTMLElement>("[data-rust]");
