@@ -3,7 +3,7 @@
  * others try and fall flat, then their answers appear), the underline of "0.3 seconds", the line
  * of the footer that bends under its own weight. With reduced motion everything is already there.
  */
-import { animate, back, clamp, lerp, reducedMotion, spring } from "./motion";
+import { animate, back, clamp, lerp, mix, reducedMotion, smooth, spring } from "./motion";
 
 const smile = (w: number, h: number, y: number) =>
   `M6 ${y.toFixed(2)} C${w * 0.26} ${(y + h * 1.3).toFixed(2)} ${w * 0.74} ${(y + h * 1.3).toFixed(2)} ${w - 6} ${y.toFixed(2)}`;
@@ -32,6 +32,33 @@ export function initReveal(): void {
     for (const row of rows) row.querySelector("path")?.setAttribute("d", smile(160, 0, 20));
     const list = doubt.querySelector(".rows") ?? doubt;
     once(list, () => rows.forEach((row, i) => setTimeout(() => playRow(row, i), i * 260)), 0.4);
+  }
+
+  // Rows of smiles (the three questions): each line starts flat and grey and smiles in turn.
+  for (const group of document.querySelectorAll<HTMLElement>("[data-smiles]")) {
+    const paths = [...group.querySelectorAll<SVGPathElement>("path[data-smile]")];
+    const w = 150;
+    for (const p of paths) {
+      p.setAttribute("d", smile(w, 0, 22));
+      p.style.stroke = "#8E98DC";
+    }
+    once(
+      group.querySelector("ul") ?? group,
+      () =>
+        paths.forEach((p, i) =>
+          setTimeout(
+            () =>
+              animate((t) => {
+                const k = clamp(t / 0.7);
+                p.setAttribute("d", smile(w, 36 * back(k), lerp(22, 6, clamp(k * 1.4))));
+                p.style.stroke = mix("#8E98DC", "#FFC83D", smooth(k));
+                return k < 1;
+              }),
+            i * 420,
+          ),
+        ),
+      0.35,
+    );
   }
 
   const foot = document.querySelector<SVGPathElement>("[data-foot-line] path");

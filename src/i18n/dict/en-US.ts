@@ -194,6 +194,78 @@ const en = {
     place: "Montevideo, Uruguay, UTC−3",
   },
 
+  closing: {
+    next: "Next",
+    pages: {
+      home: "Home",
+      how: "How it works",
+      security: "Security",
+      inside: "Inside",
+      contact: "Say hello",
+    },
+  },
+
+  how: {
+    title: "One payment,\nstart to finish.",
+    routeLabel: "The path of one payment",
+    stops: [
+      { title: "Counter", text: "The cashier enters the amount and asks you to look." },
+      { title: "Terminal", text: "It finds your face, films the smile and sends both, encrypted." },
+      { title: "Server", text: "It checks everything. Only the server says yes." },
+      { title: "Bank", text: "It moves the money. Today that’s a simulator." },
+    ],
+    asksTitle: "The server asks three questions",
+    asks: [
+      { q: "Is it a live person?", a: "A photo or a video on a screen doesn’t pass." },
+      { q: "Who is it?", a: "The face is compared with people who turned Celeste on." },
+      { q: "Did they smile?", a: "The smile is read across several frames, against the calm face." },
+    ],
+    asksEnd: "Three times yes, and the payment goes to the bank.",
+    onoffTitle: "On when you want it. Off just as easily.",
+    onoffText:
+      "You turn Celeste on once, with your consent. Turn it off, and the numbers that describe your face are deleted.",
+    toggle: "Celeste for this customer",
+  },
+
+  security: {
+    title: "Try to fool it.",
+    tryLabel: "Who stands at the terminal",
+    tries: ["A real customer", "A photo on a screen", "No smile", "Not enough money"],
+    gates: ["Live person", "Known customer", "Smile", "Enough money"],
+    verdicts: [
+      "Paid.",
+      "Stopped. A screen isn’t a person.",
+      "Not charged. Looking isn’t paying.",
+      "Declined. The bank said no.",
+    ],
+    faceTitle: "What happens to your face",
+    face: [
+      { lead: "A picture.", text: "The server works with it in memory." },
+      { lead: "{n} numbers.", text: "This is all it needs to recognize you." },
+      { lead: "No name.", text: "The numbers sit under an ID, apart from your details." },
+    ],
+    faceLabel: "A face becomes numbers under an ID",
+    note: "Right now, on the test server, we also keep snapshots for up to {days} days to find mistakes. While that happens, the terminal shows a red notice.",
+  },
+
+  inside: {
+    title: "The server is Rust,\nend to end.",
+    rust: "Rust, {lines} lines",
+    rustNote: "seven services, tools and tests",
+    kotlin: "Kotlin, {lines} lines",
+    kotlinNote: "the Android app on the terminal",
+    partsTitle: "What it’s made of",
+    parts: [
+      { name: "Terminal app", what: "Takes the amount, finds the face, films the smile", tech: "Kotlin, Android {android} and newer" },
+      { name: "Gateway", what: "The only door in. Every request is encrypted and used once", tech: "Rust, mutual TLS" },
+      { name: "Four services", what: "Faces, customers, payments and the audit log", tech: "Rust, Tokio, NATS" },
+      { name: "Storage", what: "Details and face numbers are kept apart", tech: "PostgreSQL, Qdrant" },
+    ],
+    needTitle: "What you need to run it",
+    need: "A small server with **{cores} cores and {memory} GB**. Terminals on **Android {android}** or newer. A connection to your bank.",
+    needNote: "No certificates and no accuracy percentages yet. When they exist, they’ll be on this page.",
+  },
+
   soon: {
     title: "This page is on its way.",
     text: "It arrives in the next stage of the work.",

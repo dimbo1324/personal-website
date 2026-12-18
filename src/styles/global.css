@@ -256,7 +256,7 @@ img {
  * dictionary at build time); --fit-width is the column, the content width by default.
  */
 .fit {
-  font-size: min(var(--fit), calc(var(--fit-width, var(--inner)) / (var(--longest, 1) * var(--glyph, 0.56))));
+  font-size: min(var(--fit), calc(var(--fit-width, var(--inner)) / (var(--longest, 1) * var(--glyph, 0.62))));
 }
 
 /* A big heading whose lines slide up when the language changes. */

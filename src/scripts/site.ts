@@ -2,10 +2,13 @@
 import { initDraw } from "./draw";
 import { initHeader } from "./header";
 import { initHero } from "./hero";
+import { initHow } from "./how";
+import { initInside } from "./inside";
 import { initLangLinks } from "./lang";
 import { initMe } from "./me";
 import { initReveal } from "./reveal";
 import { initRust } from "./rust";
+import { initSecurity } from "./security";
 import { initTheme } from "./theme";
 import { initVideo } from "./video";
 
@@ -21,6 +24,9 @@ const scenes: [string, (el: HTMLElement) => void][] = [
   ["[data-rust]", initRust],
   ["#video", initVideo],
   ["[data-me]", initMe],
+  ["[data-how]", initHow],
+  ["[data-gates]", initSecurity],
+  ["[data-bars]", initInside],
 ];
 for (const [selector, init] of scenes) {
   const el = document.querySelector<HTMLElement>(selector);

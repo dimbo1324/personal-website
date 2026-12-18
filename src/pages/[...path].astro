@@ -8,6 +8,9 @@ import { useI18n } from "../i18n";
 import { ENABLED_LOCALES, type LocaleCode } from "../i18n/locales";
 import { PAGES, type PageKey, routeParam } from "../i18n/routes";
 import Home from "../views/Home.astro";
+import How from "../views/How.astro";
+import Inside from "../views/Inside.astro";
+import Security from "../views/Security.astro";
 import Soon from "../views/Soon.astro";
 
 export function getStaticPaths() {
@@ -29,4 +32,8 @@ const { code, page } = Astro.props;
 const i18n = useI18n(code);
 ---
 
-{page === "home" ? <Home i18n={i18n} /> : <Soon i18n={i18n} page={page} />}
+{page === "home" && <Home i18n={i18n} />}
+{page === "how" && <How i18n={i18n} />}
+{page === "security" && <Security i18n={i18n} />}
+{page === "inside" && <Inside i18n={i18n} />}
+{page === "contact" && <Soon i18n={i18n} page={page} />}

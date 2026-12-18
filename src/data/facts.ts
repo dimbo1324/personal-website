@@ -79,3 +79,10 @@ export const TRIAL_SINCE: Fact<string> = {
 
 /** The date the site's copy describes ("A non-commercial project, December 2026"). */
 export const STATUS_DATE = "2026-12-18";
+
+/** A face becomes 128 numbers (the SFace embedding of the biometric worker). */
+export const EMBEDDING_SIZE: Fact<number> = {
+  value: 128,
+  source: "celeste-pos: biometric worker, SFace 128-D embedding",
+  date: "2026-12-18",
+};
