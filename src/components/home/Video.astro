@@ -1,0 +1,262 @@
+---
+/**
+ * The latest video. Our cover with the coin as the button; YouTube (or, until the channel has a
+ * video, the film fragment) loads only after the press. The coin drops onto the track under the
+ * video and rolls along it. On wide screens a playing video follows into a corner; nothing ever
+ * lies on top of the player.
+ */
+import { Picture } from "astro:assets";
+import cover from "../../assets/video/cover.jpg";
+import { VIDEO } from "../../config/video";
+import Edge from "../ui/Edge.astro";
+import { longest, type I18n } from "../../i18n";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { t } = Astro.props.i18n;
+const text = VIDEO.mode === "youtube" ? t.video.text : t.video.textClip;
+---
+
+<section class="video" id="video" data-anchor aria-labelledby="video-title">
+  <Edge color="var(--bg)" />
+  <div class="wrap video-grid">
+    <div class="video-copy">
+      <h2 id="video-title" class="video-title fit" style={`--longest: ${longest(t.video.title)}`}><span class="hl"><span>{t.video.title}</span></span></h2>
+      <p data-lang-fade>{text}</p>
+      <a class="btn btn-chip yt" href={VIDEO.channelUrl} rel="noopener" target="_blank">
+        {t.video.open}
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </a>
+    </div>
+
+    <div class="slot" data-video-slot>
+      <div
+        class="player"
+        data-player
+        data-mode={VIDEO.mode}
+        data-src={VIDEO.mode === "youtube" ? `${VIDEO.embedUrl}&autoplay=1&rel=0&playsinline=1` : VIDEO.clip}
+        data-title={t.video.title}
+      >
+        <div class="mini-bar">
+          <button class="mini-close" type="button" data-video-close aria-label={t.video.close}>
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <div class="frame" data-frame>
+          <Picture
+            src={cover}
+            formats={["avif", "webp"]}
+            widths={[560, 840, 1120]}
+            sizes="(min-width: 64rem) 47vw, 100vw"
+            alt={t.video.cover}
+            loading="lazy"
+            decoding="async"
+            class="cover"
+          />
+        </div>
+        <svg class="track" data-track viewBox="0 0 680 40" preserveAspectRatio="none" aria-hidden="true">
+          <path class="rail" d="M6 14 L674 14" vector-effect="non-scaling-stroke" />
+          <path class="progress" data-progress d="M6 14 L7 14" vector-effect="non-scaling-stroke" />
+        </svg>
+        <button
+          class="coin-play"
+          type="button"
+          data-play
+          data-label-play={t.video.play}
+          data-label-pause={t.video.pause}
+          aria-label={t.video.play}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.4 5.8 L18.4 12 L8.4 18.2Z" /></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .video {
+    position: relative;
+    padding: clamp(6rem, 12vw, 11rem) 0 clamp(6rem, 11vw, 10rem);
+    background: var(--soft);
+  }
+
+  .video-grid {
+    display: grid;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .video-title {
+    --fit: var(--fs-h2);
+  }
+
+  .video-copy p {
+    max-width: 29rem;
+    margin-top: 1.5rem;
+  }
+
+  .yt {
+    margin-top: 2.25rem;
+  }
+
+  .yt svg path,
+  .mini-close path {
+    fill: none;
+    stroke: var(--sun);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .slot {
+    position: relative;
+  }
+
+  .player {
+    --track-h: 2.5rem;
+    position: relative;
+    width: 100%;
+  }
+
+  .frame {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border-radius: clamp(1.25rem, 2vw, 1.75rem);
+    background: var(--night);
+    box-shadow: 0 26px 60px #0b103833;
+  }
+
+  .frame :global(.cover),
+  .frame :global(video),
+  .frame :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    object-fit: cover;
+  }
+
+  .track {
+    display: block;
+    width: 100%;
+    height: var(--track-h);
+    margin-top: 0.5rem;
+    overflow: visible;
+  }
+
+  .rail,
+  .progress {
+    fill: none;
+    stroke-width: 6px;
+    stroke-linecap: round;
+  }
+
+  .rail {
+    stroke: var(--pic);
+  }
+
+  .progress {
+    stroke: var(--sun);
+  }
+
+  /* The coin: the play button on the cover, then the handle on the track. */
+  .coin-play {
+    --size: clamp(3.5rem, 6.4vw, 5.75rem);
+    position: absolute;
+    left: clamp(1rem, 2vw, 1.875rem);
+    bottom: calc(var(--track-h) + 0.5rem + clamp(1rem, 2vw, 1.875rem));
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    padding: 0 0 0 4%;
+    border: 0;
+    border-radius: 50%;
+    background: var(--sun);
+    cursor: pointer;
+    box-shadow: 0 10px 24px #0b103840;
+    transition: transform 0.25s var(--ease-out);
+  }
+
+  .coin-play:hover {
+    transform: scale(1.06);
+  }
+
+  .coin-play svg {
+    width: 48%;
+    height: 48%;
+  }
+
+  .coin-play path {
+    fill: var(--ink);
+    stroke: var(--ink);
+    stroke-width: 2.6;
+    stroke-linejoin: round;
+  }
+
+  /* Once playing, the coin rides on the track; it lies under the video, never on it. */
+  .player.playing .coin-play {
+    --size: 1.875rem;
+    left: calc(6px - var(--size) / 2);
+    bottom: calc(var(--track-h) - 14px - var(--size) / 2);
+    padding: 0;
+    box-shadow: 0 4px 10px #0b103833;
+    transition: none;
+  }
+
+  .player.playing .coin-play svg {
+    opacity: 0;
+  }
+
+  .mini-bar {
+    display: none;
+  }
+
+  /* The small player in the corner, wide screens only. */
+  .player.mini {
+    position: fixed;
+    right: clamp(1rem, 2vw, 2rem);
+    bottom: clamp(1rem, 2vw, 2rem);
+    z-index: 30;
+    width: max(22.25rem, min(26rem, 28vw));
+  }
+
+  .player.mini .mini-bar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.5rem;
+  }
+
+  .mini-close {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--night);
+    cursor: pointer;
+    box-shadow: 0 8px 20px #0b103840;
+  }
+
+  .player.mini .frame {
+    box-shadow: 0 20px 50px #0b103859;
+  }
+
+  @media (min-width: 64rem) {
+    .video-grid {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+
+    .video-title {
+      --fit-width: calc((var(--inner) - clamp(3rem, 6vw, 6rem)) * 0.85 / 2);
+    }
+  }
+</style>

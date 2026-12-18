@@ -7,6 +7,7 @@ import Me from "../components/home/Me.astro";
 import People from "../components/home/People.astro";
 import RustBlock from "../components/home/RustBlock.astro";
 import Steps from "../components/home/Steps.astro";
+import Video from "../components/home/Video.astro";
 import Base from "../layouts/Base.astro";
 import type { I18n } from "../i18n";
 
@@ -23,6 +24,7 @@ const { i18n } = Astro.props;
   <Doubt i18n={i18n} />
   <RustBlock i18n={i18n} />
   <Facts i18n={i18n} />
+  <Video i18n={i18n} />
   <People i18n={i18n} />
   <Me i18n={i18n} />
   <Footer i18n={i18n} slot="after" />

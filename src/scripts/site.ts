@@ -7,6 +7,7 @@ import { initMe } from "./me";
 import { initReveal } from "./reveal";
 import { initRust } from "./rust";
 import { initTheme } from "./theme";
+import { initVideo } from "./video";
 
 initTheme();
 initHeader();
@@ -18,6 +19,7 @@ const scenes: [string, (el: HTMLElement) => void][] = [
   // Not just [data-hero]: <html> carries data-hero="day" once the visitor has smiled.
   ["section[data-hero]", initHero],
   ["[data-rust]", initRust],
+  ["#video", initVideo],
   ["[data-me]", initMe],
 ];
 for (const [selector, init] of scenes) {
