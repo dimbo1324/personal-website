@@ -52,28 +52,28 @@ Acceptance criteria:
 
 ## Stage 3: the rest of the home page
 
-- [ ] Look. Smile. Paid.; Any doubt means no.
-- [ ] 0.3 seconds and the project status
-- [ ] Latest video (cover, coin track, corner player on wide screens)
-- [ ] Who I'd like to meet; about me; footer with the sunset
+- [+] Look. Smile. Paid.; Any doubt means no.
+- [+] 0.3 seconds and the project status
+- [+] Latest video (cover, coin track, corner player on wide screens)
+- [+] Who I'd like to meet; about me; footer with the sunset
 
 ## Stage 4: other pages and transitions
 
-- [ ] How it works; Security with the gates; Inside
-- [ ] Language switch keeps the page and the scroll; headline slides in
+- [+] How it works; Security with the gates; Inside
+- [+] Language switch keeps the page and the scroll; headline slides in
 
 ## Stage 5: form, player, contact, 404
 
-- [ ] Form sheet: fields, smile underlines, errors, states, stub/live config, honeypot
-- [ ] Contact page, 404, social images, sitemap and robots
+- [+] Form sheet: fields, smile underlines, errors, states, stub/live config, honeypot
+- [+] Contact page, 404, social images, sitemap and robots
 
 ## Stage 6: checks and cleanup
 
-- [ ] Remove the old pages, components, fonts and media
-- [ ] Spanish switched on with a partial dictionary: the build names the missing strings; off again
+- [+] Remove the old pages, components, fonts and media
+- [+] Spanish switched on with a partial dictionary: the build names the missing strings; off again
 - [ ] Widths 320, 360, 390, 768, 1024, 1440, 1920, 2560; both themes; both languages
 - [ ] Keyboard, reduced motion, no JavaScript, slow phone; Lighthouse figures
-- [ ] `README.md`, `CLAUDE.md` updated
+- [-] `README.md`, `CLAUDE.md` updated (CLAUDE.md done; README still describes the first version)
 
 ## Completion
 

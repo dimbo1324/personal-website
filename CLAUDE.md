@@ -1,16 +1,23 @@
 # Celeste site: notes for Claude Code
 
-The showcase site of Celeste (face payment for Android POS), the owner's portfolio project.
-The product's code lives in `C:\Users\dimbo1324\Desktop\sources\from git\celeste-pos`; the film's
-working folder is `D:\Celeste-Video` (a USB drive, not always connected).
+The showcase site of Celeste (face payment for Android POS), the owner's portfolio project, built to
+the owner's "smile line" mockup: a flat line means no, a curved line means yes. The product's code
+lives in `C:\Users\dimbo1324\Desktop\sources\from git\celeste-pos`.
 
-- Reports to the owner are in Russian. Site copy is in English.
-- Same stack as before this repository was repurposed: Astro 7 static, strict TypeScript,
-  Tailwind CSS v4, Lucide. No backend.
+- Reports to the owner are in Russian. Code, names, comments and commit messages are in English.
+- Site copy is bilingual: en-US at `/`, ru at `/ru/`. All text lives in `src/i18n/dict/<code>.ts`;
+  components hold no strings. Languages are listed in `src/i18n/locales.ts` (eight, two enabled);
+  an enabled language with gaps fails the build and names the missing strings.
+- Stack: Astro 7 static, strict TypeScript, Tailwind CSS v4, Lucide, plain TypeScript for motion.
+  No backend, no UI framework. Fonts are self-hosted (Geologica, JetBrains Mono).
 - **Objectivity.** Show only what exists in the Celeste code and has been checked. Payments go
-  through a bank simulator; the project is in trial operation; no accuracy figures, no liveness
-  certification, no "works in a bank". Every figure keeps its source and date in
-  `src/data/facts.ts`. No StreamPay or FacePay branding; no 3D capybara (owner's decision).
-- Telegram and WhatsApp stay stubs until the owner fills `src/data/contact.ts`.
-- For now: no tests, CI or quality gates (owner, 2026-12-18). Work on `main`, small commits.
-- Check a change in a real browser at phone (360 px) and wide (1440 px) widths.
+  through a bank simulator; no accuracy figures, no certification, no "works in a bank"; the test
+  server keeps snapshots up to 7 days and the site says so. Every figure keeps its source and date
+  in `src/data/facts.ts`. Never the owner's phone number. No StreamPay or FacePay branding.
+- One file per switch: domain `src/config/site.ts` (none yet: noindex, no canonical, hreflang or
+  sitemap), form `src/config/form.ts` (stub until the owner gives an endpoint), video
+  `src/config/video.ts` (film fragment until the YouTube channel has a video), chats
+  `src/data/contact.ts` (Telegram and WhatsApp stubs).
+- For now: no tests, CI or quality gates. Work on a branch, small commits; never push or merge
+  without the owner's word.
+- Check a change in a real browser at 320, 390, 1440 and 2560 px, both themes, both languages.
