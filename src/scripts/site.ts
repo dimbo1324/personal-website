@@ -1,5 +1,6 @@
 /** Every page: theme, menu, language links, lines drawn by the scroll. The home page wakes its scenes. */
 import { initDraw } from "./draw";
+import { initForms } from "./form";
 import { initHeader } from "./header";
 import { initHero } from "./hero";
 import { initHow } from "./how";
@@ -17,6 +18,7 @@ initHeader();
 initLangLinks();
 initDraw();
 initReveal();
+initForms();
 
 const scenes: [string, (el: HTMLElement) => void][] = [
   // Not just [data-hero]: <html> carries data-hero="day" once the visitor has smiled.

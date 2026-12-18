@@ -1,6 +1,7 @@
 ---
 import { Font, fontData } from "astro:assets";
 import Header from "../components/chrome/Header.astro";
+import Sheet from "../components/form/Sheet.astro";
 import { EXTRA_FONT_VARIABLE, GEOLOGICA_SUBSETS } from "../config/font-vars";
 import { INDEXABLE, absoluteUrl } from "../config/site";
 import type { I18n } from "../i18n";
@@ -80,6 +81,7 @@ const extraFonts = locale.fonts.map((f) => EXTRA_FONT_VARIABLE[f]);
       <slot />
     </main>
     <slot name="after" />
+    {page !== "contact" && <Sheet i18n={i18n} />}
     <script is:inline set:html={restoreScript} />
     <script>
       import "../scripts/site.ts";

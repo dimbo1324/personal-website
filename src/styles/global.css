@@ -81,6 +81,7 @@
   --line: #2e8bff;
   --bar: #fffffff2;
   --fl: #12123f59;
+  --err: #c8372d;
   --ground-day: #ffffff;
   --glow: 1;
   --day-1: #78c1ff;
@@ -107,6 +108,7 @@
   --line: #5fa8ff;
   --bar: #1a2166f5;
   --fl: #ffffff66;
+  --err: #ff8a80;
   --ground-day: #0a0e2e;
   --glow: 0.62;
   /* Day on the first screen of the dark theme: a violet evening instead of a blue noon. */
@@ -136,6 +138,7 @@
     --line: #5fa8ff;
     --bar: #1a2166f5;
     --fl: #ffffff66;
+    --err: #ff8a80;
     --ground-day: #0a0e2e;
     --glow: 0.62;
     --day-1: #0b1038;

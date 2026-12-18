@@ -266,11 +266,72 @@ const en = {
     needNote: "No certificates and no accuracy percentages yet. When they exist, they’ll be on this page.",
   },
 
-  soon: {
-    title: "This page is on its way.",
-    text: "It arrives in the next stage of the work.",
-    back: "Back to the home page",
+  form: {
+    title: "Say hello.",
+    intro: "Tell me what you need. English or Russian is best, and I’m learning Spanish.",
+    topic: "What about (optional)",
+    topics: { invest: "Investing", integrate: "Integration", work: "Work", other: "Something else" },
+    given: "Given name",
+    family: "Family name",
+    middle: "Middle name or patronymic (optional)",
+    org: "Organization (optional)",
+    email: "Email",
+    phone: "Phone (optional)",
+    phoneHint: "International format, starting with + and the country code",
+    message: "What would you like to solve?",
+    consent: "You can use these details to reply to me.",
+    send: "Send",
+    sending: "Sending…",
+    errors: {
+      given: "Write your given name. Any alphabet is fine, with hyphens, apostrophes or spaces.",
+      family: "Write your family name. Any alphabet is fine, with hyphens, apostrophes or spaces.",
+      middle: "Use letters only here, with hyphens, apostrophes or spaces if needed.",
+      email: "Write an email address I can answer, like name@example.com.",
+      phone: "Start with + and the country code, then the number: 8 to 15 digits in all.",
+      message: "Tell me a little more: a sentence or two is enough.",
+      consent: "Tick this so I can write back to you.",
+      summary: "A few fields need a look: see the notes under them.",
+    },
+    stub: {
+      title: "The form isn’t connected yet.",
+      text: "Nothing has been sent. Your message is ready to go from your own email app, with the text already written.",
+      mail: "Open in my email app",
+      copy: "Copy the address",
+      copied: "Address copied",
+      back: "Back to the form",
+    },
+    failed: {
+      title: "The message didn’t go through.",
+      text: "Your text is still here. Try once more, or send it from your email app.",
+      retry: "Try again",
+      mail: "Open in my email app",
+    },
+    sent: {
+      title: "Sent. Thank you, {given}.",
+      text: "Dmitrii will write back to {email}.",
+    },
+    mailSubject: "Celeste: {topic}",
+    noscript: "This form needs JavaScript. Write to me directly:",
+    open: "Open the form",
+    close: "Close the form",
+    side: {
+      email: "Email",
+      linkedin: "LinkedIn",
+      youtube: "YouTube",
+      channel: "Telegram channel",
+      scan: "Scan to open the channel",
+      chat: "Chat, opening soon",
+      telegram: "Telegram",
+      whatsapp: "WhatsApp",
+    },
   },
+
+  notFound: {
+    title: "Nothing here.",
+    text: "There is no page at this address. A flat line means no.",
+    home: "Back to the home page",
+  },
+
 };
 
 export default en;
