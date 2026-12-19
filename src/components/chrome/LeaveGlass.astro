@@ -1,8 +1,8 @@
 ---
 /**
  * On the way to another site (YouTube, Telegram, LinkedIn): a drop of liquid glass spreads from
- * the link over the page, the coin appears with a flat mouth, smiles, and the other site opens in
- * a new tab. Coming back, the drop runs off and the page is as it was. A manual popover, so it
+ * the link over the page, a straight line draws itself, bends into a smile and gets two dots above
+ * it, as plain as the curve in the menu; then the other site opens in a new tab. Coming back, the drop runs off and the page is as it was. A manual popover, so it
  * lies over the open form too. Without JavaScript or with reduced motion links just open.
  */
 import type { I18n } from "../../i18n";
@@ -18,11 +18,10 @@ const { t } = Astro.props.i18n;
   <div class="leave-drop" data-leave-drop></div>
   <div class="leave-ring" data-leave-ring></div>
   <div class="leave-body" data-leave-body>
-    <svg viewBox="-60 -60 120 120" aria-hidden="true">
-      <circle r="54" class="leave-coin"></circle>
-      <circle cx="-16" cy="-12" r="5.5"></circle>
-      <circle cx="16" cy="-12" r="5.5"></circle>
-      <path class="leave-mouth" data-leave-mouth d="M-24 14 Q0 14 24 14"></path>
+    <svg viewBox="-60 -42 120 78" aria-hidden="true">
+      <circle class="leave-dot" data-leave-dot cx="-15" cy="-26" r="5"></circle>
+      <circle class="leave-dot" data-leave-dot cx="15" cy="-26" r="5"></circle>
+      <path class="leave-line" data-leave-line d="M-40 4 Q0 4 40 4"></path>
     </svg>
     <p role="status" data-leave-text></p>
   </div>
@@ -73,23 +72,30 @@ const { t } = Astro.props.i18n;
   }
 
   .leave-body svg {
-    width: clamp(7rem, 12vw, 10rem);
-    filter: drop-shadow(0 18px 30px #0b103840);
+    width: clamp(9rem, 15vw, 13rem);
+    overflow: visible;
   }
 
-  .leave-body circle {
-    fill: var(--ink);
+  /* The same stroke as the curve under the menu: blue by day, yellow by night. */
+  .leave {
+    --stroke: var(--blue);
   }
 
-  .leave-body .leave-coin {
-    fill: var(--sun);
+  :global(html[data-theme="dark"]) .leave {
+    --stroke: var(--sun);
   }
 
-  .leave-mouth {
+  .leave-line {
     fill: none;
-    stroke: var(--ink);
+    stroke: var(--stroke);
     stroke-width: 7;
     stroke-linecap: round;
+  }
+
+  .leave-dot {
+    fill: var(--stroke);
+    transform-box: fill-box;
+    transform-origin: center;
   }
 
   .leave-body p {

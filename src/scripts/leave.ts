@@ -2,7 +2,7 @@
  * Leaving for another site (see LeaveGlass.astro). The whole scene takes under a second, well
  * within the time a browser lets a click open a new tab; if it still refuses, the site opens here.
  */
-import { animate, back, clamp, lerp, reducedMotion } from "./motion";
+import { animate, back, clamp, easeOut, reducedMotion, span } from "./motion";
 
 const NAMES: Record<string, string> = {
   "youtube.com": "YouTube",
@@ -24,9 +24,10 @@ export function initLeave(): void {
   const drop = root?.querySelector<HTMLElement>("[data-leave-drop]");
   const ring = root?.querySelector<HTMLElement>("[data-leave-ring]");
   const body = root?.querySelector<HTMLElement>("[data-leave-body]");
-  const mouth = root?.querySelector<SVGPathElement>("[data-leave-mouth]");
+  const line = root?.querySelector<SVGPathElement>("[data-leave-line]");
+  const dots = [...(root?.querySelectorAll<SVGCircleElement>("[data-leave-dot]") ?? [])];
   const text = root?.querySelector<HTMLElement>("[data-leave-text]");
-  if (!root || !drop || !ring || !body || !mouth || !text) return;
+  if (!root || !drop || !ring || !body || !line || !text) return;
   if (!("showPopover" in root) || reducedMotion()) return;
 
   let timer = 0;
@@ -34,8 +35,20 @@ export function initLeave(): void {
   let busy = false;
   let at = { x: 0, y: 0, r: 1 };
 
-  const smile = (k: number) =>
-    mouth.setAttribute("d", `M-24 ${lerp(14, 9, k)} Q0 ${lerp(14, 42, k)} 24 ${lerp(14, 9, k)}`);
+  /** The sign at `t` seconds: a line from the middle out, its bend, then the dots one by one. */
+  const sign = (t: number) => {
+    const half = 40 * easeOut(span(t, 0.1, 0.38));
+    const bend = t < 0.4 ? 0 : back(span(t, 0.4, 0.72));
+    const y = 4 - 4 * bend;
+    const f = (n: number) => n.toFixed(2);
+    line.style.opacity = half ? "1" : "0";
+    line.setAttribute("d", `M${f(-half)} ${f(y)} Q0 ${f(y + 44 * bend)} ${f(half)} ${f(y)}`);
+    dots.forEach((dot, i) => {
+      const from = 0.66 + i * 0.09;
+      const k = t < from ? 0 : back(span(t, from, from + 0.16));
+      dot.style.transform = `scale(${clamp(k, 0, 1.3).toFixed(3)})`;
+    });
+  };
 
   const spread = (open: boolean) => {
     const small = `circle(0px at ${at.x}px ${at.y}px)`;
@@ -74,21 +87,26 @@ export function initLeave(): void {
     at = { x, y, r: Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 12 };
     ring.style.cssText = `left:${x - at.r}px;top:${y - at.r}px;width:${2 * at.r}px;height:${2 * at.r}px`;
     text.textContent = "";
-    smile(0);
+    sign(0);
     root.showPopover();
     text.textContent = (root.dataset.text ?? "{name}").replace("{name}", nameOf(url));
     spread(true);
-    body.animate(
+    body.getAnimations().forEach((a) => a.cancel());
+    text.animate(
       [
-        { opacity: 0, transform: "scale(0.5)" },
-        { opacity: 1, transform: "scale(1)" },
+        { opacity: 0, transform: "translateY(0.5rem)" },
+        { opacity: 1, transform: "none" },
       ],
-      { duration: 420, delay: 160, easing: "cubic-bezier(0.34, 1.5, 0.64, 1)", fill: "both" },
+      {
+        duration: 320,
+        delay: 220,
+        easing: EASE,
+        fill: "both",
+      },
     );
     animate((t) => {
-      const k = clamp((t - 0.48) / 0.4);
-      smile(k ? back(k) : 0);
-      return busy && t < 0.9;
+      sign(t);
+      return busy && t < 1;
     });
     timer = window.setTimeout(() => {
       const tab = window.open(url.href, "_blank");
