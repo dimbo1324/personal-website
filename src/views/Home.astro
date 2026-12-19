@@ -2,6 +2,7 @@
 import Doubt from "../components/home/Doubt.astro";
 import Facts from "../components/home/Facts.astro";
 import Footer from "../components/home/Footer.astro";
+import Gallery from "../components/home/Gallery.astro";
 import Hero from "../components/home/Hero.astro";
 import Me from "../components/home/Me.astro";
 import People from "../components/home/People.astro";
@@ -27,5 +28,6 @@ const { i18n } = Astro.props;
   <Video i18n={i18n} />
   <People i18n={i18n} />
   <Me i18n={i18n} />
+  <Gallery i18n={i18n} />
   <Footer i18n={i18n} slot="after" />
 </Base>

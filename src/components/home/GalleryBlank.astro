@@ -1,0 +1,108 @@
+---
+/** A place waiting for its photo: the sky of the site, the line with its smile, a camera. */
+import { Camera } from "@lucide/astro";
+import type { GalleryPlace } from "../../data/gallery";
+
+interface Props {
+  sky: GalleryPlace["sky"];
+  label: string;
+}
+
+const { sky, label } = Astro.props;
+---
+
+<span class:list={["blank", sky]}>
+  <span class="blank-sun"></span>
+  <svg viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+    <path class="blank-ground" d="M0 20 Q200 110 400 20 V120 H0Z"></path>
+    <path class="blank-line" d="M-6 20 Q200 110 406 20" vector-effect="non-scaling-stroke"></path>
+  </svg>
+  <span class="blank-mark">
+    <Camera size={26} stroke-width={1.8} aria-hidden="true" />
+    <span>{label}</span>
+  </span>
+</span>
+
+<style>
+  .blank {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--s1), var(--s2) 70%);
+    color: var(--fg);
+  }
+
+  .day {
+    --s1: #78c1ff;
+    --s2: #e6f5ff;
+    --ground: #cfe7ff;
+    --edge: #2e8bff;
+    --fg: #12123f;
+  }
+
+  .dusk {
+    --s1: #ff9e78;
+    --s2: #ffd9a8;
+    --ground: #6b2f6b;
+    --edge: #ffc83d;
+    --fg: #3a1440;
+  }
+
+  .night {
+    --s1: #0b1038;
+    --s2: #4347a6;
+    --ground: #080c30;
+    --edge: #ffc83d;
+    --fg: #ffffff;
+  }
+
+  .dawn {
+    --s1: #3a3f9e;
+    --s2: #ffb79a;
+    --ground: #1c2470;
+    --edge: #ffc83d;
+    --fg: #ffffff;
+  }
+
+  .blank svg:not(.blank-mark svg) {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 38%;
+    overflow: visible;
+  }
+
+  .blank-ground {
+    fill: var(--ground);
+  }
+
+  .blank-line {
+    fill: none;
+    stroke: var(--edge);
+    stroke-width: 5px;
+    stroke-linecap: round;
+  }
+
+  .blank-sun {
+    position: absolute;
+    left: 50%;
+    bottom: 12%;
+    width: 22%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--sun);
+    box-shadow: 0 0 60px 24px #ffe7a380;
+    transform: translateX(-50%);
+  }
+
+  .blank-mark {
+    position: absolute;
+    inset: 16% 0 auto;
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    font-size: 1rem;
+    font-weight: 480;
+  }
+</style>
