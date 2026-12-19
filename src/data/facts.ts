@@ -63,13 +63,6 @@ export const ANDROID_MIN: Fact<number> = {
   date: "2026-12-18",
 };
 
-/** On the test server, snapshots are kept for up to 7 days to find mistakes. */
-export const SNAPSHOT_DAYS: Fact<number> = {
-  value: 7,
-  source: "Retention on the test server",
-  date: "2026-12-18",
-};
-
 /** Real terminals in trial use since December 2026: the status of the project. */
 export const TRIAL_SINCE: Fact<string> = {
   value: "2026-12-01",

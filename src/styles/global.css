@@ -42,6 +42,10 @@
   --rust-copper: #dea584;
   --rust-ash: #fff1e6;
   --rust-text: #ffd9bf;
+  /* The word "Rust" over the site's own sky: darker by day, hotter by night. */
+  --rust-name-1: #f74c00;
+  --rust-name-2: #d63a06;
+  --rust-name-3: #a72c08;
 
   --gutter: clamp(1.25rem, 5.55vw, 6rem);
   --page-max: 105rem;
@@ -69,7 +73,6 @@
   --tx2: #4a4f7c;
   --hair: #12123f24;
   --soft: #e3f3ff;
-  --note: #fff1cc;
   --band1: #0b1038;
   --band2: #1d2370;
   --pic: #bde2ff;
@@ -95,7 +98,6 @@
   --tx2: #aeb6e6;
   --hair: #ffffff26;
   --soft: #141b52;
-  --note: #2b2450;
   --band1: #1a2068;
   --band2: #2c35a0;
   --pic: #2b3590;
@@ -113,6 +115,9 @@
   --day-1: #0b1038;
   --day-2: #232a7c;
   --day-3: #7a5fb5;
+  --rust-name-1: #ffa15c;
+  --rust-name-2: #ff6a24;
+  --rust-name-3: #f74c00;
 }
 
 /* Without JavaScript the theme follows the system. */
@@ -124,7 +129,6 @@
     --tx2: #aeb6e6;
     --hair: #ffffff26;
     --soft: #141b52;
-    --note: #2b2450;
     --band1: #1a2068;
     --band2: #2c35a0;
     --pic: #2b3590;
@@ -141,6 +145,9 @@
     --day-1: #0b1038;
     --day-2: #232a7c;
     --day-3: #7a5fb5;
+    --rust-name-1: #ffa15c;
+    --rust-name-2: #ff6a24;
+    --rust-name-3: #f74c00;
   }
 }
 

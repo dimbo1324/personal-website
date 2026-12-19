@@ -2,7 +2,7 @@
 /** Security: try to fool it with the four gates, then what happens to your face. */
 import Closing from "../components/chrome/Closing.astro";
 import Edge from "../components/ui/Edge.astro";
-import { EMBEDDING_SIZE, SNAPSHOT_DAYS } from "../data/facts";
+import { EMBEDDING_SIZE } from "../data/facts";
 import Base from "../layouts/Base.astro";
 import { longest, type I18n } from "../i18n";
 
@@ -124,7 +124,6 @@ const START = 1; // a photo on a screen: the first try the page shows
           <p set:html={i18n.rich(`**${t.security.face[2]?.lead}** ${t.security.face[2]?.text}`)} />
         </li>
       </ol>
-      <p class="note">{i18n.fill(t.security.note, { days: SNAPSHOT_DAYS.value })}</p>
     </div>
   </section>
 
@@ -409,14 +408,6 @@ const START = 1; // a photo on a screen: the first try the page shows
     font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
     font-weight: 540;
     letter-spacing: -0.02em;
-  }
-
-  .note {
-    margin-top: clamp(3rem, 6vw, 5rem);
-    padding: clamp(1.25rem, 2vw, 1.625rem) clamp(1.5rem, 2.5vw, 2rem);
-    border-radius: 1.5rem;
-    background: var(--note);
-    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.1875rem);
   }
 
   @media (min-width: 64rem) {

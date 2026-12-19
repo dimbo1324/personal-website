@@ -28,7 +28,11 @@ const need = i18n.rich(t.inside.need, {
       <h1 id="inside-title" class="inside-title fit" style={`--longest: ${longest(titleLines)}`}>
         {titleLines.map((line) => (
           <span class="hl">
-            <span>{line}</span>
+            <span>
+              {line.split(/(Rust)/).map((part) =>
+                part === "Rust" ? <span class="in-rust">{part}</span> : part,
+              )}
+            </span>
           </span>
         ))}
       </h1>
@@ -103,6 +107,27 @@ const need = i18n.rich(t.inside.need, {
 
   .inside-title {
     --fit: var(--fs-display);
+  }
+
+  /* The name of the language in its own colours: the orange of Ferris going into rust. */
+  .in-rust {
+    padding-right: 0.06em;
+    margin-right: -0.06em;
+    background: linear-gradient(
+      168deg,
+      var(--rust-name-1) 18%,
+      var(--rust-name-2) 52%,
+      var(--rust-name-3) 86%
+    );
+    background-clip: text;
+    color: transparent;
+  }
+
+  @media (forced-colors: active) {
+    .in-rust {
+      background: none;
+      color: inherit;
+    }
   }
 
   .bars {

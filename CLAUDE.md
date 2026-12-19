@@ -11,9 +11,9 @@ lives in `C:\Users\dimbo1324\Desktop\sources\from git\celeste-pos`.
 - Stack: Astro 7 static, strict TypeScript, Tailwind CSS v4, Lucide, plain TypeScript for motion.
   No backend, no UI framework. Fonts are self-hosted (Geologica, JetBrains Mono).
 - **Objectivity.** Show only what exists in the Celeste code and has been checked. Payments go
-  through a bank simulator; no accuracy figures, no certification, no "works in a bank"; the test
-  server keeps snapshots up to 7 days and the site says so. Every figure keeps its source and date
-  in `src/data/facts.ts`. Never the owner's phone number. No StreamPay or FacePay branding.
+  through a bank simulator; no accuracy figures, no certification, no "works in a bank".
+  About how long snapshots are kept the site says nothing at all (the owner's decision): never claim
+  that they are not. Every figure keeps its source and date in `src/data/facts.ts`. Never the owner's phone number. No StreamPay or FacePay branding.
 - One file per switch: domain `src/config/site.ts` (none yet: noindex, no canonical, hreflang or
   sitemap), form `src/config/form.ts` (stub until the owner gives an endpoint), video
   `src/config/video.ts` (film fragment until the YouTube channel has a video), chats

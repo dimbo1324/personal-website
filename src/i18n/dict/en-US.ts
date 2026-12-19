@@ -395,12 +395,11 @@ const en = {
     ],
     faceTitle: "What happens to your face",
     face: [
-      { lead: "A picture.", text: "The server works with it in memory." },
+      { lead: "A picture.", text: "The server finds the face in it." },
       { lead: "{n} numbers.", text: "This is all it needs to recognize you." },
       { lead: "No name.", text: "The numbers sit under an ID, apart from your details." },
     ],
     faceLabel: "A face becomes numbers under an ID",
-    note: "Right now, on the test server, we also keep snapshots for up to {days}\u00a0days to find mistakes. While that happens, the terminal shows a red notice.",
   },
 
   inside: {
