@@ -447,7 +447,14 @@ html.motion.lang-in [data-lang-fade] {
   border: 0;
 }
 
-/* ---------- page curtain and theme sky (View Transitions) ---------- */
+/* A change of theme is instant: only the toggle animates (src/scripts/theme.ts). */
+html.theme-switch *:not(.theme-toggle, .theme-toggle *),
+html.theme-switch *::before,
+html.theme-switch *::after {
+  transition: none !important;
+}
+
+/* ---------- page curtain (View Transitions) ---------- */
 
 /* The opt-in itself (`@view-transition`) is inline in src/layouts/Base.astro. */
 
@@ -455,40 +462,6 @@ html.motion.lang-in [data-lang-fade] {
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
-}
-
-/* The pressed theme toggle: no cross-fade, its own animation shows through. */
-::view-transition-group(theme-toggle) {
-  z-index: 2;
-  animation: none;
-}
-
-::view-transition-old(theme-toggle) {
-  display: none;
-}
-
-::view-transition-new(theme-toggle) {
-  animation: none;
-}
-
-/* The sky of a theme change (src/scripts/daybreak.ts): above everything while it plays. */
-.theme-sky {
-  position: fixed;
-  inset: 0;
-  z-index: 2147483647;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
-  view-transition-name: theme-sky;
-}
-
-::view-transition-group(theme-sky) {
-  z-index: 3;
-  animation: none;
-}
-
-::view-transition-new(theme-sky) {
-  animation: none;
 }
 
 .vt-line {

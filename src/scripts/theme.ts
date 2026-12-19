@@ -1,10 +1,7 @@
 /**
- * Light and dark. The first visit follows the system; a click remembers the choice. The change is
- * a sunset or a sunrise over the whole page (daybreak.ts, View Transitions); without them, or with
- * reduced motion, it simply switches.
+ * Light and dark. The first visit follows the system; a click remembers the choice. The page
+ * simply switches; only the toggle itself plays its little sunset (ThemeToggle.astro).
  */
-import { hangSky, playSky } from "./daybreak";
-import { reducedMotion } from "./motion";
 
 type Theme = "light" | "dark";
 const KEY = "celeste-theme";
@@ -37,26 +34,19 @@ export function initTheme(): void {
     label();
   };
 
+  // The pressed toggle plays its dusk once; the page changes at once, with no scene over it.
+  const DUSK = 1050; // ms, as long as the turn of the wheel
   const toggle = (e: Event) => {
     const button = e.currentTarget as HTMLElement;
-    const next: Theme = current() === "dark" ? "light" : "dark";
-    if (!document.startViewTransition || reducedMotion()) return set(next, true);
-    // The pressed toggle stays above both looks, so its sun and moon are seen changing places.
-    button.style.setProperty("view-transition-name", "theme-toggle");
-    let sky: HTMLCanvasElement | undefined;
-    const vt = document.startViewTransition(() => {
-      set(next, true);
-      button.classList.add("turning");
-      sky = hangSky();
-    });
-    vt.ready
-      .then(() => sky && playSky(sky, next === "dark", button.getBoundingClientRect()))
-      .catch(() => {});
-    vt.finished.finally(() => {
-      sky?.remove();
-      button.classList.remove("turning");
-      button.style.removeProperty("view-transition-name");
-    });
+    // For one frame nothing on the page fades from one look to the other.
+    html.classList.add("theme-switch");
+    set(current() === "dark" ? "light" : "dark", true);
+    requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove("theme-switch")));
+    button.classList.remove("turning");
+    void button.offsetWidth;
+    button.classList.add("turning");
+    clearTimeout(Number(button.dataset.dusk));
+    button.dataset.dusk = String(setTimeout(() => button.classList.remove("turning"), DUSK));
   };
 
   for (const b of buttons) b.addEventListener("click", toggle);

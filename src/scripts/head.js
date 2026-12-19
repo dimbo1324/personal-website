@@ -32,7 +32,7 @@
   if (langSwitch && !read("sessionStorage", "celeste-glass")) d.classList.add("lang-in");
 
   // The curtain: the new page rises from below, its top edge bent into the same smile, with a
-  // sun-coloured line along the edge. The theme has a scene of its own (src/scripts/daybreak.ts).
+  // sun-coloured line along the edge.
   const NS = "http://www.w3.org/2000/svg";
   const io = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   const curtain = (vt) => {
