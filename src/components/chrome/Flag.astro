@@ -1,0 +1,81 @@
+---
+/**
+ * A small flag of Uruguay on a pole, beside the place in the footer. The picture is the owner's
+ * (celeste-pos, design/assets/brand/uruguay-flags); thin strips of it ride a wave, so the cloth
+ * moves in the wind. Decoration: the country is written next to it.
+ */
+import flag from "../../assets/photos/flag-uruguay.webp";
+
+const STRIPS = 16;
+---
+
+<span class="flag" aria-hidden="true" style={`--flag: url(${flag.src}); --n: ${STRIPS}`}>
+  <span class="cloth">
+    {Array.from({ length: STRIPS }, (_, i) => (
+      <i style={`--i: ${i}`} />
+    ))}
+  </span>
+</span>
+
+<style>
+  .flag {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: 3.5rem;
+    height: 3rem;
+  }
+
+  /* The pole, with a small sun on top. */
+  .flag::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.25rem;
+    bottom: 0;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(#ffffff, #ffffff59);
+  }
+
+  .flag::after {
+    content: "";
+    position: absolute;
+    left: -2px;
+    top: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sun);
+  }
+
+  .cloth {
+    position: absolute;
+    left: 2px;
+    top: 0.375rem;
+    display: flex;
+    width: 3.375rem;
+    aspect-ratio: 320 / 206;
+    filter: saturate(0.9) brightness(0.96);
+  }
+
+  .cloth i {
+    flex: 1;
+    margin-right: -0.5px;
+    background: var(--flag) calc(var(--i) / (var(--n) - 1) * 100%) 0 / calc(var(--n) * 100%) 100%;
+  }
+
+  /* The further from the pole, the wider the swing. */
+  :global(html.motion) .cloth i {
+    animation: wind 1.9s calc(var(--i) * -0.11s) ease-in-out infinite alternate;
+  }
+
+  @keyframes wind {
+    from {
+      transform: translateY(calc(var(--i) * -0.11px));
+    }
+    to {
+      transform: translateY(calc(var(--i) * 0.13px));
+    }
+  }
+</style>
