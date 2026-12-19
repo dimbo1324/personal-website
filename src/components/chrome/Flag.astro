@@ -6,10 +6,10 @@
  */
 import flag from "../../assets/photos/flag-uruguay.webp";
 
-const STRIPS = 22;
+const STRIPS = 16;
 ---
 
-<span class="flag" aria-hidden="true" style={`--flag: url(${flag.src}); --n: ${STRIPS}`}>
+<span class="flag" data-awake aria-hidden="true" style={`--flag: url(${flag.src}); --n: ${STRIPS}`}>
   {Array.from({ length: STRIPS }, (_, i) => (
     <i style={`--i: ${i}`} />
   ))}
@@ -31,7 +31,7 @@ const STRIPS = 22;
     flex: 1;
     margin-right: -0.4px;
     background: var(--flag) calc(var(--i) / (var(--n) - 1) * 100%) 0 / calc(var(--n) * 100%) 100%;
-    transform: translateY(calc(sin(var(--i) * 0.42) * 2.2px));
+    transform: translateY(calc(sin(var(--i) * 0.58) * 2.2px));
   }
 
   /* The folds: shade where the cloth turns away from the light. */
@@ -40,15 +40,15 @@ const STRIPS = 22;
     position: absolute;
     inset: 0;
     background: #06103a;
-    opacity: calc(0.16 - 0.14 * cos(var(--i) * 0.42));
+    opacity: calc(0.16 - 0.14 * cos(var(--i) * 0.58));
   }
 
-  :global(html.motion) .flag i {
-    animation: wave 2.4s calc(var(--i) * -0.16s) linear infinite;
+  :global(html.motion) .flag:global(.awake) i {
+    animation: wave 2.4s calc(var(--i) * -0.22s) linear infinite;
   }
 
-  :global(html.motion) .flag i::after {
-    animation: fold 2.4s calc(var(--i) * -0.16s) linear infinite;
+  :global(html.motion) .flag:global(.awake) i::after {
+    animation: fold 2.4s calc(var(--i) * -0.22s) linear infinite;
   }
 
   @keyframes wave {

@@ -228,6 +228,7 @@ const text = VIDEO.mode === "youtube" ? t.video.text : t.video.textClip;
     position: absolute;
     inset: 0;
     container-type: size;
+    contain: strict;
     background:
       radial-gradient(44% 60% at 70% 46%, #2f6bff73, transparent 72%),
       radial-gradient(60% 80% at 20% 90%, #4347a666, transparent 70%),
@@ -240,6 +241,10 @@ const text = VIDEO.mode === "youtube" ? t.video.text : t.video.textClip;
     right: 17cqw;
     top: 50%;
     transform: translateY(-52%) perspective(140cqw) rotateY(-13deg) rotateX(4deg) rotateZ(2deg);
+  }
+
+  .live-device :global(.device) {
+    filter: none;
   }
 
   .live-sign {
@@ -264,6 +269,16 @@ const text = VIDEO.mode === "youtube" ? t.video.text : t.video.textClip;
     transform-box: fill-box;
     transform-origin: center;
     transition: transform 0.3s 0.2s cubic-bezier(0.34, 1.8, 0.64, 1);
+  }
+
+  @media (hover: none) {
+    .live-sign {
+      filter: none;
+    }
+
+    .frame {
+      box-shadow: none;
+    }
   }
 
   /* Flat while the terminal waits, a smile once it is there. */

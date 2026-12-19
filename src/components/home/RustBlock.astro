@@ -900,6 +900,54 @@ const facts = t.rust.facts.map((fact) =>
     }
   }
 
+  /* A touch screen: the same forge with less to repaint on every frame. */
+  @media (hover: none) {
+    .sparks {
+      top: auto;
+      bottom: var(--bar-h);
+      height: 46%;
+    }
+
+    .sparks.front,
+    .sweep {
+      display: none;
+    }
+
+    :global(html.motion) .rust.playing .furnace,
+    :global(html.motion) .rust.playing .rust-pin::after {
+      animation: none;
+    }
+
+    .rust-pin::after {
+      box-shadow: none;
+    }
+
+    .win {
+      box-shadow: none;
+    }
+
+    .hud-crab,
+    .hud-gear {
+      filter: none;
+    }
+
+    :global(html.js.motion) .rust.titled .rust-title > .hl > span {
+      animation-name: cool-plain;
+    }
+  }
+
+  @keyframes cool-plain {
+    0% {
+      color: #fffdf0;
+    }
+    35% {
+      color: #ffc46b;
+    }
+    100% {
+      color: var(--rust-ash);
+    }
+  }
+
   /* Phones and tall screens: only the window, larger, without the site behind it. */
   @media (max-aspect-ratio: 4/5) {
     .world {
@@ -939,6 +987,8 @@ const facts = t.rust.facts.map((fact) =>
     }
 
     .win {
+      /* Only as wide as the screen can ever show: a third of the pixels to draw. */
+      width: 660px;
       left: 30px;
       top: 186px;
       transform-origin: 0 0;

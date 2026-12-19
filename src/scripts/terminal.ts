@@ -360,15 +360,25 @@ export function initLiveCover(root: HTMLElement): { stop: () => void } {
   let playing = false;
   const on = () => seen && !over;
   terminal.onState = (state) => (root.dataset.state = state);
+  // It starts once the page rests on it: a page flying past should not carry a payment.
+  let rest = 0;
+  const settle = () => {
+    clearTimeout(rest);
+    if (seen && !playing && !over) rest = window.setTimeout(begin, 350);
+  };
+  const begin = () => {
+    if (!on() || playing) return;
+    playing = true;
+    void terminal.loop(on).finally(() => (playing = false));
+  };
   new IntersectionObserver(
     ([entry]) => {
       seen = Boolean(entry?.isIntersecting);
-      if (!seen || playing || over) return;
-      playing = true;
-      void terminal.loop(on).finally(() => (playing = false));
+      settle();
     },
-    { threshold: 0.2 },
+    { threshold: 0.5 },
   ).observe(root);
+  addEventListener("scroll", settle, { passive: true });
   return {
     stop: () => {
       over = true;

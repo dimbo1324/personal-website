@@ -43,7 +43,18 @@ export function initRust(root: HTMLElement): void {
   let widths = texts.map((el) => el.offsetWidth);
   const lastK = texts.map(() => -1);
 
+  let top = 0;
+  let height = 1;
+  let mark = 1;
+  const stand = () => {
+    const r = root.getBoundingClientRect();
+    top = r.top + scrollY;
+    height = r.height;
+    mark = logo.offsetWidth;
+  };
+
   const fit = () => {
+    stand();
     const w = pin.clientWidth;
     const h = pin.clientHeight;
     // Phones fill the screen; tall tablets fit the height a little more, so the window's top shows.
@@ -59,8 +70,8 @@ export function initRust(root: HTMLElement): void {
   let blow = false; // the title has just landed: sparks are due
 
   const update = () => {
-    const rect = root.getBoundingClientRect();
-    const range = Math.max(1, rect.height - innerHeight);
+    const rect = { top: top - scrollY, height, bottom: top - scrollY + height };
+    const range = Math.max(1, height - innerHeight);
     const p = clamp(-rect.top / range);
     const T = clamp(p / PLAY_SHARE) * DURATION;
 
@@ -111,8 +122,8 @@ export function initRust(root: HTMLElement): void {
     // Ferris rolls the logo in from the left; the figures follow one by one. All of it goes back
     // the same way when the page is scrolled up.
     const arrive = easeOut(span(T, 1.9, 2.95));
-    const dx = (arrive - 1) * (logo.offsetWidth * 3 + 180);
-    logo.style.transform = `translateX(${dx.toFixed(1)}px) rotate(${(dx / (logo.offsetWidth / 2 || 1)).toFixed(3)}rad)`;
+    const dx = (arrive - 1) * (mark * 3 + 180);
+    logo.style.transform = `translateX(${dx.toFixed(1)}px) rotate(${(dx / (mark / 2 || 1)).toFixed(3)}rad)`;
     const walk = arrive > 0.995 ? 0 : 1;
     crab.style.transform = `translate(${dx.toFixed(1)}px, ${(-Math.abs(Math.sin(dx / 13)) * 5 * walk).toFixed(1)}px) rotate(${(Math.sin(dx / 13) * 4 * walk).toFixed(2)}deg)`;
     root.classList.toggle("arrived", walk === 0 && near);
@@ -150,7 +161,8 @@ export function initRust(root: HTMLElement): void {
   const small = phoneQuery.matches || innerWidth < 900;
   const density = Math.min(devicePixelRatio, small ? 1 : 1.5);
   const sparks = makeSparks(canvas, small ? 50 : 150, density);
-  const struck = makeSparks(front, small ? 24 : 90, density);
+  const touch = matchMedia("(hover: none)").matches;
+  const struck = touch ? null : makeSparks(front, 90, density);
   let lastY = scrollY;
   let lastT = 0;
   let owed = 0;
@@ -188,7 +200,7 @@ export function initRust(root: HTMLElement): void {
           struck.strike(
             b.left - from.left + b.width * x,
             b.bottom - from.top - 8,
-            small ? 8 : 30,
+            30,
             -1.57,
             1.25,
             620,
@@ -237,6 +249,10 @@ export function initRust(root: HTMLElement): void {
     schedule();
   });
 
+  new ResizeObserver(() => {
+    stand();
+    schedule();
+  }).observe(document.body);
   fit();
   update();
 }

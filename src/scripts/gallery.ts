@@ -60,6 +60,9 @@ export function initGallery(root: HTMLElement): void {
   let swing = 0;
   let speed = 0;
   let frame = 0;
+  const lean = (deg: number) => {
+    for (const shot of shots) shot.style.rotate = deg ? `${deg.toFixed(2)}deg` : "";
+  };
   const settle = () => {
     const now = row.scrollLeft;
     const push = clamp((now - before) * 0.12, -7, 7);
@@ -67,12 +70,12 @@ export function initGallery(root: HTMLElement): void {
     speed += (push - swing) * 0.16;
     speed *= 0.86;
     swing += speed;
-    rail.style.setProperty("--swing", swing.toFixed(2));
+    lean(swing);
     if (Math.abs(swing) > 0.02 || Math.abs(speed) > 0.02 || push) {
       frame = requestAnimationFrame(settle);
     } else {
       frame = 0;
-      rail.style.setProperty("--swing", "0");
+      lean(0);
     }
   };
   let note = 0;

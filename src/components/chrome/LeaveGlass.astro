@@ -50,6 +50,13 @@ const { t } = Astro.props.i18n;
     backdrop-filter: blur(20px) saturate(1.7);
   }
 
+  @media (hover: none) {
+    .leave-drop {
+      background: color-mix(in srgb, var(--bg) 66%, transparent);
+      backdrop-filter: blur(12px);
+    }
+  }
+
   /* The edge of the drop: a bright rim, like the edge of water. */
   .leave-ring {
     position: absolute;

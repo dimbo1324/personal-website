@@ -367,6 +367,14 @@ html.motion.lang-in [data-lang-fade] {
   }
 }
 
+/* A phone would blur the page behind the bar again on every frame of a scroll: a denser tint. */
+@media (hover: none) {
+  .glass {
+    --glass-alpha: 88%;
+    backdrop-filter: none;
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .glass,
   .glass.lens {

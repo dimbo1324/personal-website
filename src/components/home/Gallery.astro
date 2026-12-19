@@ -298,9 +298,15 @@ const items = GALLERY.map((place, i) => {
     box-shadow:
       0 1px 2px #0b10381f,
       0 22px 44px -16px #0b103852;
-    transform: rotate(calc(var(--tilt) + var(--swing, 0) * 1deg));
+    transform: rotate(var(--tilt));
     transform-origin: 50% 0;
     transition: box-shadow 0.3s;
+  }
+
+  @media (hover: none) {
+    .frame {
+      box-shadow: 0 6px 14px -6px #0b103866;
+    }
   }
 
   .frame:hover {
@@ -317,6 +323,8 @@ const items = GALLERY.map((place, i) => {
     overflow: hidden;
     border-radius: 0.375rem;
     background: var(--pic);
+    /* Its size is known, so a picture out of sight is not drawn at all. */
+    content-visibility: auto;
   }
 
   .shot :global(img) {

@@ -29,7 +29,10 @@ export function initReveal(): void {
   const awake = new IntersectionObserver((entries) => {
     for (const e of entries) e.target.classList.toggle("awake", e.isIntersecting);
   });
-  for (const el of document.querySelectorAll("[data-awake]")) awake.observe(el);
+  // A phone keeps its frames for the scroll: there only the small things move.
+  const touch = matchMedia("(hover: none)").matches;
+  for (const el of document.querySelectorAll<HTMLElement>("[data-awake]"))
+    if (!touch || el.offsetHeight < 200) awake.observe(el);
 
   for (const el of document.querySelectorAll("[data-reveal]"))
     once(el, () => el.classList.add("in"), 0.3);

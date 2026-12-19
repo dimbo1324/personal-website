@@ -7,10 +7,16 @@ export function initHeader(): void {
   // The bar is glass: what lies under it decides whether its text is white or ink.
   const html = document.documentElement;
   const sections = [...document.querySelectorAll<HTMLElement>("[data-anchor]")];
+  let tops: number[] = [];
+  const measure = () => {
+    tops = sections.map((el) => el.getBoundingClientRect().top + scrollY);
+  };
   const tone = (): "light" | "dark" => {
     if (html.dataset.theme === "dark") return "dark";
     let under: HTMLElement | undefined;
-    for (const el of sections) if (el.getBoundingClientRect().top <= 8) under = el;
+    sections.forEach((el, i) => {
+      if ((tops[i] ?? Infinity) <= scrollY + 8) under = el;
+    });
     if (!under) return "light";
     const night = under.id === "top" ? html.dataset.top === "night" : "night" in under.dataset;
     return night ? "dark" : "light";
@@ -19,11 +25,18 @@ export function initHeader(): void {
   let frame = 0;
   const update = () => {
     frame = 0;
-    header.toggleAttribute("data-bar", scrollY > 24);
-    header.dataset.tone = tone();
+    const bar = scrollY > 24;
+    if (header.hasAttribute("data-bar") !== bar) header.toggleAttribute("data-bar", bar);
+    const now = tone();
+    if (header.dataset.tone !== now) header.dataset.tone = now;
   };
   const schedule = () => (frame ||= requestAnimationFrame(update));
   addEventListener("scroll", schedule, { passive: true });
+  new ResizeObserver(() => {
+    measure();
+    schedule();
+  }).observe(document.body);
+  measure();
   new MutationObserver(update).observe(html, {
     attributes: true,
     attributeFilter: ["data-theme", "data-top"],
