@@ -1,7 +1,8 @@
 /**
  * The gallery (see Gallery.astro): the line is drawn through the pins and sags between them, the
  * pictures swing with the speed of the row, the buttons and a mouse move it, and a press opens a
- * picture on the whole screen. The place in the row is kept over a reload.
+ * picture on the whole screen. The buttons go a picture at a time and round: from the last to the
+ * first and back. The place in the row is kept over a reload.
  */
 import { recall, remember, returned } from "./memory";
 import { animate, clamp, easeOut, lerp, reducedMotion } from "./motion";
@@ -41,19 +42,10 @@ export function initGallery(root: HTMLElement): void {
     rope.setAttribute("d", d);
   };
 
-  const ends = () => {
-    prev.disabled = row.scrollLeft < 8;
-    next.disabled = row.scrollLeft > row.scrollWidth - row.clientWidth - 8;
-  };
-
   const saved = returned() ? recall<number>("gallery") : null;
-  new ResizeObserver(() => {
-    draw();
-    ends();
-  }).observe(rail);
+  new ResizeObserver(draw).observe(rail);
   draw();
   if (saved) row.scrollLeft = saved;
-  ends();
 
   // ---- the swing: the pictures lag behind the row, then settle ----
   let before = row.scrollLeft;
@@ -82,7 +74,6 @@ export function initGallery(root: HTMLElement): void {
   row.addEventListener(
     "scroll",
     () => {
-      ends();
       if (!reduce && !frame) frame = requestAnimationFrame(settle);
       clearTimeout(note);
       note = window.setTimeout(() => remember("gallery", Math.round(row.scrollLeft)), 200);
@@ -90,8 +81,23 @@ export function initGallery(root: HTMLElement): void {
     { passive: true },
   );
 
-  const step = (way: number) =>
-    row.scrollBy({ left: way * row.clientWidth * 0.7, behavior: reduce ? "instant" : "smooth" });
+  // A picture at a time, its left edge to where the row begins; past either end, round again.
+  const items = [...rail.querySelectorAll<HTMLElement>("li")];
+  const step = (way: number) => {
+    const max = row.scrollWidth - row.clientWidth;
+    const start = parseFloat(getComputedStyle(rail).paddingLeft) || 0;
+    const stops = items.map((li) => clamp(li.offsetLeft - start, 0, max));
+    const now = row.scrollLeft;
+    const to =
+      way > 0
+        ? now >= max - 4
+          ? 0
+          : (stops.find((x) => x > now + 4) ?? max)
+        : now <= 4
+          ? max
+          : (stops.findLast((x) => x < now - 4) ?? 0);
+    row.scrollTo({ left: to, behavior: reduce ? "instant" : "smooth" });
+  };
   prev.addEventListener("click", () => step(-1));
   next.addEventListener("click", () => step(1));
 

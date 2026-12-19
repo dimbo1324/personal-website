@@ -1,9 +1,10 @@
 ---
 /**
  * The gallery: photographs hang on the line that runs through the site, and it gives under each of
- * them. The row scrolls sideways (wheel, finger, drag or the glass buttons), the pictures swing a
- * little; a press opens one on the whole screen. The buttons keep beside the visitor: they stop
- * under the menu bar and go along with the pictures. The photos: see src/data/gallery.ts.
+ * them. The row scrolls sideways (wheel, finger, drag or the round buttons), the pictures swing a
+ * little; a press opens one on the whole screen. The buttons sit in the free space under the
+ * pictures, never over them, and go round: after the last picture comes the first again.
+ * The photos: see src/data/gallery.ts.
  */
 import { Picture } from "astro:assets";
 import { GALLERY } from "../../data/gallery";
@@ -45,21 +46,6 @@ const items = GALLERY.map((place) => {
       <p data-lang-fade>{t.gallery.text}</p>
     </div>
 
-    <div class="wrap gallery-float">
-      <div class="gallery-nav">
-        <button type="button" data-gallery-prev aria-label={t.gallery.prev}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M19 12H5M11 6l-6 6 6 6"></path>
-          </svg>
-        </button>
-        <button type="button" data-gallery-next aria-label={t.gallery.next}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 12h14M13 6l6 6-6 6"></path>
-          </svg>
-        </button>
-      </div>
-    </div>
-
     <div class="row" data-gallery-row tabindex="-1">
       <div class="rail" data-gallery-rail>
         <svg class="rope" data-gallery-rope aria-hidden="true">
@@ -92,6 +78,21 @@ const items = GALLERY.map((place) => {
             </li>
           ))}
         </ul>
+      </div>
+    </div>
+
+    <div class="wrap gallery-foot">
+      <div class="gallery-nav">
+        <button type="button" data-gallery-prev aria-label={t.gallery.prev}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 12H5M11 6l-6 6 6 6"></path>
+          </svg>
+        </button>
+        <button type="button" data-gallery-next aria-label={t.gallery.next}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6"></path>
+          </svg>
+        </button>
       </div>
     </div>
   </div>
@@ -141,39 +142,9 @@ const items = GALLERY.map((place) => {
     overflow: clip;
   }
 
-  /*
-   * Three rows: the words, a row as high as the buttons, the pictures. The layer of the buttons
-   * covers the last two, so there they can stick; on a wide screen the words share its first row.
-   */
+  /* The words, the pictures, and under them, in the free space, the buttons. */
   .gallery-body {
     --nav: 3.5rem;
-    display: grid;
-    grid-template: auto var(--nav) auto / minmax(0, 1fr);
-  }
-
-  .gallery-head {
-    grid-area: 1 / 1;
-    margin-bottom: 1.5rem;
-  }
-
-  .gallery-float {
-    grid-area: 2 / 1 / 4 / 2;
-    z-index: 3;
-    padding-bottom: 6rem;
-    pointer-events: none;
-  }
-
-  .row {
-    grid-area: 3 / 1;
-    min-width: 0;
-  }
-
-  @media (min-width: 48rem) {
-    .gallery-head {
-      grid-area: 1 / 1 / 3 / 2;
-      margin-bottom: 0;
-      padding-right: calc(2 * var(--nav) + 3rem);
-    }
   }
 
   .gallery-title {
@@ -185,19 +156,14 @@ const items = GALLERY.map((place) => {
     margin-top: 1.25rem;
   }
 
+  .gallery-foot {
+    margin-top: 0.25rem;
+  }
+
   .gallery-nav {
-    position: sticky;
-    top: calc(var(--header-h) + 0.5rem);
     display: flex;
     gap: 0.625rem;
     width: max-content;
-    pointer-events: auto;
-  }
-
-  @media (min-width: 48rem) {
-    .gallery-nav {
-      margin-left: auto;
-    }
   }
 
   :global(html:not(.js)) .gallery-nav {
@@ -222,12 +188,6 @@ const items = GALLERY.map((place) => {
 
   .gallery-nav button:hover {
     transform: scale(1.08);
-  }
-
-  .gallery-nav button:disabled {
-    opacity: 0.45;
-    transform: none;
-    cursor: default;
   }
 
   .gallery-nav svg {
