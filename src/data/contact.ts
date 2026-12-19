@@ -16,6 +16,12 @@ export const LINKS = {
   linkedin: { href: "https://www.linkedin.com/in/dimbo1324/", handle: "dimbo1324", name: "Dmitrii Prikhodko" },
 } as const;
 
+/**
+ * The CV behind "Read my CV": a file in `public/` or an address. While it is null the button is
+ * not on the page. Check the file first: a CV often holds a phone number, and the site never does.
+ */
+export const CV_URL: string | null = null;
+
 export type ChannelMode = "stub" | "live" | "off";
 
 export const TELEGRAM_CHAT: { readonly mode: ChannelMode; readonly username: string } = {

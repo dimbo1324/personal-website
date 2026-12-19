@@ -66,7 +66,9 @@ export function initVideo(root: HTMLElement): void {
     flip(player, first);
   };
 
-  const follow = () => setMini(Boolean(media) && wide.matches && !inView);
+  /** A playing video follows the visitor; a paused one stays, unless it is already in the corner. */
+  const playing = () => (media instanceof HTMLVideoElement ? !media.paused && !media.ended : media !== null);
+  const follow = () => setMini(wide.matches && !inView && (mini || playing()));
 
   const start = () => {
     const first = coin.getBoundingClientRect();
@@ -87,6 +89,7 @@ export function initVideo(root: HTMLElement): void {
       v.addEventListener("timeupdate", () => setProgress(v.duration ? v.currentTime / v.duration : 0));
       v.addEventListener("play", () => label(true));
       v.addEventListener("pause", () => label(false));
+      v.addEventListener("ended", () => setMini(false));
       media = v;
     }
     frame.append(media);

@@ -24,7 +24,7 @@ const text = VIDEO.mode === "youtube" ? t.video.text : t.video.textClip;
   <div class="wrap video-grid">
     <div class="video-copy">
       <h2 id="video-title" class="video-title fit" style={`--longest: ${longest(t.video.title)}`}><span class="hl"><span>{t.video.title}</span></span></h2>
-      <p data-lang-fade>{text}</p>
+      <p data-lang-fade>{text} <span class="follows">{t.video.follow}</span></p>
       <a class="btn btn-chip yt" href={VIDEO.channelUrl} rel="noopener" target="_blank">
         {t.video.open}
         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
@@ -95,6 +95,11 @@ const text = VIDEO.mode === "youtube" ? t.video.text : t.video.textClip;
   .video-copy p {
     max-width: 29rem;
     margin-top: 1.5rem;
+  }
+
+  /* On a phone the video stays in its place, so the promise to follow is not made there. */
+  .follows {
+    display: none;
   }
 
   .yt {
@@ -174,7 +179,7 @@ const text = VIDEO.mode === "youtube" ? t.video.text : t.video.textClip;
     place-items: center;
     width: var(--size);
     height: var(--size);
-    padding: 0 0 0 4%;
+    padding: 0;
     border: 0;
     border-radius: 50%;
     background: var(--sun);
@@ -204,7 +209,6 @@ const text = VIDEO.mode === "youtube" ? t.video.text : t.video.textClip;
     --size: 1.875rem;
     left: calc(6px - var(--size) / 2);
     bottom: calc(var(--track-h) - 14px - var(--size) / 2);
-    padding: 0;
     box-shadow: 0 4px 10px #0b103833;
     transition: none;
   }
@@ -250,6 +254,10 @@ const text = VIDEO.mode === "youtube" ? t.video.text : t.video.textClip;
   }
 
   @media (min-width: 64rem) {
+    .follows {
+      display: inline;
+    }
+
     .video-grid {
       grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
       gap: clamp(3rem, 6vw, 6rem);

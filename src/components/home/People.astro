@@ -15,10 +15,11 @@ interface Props {
 const { i18n } = Astro.props;
 const { t } = i18n;
 const contact = pathFor(i18n.locale, "contact");
+// `sun`: across the card in percent, and its centre below the top of the ground in rem.
 const LOOK: { topic: Topic; sky: [string, string, string]; ground: string; ink: string; sun: [number, number] }[] = [
-  { topic: "invest", sky: ["#2E3F9F", "#A79BE0", "#FFC7A0"], ground: "#1C2470", ink: "#FFFFFF", sun: [20, 85] },
-  { topic: "integrate", sky: ["#78C1FF", "#BDE2FF", "#F3FAFF"], ground: "#1A6EE6", ink: "#12123F", sun: [50, 70] },
-  { topic: "work", sky: ["#FFB27A", "#FF9C8A", "#FFD9A8"], ground: "#6B2F6B", ink: "#12123F", sun: [78, 82] },
+  { topic: "invest", sky: ["#2E3F9F", "#A79BE0", "#FFC7A0"], ground: "#1C2470", ink: "#FFFFFF", sun: [20, 1.2] },
+  { topic: "integrate", sky: ["#78C1FF", "#BDE2FF", "#F3FAFF"], ground: "#1A6EE6", ink: "#12123F", sun: [50, -3.2] },
+  { topic: "work", sky: ["#FFB27A", "#FF9C8A", "#FFD9A8"], ground: "#6B2F6B", ink: "#12123F", sun: [78, 0.5] },
 ];
 ---
 
@@ -37,12 +38,12 @@ const LOOK: { topic: Topic; sky: [string, string, string]; ground: string; ink: 
                 href={`${contact}?topic=${look?.topic}`}
                 data-open-form
                 data-topic={look?.topic}
-                style={`--a:${look?.sky[0]};--b:${look?.sky[1]};--c:${look?.sky[2]};--ground:${look?.ground};--ink:${look?.ink};--sx:${look?.sun[0]}%;--sy:${look?.sun[1]}%`}
+                style={`--a:${look?.sky[0]};--b:${look?.sky[1]};--c:${look?.sky[2]};--ground:${look?.ground};--ink:${look?.ink};--sx:${look?.sun[0]}%;--sy:${look?.sun[1]}rem`}
               >
-                <span class="sun" aria-hidden="true" />
                 <span class="card-title">{card.title}</span>
                 <span class="card-text">{card.text}</span>
                 <span class="go-zone">
+                  <span class="sun" aria-hidden="true" />
                   <svg class="ground" viewBox="0 0 410 60" preserveAspectRatio="none" aria-hidden="true">
                     <path d="M0 2 Q205 62 410 2 L410 62 L0 62Z" />
                   </svg>
@@ -117,7 +118,7 @@ const LOOK: { topic: Topic; sky: [string, string, string]; ground: string; ink: 
 
   .card:hover .sun,
   .card:focus-visible .sun {
-    transform: translate(-50%, -50%) translateY(clamp(-6rem, -6.5vw, -2.75rem)) scale(1.16);
+    transform: translate(-50%, -50%) translateY(clamp(-3.75rem, -4.5vw, -2.25rem)) scale(1.16);
   }
 
   /* The ground: a curve on top of a solid band that grows with the "Talk about" line. */

@@ -367,8 +367,12 @@ const START = 1; // a photo on a screen: the first try the page shows
   @media (min-width: 64rem) {
     .flow {
       grid-template-columns: auto minmax(0, 1fr) auto;
-      align-items: start;
-      gap: clamp(2rem, 4vw, 4rem);
+      gap: 2.25rem clamp(2rem, 4vw, 4rem);
+    }
+
+    .flow li {
+      grid-row: 1 / span 2;
+      grid-template-rows: subgrid;
     }
 
     /* The thread from the picture to the numbers to the ID. */
@@ -394,23 +398,25 @@ const START = 1; // a photo on a screen: the first try the page shows
       z-index: 1;
     }
 
-    .nums {
+    .step-nums {
       justify-self: center;
-      margin-top: calc(clamp(9rem, 15.7vw, 14.125rem) / 2 - 3.3em);
-      padding: 0 1rem;
+    }
+
+    .nums {
+      align-self: center;
+      margin-inline: -1.25rem;
+      padding: 0 1.25rem;
       background: var(--bg);
     }
 
-    .step-nums {
-      justify-items: center;
-    }
-
-    .step-nums p {
-      justify-self: center;
+    /* The thread ends at the ID: the chip is as wide as its column. */
+    .step-id {
+      width: clamp(15rem, 19vw, 18rem);
     }
 
     .chip {
-      margin-top: calc(clamp(9rem, 15.7vw, 14.125rem) / 2 - clamp(4rem, 6vw, 5.5rem) / 2);
+      align-self: center;
+      justify-self: stretch;
     }
   }
 </style>
