@@ -1,6 +1,7 @@
 /** Every page: theme, menu, language links, lines drawn by the scroll. The home page wakes its scenes. */
 import { initDraw } from "./draw";
 import { initForms } from "./form";
+import { initGlass } from "./glass";
 import { initHeader } from "./header";
 import { initHero } from "./hero";
 import { initHow } from "./how";
@@ -9,6 +10,7 @@ import { initLangLinks } from "./lang";
 import { initMe } from "./me";
 import { initReveal } from "./reveal";
 import { initRust } from "./rust";
+import { initScrollLine } from "./scrollline";
 import { initSecurity } from "./security";
 import { initTheme } from "./theme";
 import { initVideo } from "./video";
@@ -16,6 +18,7 @@ import { initVideo } from "./video";
 initTheme();
 initHeader();
 initLangLinks();
+initGlass();
 initDraw();
 initReveal();
 initForms();
@@ -29,6 +32,7 @@ const scenes: [string, (el: HTMLElement) => void][] = [
   ["[data-how]", initHow],
   ["[data-gates]", initSecurity],
   ["[data-bars]", initInside],
+  ["[data-sline]", initScrollLine],
 ];
 for (const [selector, init] of scenes) {
   const el = document.querySelector<HTMLElement>(selector);

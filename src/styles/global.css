@@ -79,7 +79,6 @@
   --sky2: #bde2ff;
   --sky3: #f3faff;
   --line: #2e8bff;
-  --bar: #fffffff2;
   --fl: #12123f59;
   --err: #c8372d;
   --ground-day: #ffffff;
@@ -106,7 +105,6 @@
   --sky2: #1b2268;
   --sky3: #3a3f9e;
   --line: #5fa8ff;
-  --bar: #1a2166f5;
   --fl: #ffffff66;
   --err: #ff8a80;
   --ground-day: #0a0e2e;
@@ -136,7 +134,6 @@
     --sky2: #1b2268;
     --sky3: #3a3f9e;
     --line: #5fa8ff;
-    --bar: #1a2166f5;
     --fl: #ffffff66;
     --err: #ff8a80;
     --ground-day: #0a0e2e;
@@ -155,6 +152,15 @@ html {
   background: var(--bg);
   /* clip, not hidden: a hidden overflow would break the sticky Rust block */
   overflow-x: clip;
+}
+
+/* The line of the scroll (ScrollLine.astro) stands in for the browser's scrollbar. */
+html.js {
+  scrollbar-width: none;
+}
+
+html.js::-webkit-scrollbar {
+  display: none;
 }
 
 body {
@@ -307,6 +313,68 @@ html.motion.lang-in [data-lang-fade] {
   }
 }
 
+/*
+ * Liquid glass: a thin tint, the page blurred and richer behind it, a bright rim where the light
+ * falls. In Chromium `src/scripts/glass.ts` adds the lens: the edges bend what lies behind them.
+ * Used where something floats over the page: the menu bar, the language panel, the small player.
+ */
+.glass {
+  --glass-alpha: 56%;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--glass-tint, #ffffff) calc(var(--glass-alpha) + 14%), transparent),
+    color-mix(in srgb, var(--glass-tint, #ffffff) var(--glass-alpha), transparent)
+  );
+  backdrop-filter: blur(14px) saturate(1.7);
+  box-shadow:
+    0 12px 36px #0b10382e,
+    0 1px 3px #0b10381f,
+    inset 0 1px 1px #ffffff59,
+    inset 0 -6px 14px -8px #ffffff40;
+}
+
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: linear-gradient(
+    125deg,
+    #ffffffe6 0%,
+    #ffffff40 22%,
+    #ffffff14 50%,
+    #ffffff40 78%,
+    #ffffffbf 100%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.glass.lens {
+  backdrop-filter: var(--lens) blur(9px) saturate(1.7);
+}
+
+:root[data-theme="dark"] {
+  --glass-tint: #131a56;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass {
+    --glass-alpha: 86%;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass.lens {
+    --glass-alpha: 86%;
+    backdrop-filter: none;
+  }
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
@@ -364,6 +432,20 @@ html.motion.lang-in [data-lang-fade] {
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+/* The pressed theme toggle: no cross-fade, its own animation shows through. */
+::view-transition-group(theme-toggle) {
+  z-index: 2;
+  animation: none;
+}
+
+::view-transition-old(theme-toggle) {
+  display: none;
+}
+
+::view-transition-new(theme-toggle) {
+  animation: none;
 }
 
 .vt-line {

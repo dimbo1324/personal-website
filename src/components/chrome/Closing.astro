@@ -17,7 +17,7 @@ const { t } = i18n;
 const label = t.closing.pages[next];
 ---
 
-<footer class="closing" data-anchor id="next" aria-label={t.footer.contacts}>
+<footer class="closing" data-anchor data-night id="next" aria-label={t.footer.contacts}>
   <Edge color={above} />
   <div class="wrap">
     <p class="kicker">{t.closing.next}</p>
@@ -42,7 +42,7 @@ const label = t.closing.pages[next];
 <style>
   .closing {
     position: relative;
-    padding: clamp(6rem, 11vw, 10rem) 0 clamp(1.5rem, 3vw, 2.25rem);
+    padding: clamp(6rem, 11vw, 10rem) 0 clamp(3rem, 4.5vw, 3.75rem);
     background: linear-gradient(180deg, #3f7fe0, #2a3fa8 50%, var(--night));
     color: #ffffff;
   }

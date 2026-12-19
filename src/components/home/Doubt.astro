@@ -13,7 +13,7 @@ interface Props {
 const { t } = Astro.props.i18n;
 ---
 
-<section class="doubt" id="doubt" data-anchor data-doubt aria-labelledby="doubt-title">
+<section class="doubt" id="doubt" data-anchor data-night data-doubt aria-labelledby="doubt-title">
   <Edge color="var(--bg)" />
   <div class="wrap doubt-grid">
     <div class="doubt-head">
@@ -118,7 +118,7 @@ const { t } = Astro.props.i18n;
 
   @media (min-width: 48rem) {
     .row {
-      grid-template-columns: minmax(0, 1.4fr) auto minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.4fr) clamp(7.5rem, 11vw, 10rem) minmax(0, 1fr);
       grid-template-areas: "case line result";
       gap: 1.5rem;
       min-height: 7.75rem;

@@ -1,0 +1,132 @@
+---
+/**
+ * The language menu: a small glass panel with the names of the languages, nothing else. Up to four
+ * languages make one column; from five on there are two, so eight or ten still fit in a palm.
+ * A <details>, so it opens without JavaScript.
+ */
+import { Globe } from "@lucide/astro";
+import type { I18n } from "../../i18n";
+import { type Locale, chipLabel } from "../../i18n/locales";
+
+interface Props {
+  i18n: I18n;
+  langs: { locale: Locale; path: string }[];
+}
+
+const { i18n, langs } = Astro.props;
+const { t, locale } = i18n;
+---
+
+<details class="lang" data-lang-menu>
+  <summary aria-label={i18n.fill(t.a11y.language, { name: locale.label })}>
+    <Globe size={19} stroke-width={1.9} aria-hidden="true" />
+    <span translate="no">{locale.short}</span>
+  </summary>
+  <ul class:list={["lang-list", "glass", { two: langs.length > 4 }]} data-glass>
+    {langs.map(({ locale: l, path }) => (
+      <li>
+        <a
+          href={path}
+          hreflang={l.code}
+          lang={l.code}
+          translate="no"
+          data-lang-link={l.code}
+          aria-current={l.code === locale.code ? "true" : undefined}
+        >
+          {chipLabel(l)}
+        </a>
+      </li>
+    ))}
+  </ul>
+</details>
+
+<style>
+  .lang {
+    position: relative;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.4375rem;
+    min-height: 44px;
+    padding: 0 0.625rem;
+    border-radius: 999px;
+    font-size: 1rem;
+    font-weight: 560;
+    cursor: pointer;
+    list-style: none;
+    transition: background-color 0.2s;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover,
+  .lang[open] summary {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  summary :global(svg) {
+    transition: transform 0.6s var(--ease-out);
+  }
+
+  .lang[open] summary :global(svg) {
+    transform: rotate(120deg);
+  }
+
+  .lang-list {
+    --glass-alpha: 68%;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.875rem);
+    display: grid;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0.375rem;
+    list-style: none;
+    border-radius: 1.375rem;
+    transform-origin: calc(100% - 2.5rem) -1.5rem;
+  }
+
+  .lang-list.two {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  :global(html.motion) .lang[open] .lang-list {
+    animation: pour 0.42s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+
+  @keyframes pour {
+    from {
+      opacity: 0;
+      transform: scale(0.5, 0.3);
+    }
+  }
+
+  .lang-list a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border-radius: 1rem;
+    font-size: 1rem;
+    font-weight: 480;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.15s;
+  }
+
+  .lang-list a:hover,
+  .lang-list a:focus-visible {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
+
+  .lang-list a[aria-current] {
+    background: var(--sun);
+    color: var(--ink);
+    font-weight: 560;
+  }
+</style>

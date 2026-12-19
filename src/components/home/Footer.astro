@@ -14,7 +14,7 @@ const { i18n } = Astro.props;
 const { t } = i18n;
 ---
 
-<footer class="foot" id="foot" data-anchor data-foot aria-labelledby="foot-title">
+<footer class="foot" id="foot" data-anchor data-night data-foot aria-labelledby="foot-title">
   <Picture
     src={sunset}
     formats={["avif", "webp"]}
@@ -58,7 +58,7 @@ const { t } = i18n;
     position: relative;
     isolation: isolate;
     overflow: clip;
-    padding: clamp(7rem, 13vw, 11rem) 0 clamp(1.5rem, 3vw, 2.25rem);
+    padding: clamp(7rem, 13vw, 11rem) 0 clamp(3rem, 4.5vw, 3.75rem);
     background: var(--night);
     color: #ffffff;
   }
@@ -79,6 +79,19 @@ const { t } = i18n;
     inset: 0;
     z-index: -1;
     background: linear-gradient(180deg, #0b103866 0%, #0b103800 45%, #0b103800 70%, #0b10388c 100%);
+  }
+
+  /* On a phone the contacts lie over the bright sky: more night under them. */
+  @media (max-width: 48rem) {
+    .foot::before {
+      background: linear-gradient(
+        180deg,
+        #0b103866 0%,
+        #0b103826 34%,
+        #0b1038b3 58%,
+        #0b1038d9 100%
+      );
+    }
   }
 
   .foot-title {

@@ -4,12 +4,30 @@ export function initHeader(): void {
   const header = document.querySelector<HTMLElement>("[data-header]");
   if (!header) return;
 
+  // The bar is glass: what lies under it decides whether its text is white or ink.
+  const html = document.documentElement;
+  const sections = [...document.querySelectorAll<HTMLElement>("[data-anchor]")];
+  const tone = (): "light" | "dark" => {
+    if (html.dataset.theme === "dark") return "dark";
+    let under: HTMLElement | undefined;
+    for (const el of sections) if (el.getBoundingClientRect().top <= 8) under = el;
+    if (!under) return "light";
+    const night = under.id === "top" ? html.dataset.top === "night" : "night" in under.dataset;
+    return night ? "dark" : "light";
+  };
+
   let frame = 0;
   const update = () => {
     frame = 0;
     header.toggleAttribute("data-bar", scrollY > 24);
+    header.dataset.tone = tone();
   };
-  addEventListener("scroll", () => (frame ||= requestAnimationFrame(update)), { passive: true });
+  const schedule = () => (frame ||= requestAnimationFrame(update));
+  addEventListener("scroll", schedule, { passive: true });
+  new MutationObserver(update).observe(html, {
+    attributes: true,
+    attributeFilter: ["data-theme", "data-top"],
+  });
   update();
 
   // The language list closes on a click elsewhere and on Escape.

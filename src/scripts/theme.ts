@@ -37,11 +37,15 @@ export function initTheme(): void {
     label();
   };
 
-  const toggle = () => {
+  const toggle = (e: Event) => {
+    const button = e.currentTarget as HTMLElement;
     const next: Theme = current() === "dark" ? "light" : "dark";
     if (!document.startViewTransition || reducedMotion()) return set(next, true);
+    // The pressed toggle stays above the curtain, so its sun and moon are seen changing places.
+    button.style.setProperty("view-transition-name", "theme-toggle");
     const vt = document.startViewTransition(() => set(next, true));
     vt.ready.then(() => window.celesteCurtain?.(vt, "theme")).catch(() => {});
+    vt.finished.finally(() => button.style.removeProperty("view-transition-name"));
   };
 
   for (const b of buttons) b.addEventListener("click", toggle);

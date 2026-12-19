@@ -1,0 +1,203 @@
+---
+/**
+ * The scroll, told with the site's own line: a bright horizon along the bottom of the window. The
+ * coin rolls along it as the page goes by, the line gives a little under its weight, and at the
+ * end of the page the coin gets its tick. It replaces the browser's scrollbar, so with a mouse the
+ * coin can be dragged and the line clicked. In the Rust block the coin is the Rust gear.
+ * Keyboard, wheel and touch scroll as always; without JavaScript the browser keeps its scrollbar.
+ */
+import RustGear from "../rust/RustGear.astro";
+---
+
+<div class="sline" data-sline aria-hidden="true" hidden>
+  <svg class="sline-svg">
+    <defs>
+      <linearGradient id="sline-ink" data-sline-ink gradientUnits="userSpaceOnUse" x1="0" x2="1440">
+        <stop offset="0" stop-color="#2e8bff"></stop>
+        <stop offset="0.38" stop-color="#8a6bff"></stop>
+        <stop offset="0.7" stop-color="#ff6b5e"></stop>
+        <stop offset="1" stop-color="#ffc83d"></stop>
+      </linearGradient>
+    </defs>
+    <path class="sline-rail" data-sline-rail></path>
+    <path class="sline-halo" data-sline-done></path>
+    <path class="sline-done" data-sline-done></path>
+  </svg>
+  <div class="sline-strip" data-sline-strip></div>
+  <div class="sline-coin" data-sline-coin>
+    <div class="sline-disc">
+      <div class="sline-face" data-sline-face>
+        <svg class="sline-smile" viewBox="0 0 24 24">
+          <circle cx="8.4" cy="9.4" r="1.5"></circle>
+          <circle cx="15.6" cy="9.4" r="1.5"></circle>
+          <path d="M7 13.6 Q12 19 17 13.6"></path>
+        </svg>
+        <RustGear uid="sline" class="sline-gear" />
+      </div>
+      <svg class="sline-check" viewBox="0 0 24 24">
+        <path d="M7 12.4 L10.8 16 L17.4 8.4"></path>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<style>
+  .sline {
+    --coin: 1.5rem;
+    position: fixed;
+    inset: auto 0 env(safe-area-inset-bottom, 0);
+    z-index: 35;
+    height: 3rem;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .sline-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .sline-rail {
+    stroke: #8e98dc73;
+    stroke-width: 3px;
+  }
+
+  .sline-done {
+    stroke: url("#sline-ink");
+    stroke-width: 5px;
+  }
+
+  .sline-halo {
+    stroke: url("#sline-ink");
+    stroke-width: 13px;
+    opacity: 0.22;
+  }
+
+  .sline-coin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--coin);
+    height: var(--coin);
+    margin: calc(var(--coin) / -2) 0 0 calc(var(--coin) / -2);
+    border-radius: 50%;
+  }
+
+  /* The coin itself; its holder only moves, so a pop never throws it off the line. */
+  .sline-disc {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--sun);
+    color: var(--ink);
+    box-shadow: 0 2px 10px #0b103840;
+    transform-origin: 50% 100%;
+    transition:
+      background-color 0.3s,
+      transform 0.45s cubic-bezier(0.34, 1.9, 0.64, 1);
+  }
+
+  .sline-face,
+  .sline-face > :global(svg),
+  .sline-check {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .sline-face > :global(svg),
+  .sline-check {
+    transition:
+      opacity 0.25s,
+      scale 0.45s var(--ease-out);
+  }
+
+  .sline-smile,
+  .sline-check {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sline-smile circle {
+    fill: var(--ink);
+    stroke: none;
+  }
+
+  .sline-face > :global(.sline-gear),
+  .sline-check {
+    opacity: 0;
+    scale: 0.4;
+  }
+
+  /* The end of the page: the same tick as on the first screen. */
+  .sline.end .sline-smile,
+  :global(html[data-rust="pinned"]) .sline-smile {
+    opacity: 0;
+  }
+
+  .sline.end .sline-check {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .sline.end .sline-disc {
+    transform: scale(1.25);
+  }
+
+  /* Inside the Rust block the coin is the gear, and the line is hot. */
+  :global(html[data-rust="pinned"]) .sline-disc {
+    background: transparent;
+    box-shadow: none;
+    color: var(--rust-spark);
+  }
+
+  :global(html[data-rust="pinned"]) .sline-face > :global(.sline-gear) {
+    opacity: 1;
+    scale: 1.18;
+  }
+
+  :global(html[data-rust="pinned"]) :is(.sline-done, .sline-halo) {
+    stroke: var(--rust-spark);
+  }
+
+  /* With a mouse it works like a scrollbar: click the line, drag the coin. */
+  @media (hover: hover) and (pointer: fine) {
+    .sline-strip {
+      position: absolute;
+      inset: auto 0 0;
+      height: 1.125rem;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    .sline-coin {
+      cursor: grab;
+      pointer-events: auto;
+    }
+
+    .sline-coin::before {
+      content: "";
+      position: absolute;
+      inset: -0.5rem;
+      border-radius: 50%;
+    }
+
+    .sline.dragging .sline-coin {
+      cursor: grabbing;
+    }
+  }
+
+  @media print {
+    .sline {
+      display: none;
+    }
+  }
+</style>
