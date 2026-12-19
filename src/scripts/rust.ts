@@ -2,13 +2,17 @@
  * The Rust block: a camera move played by the scroll. The block is tall and its frame is sticky;
  * how far it has scrolled becomes a time `T` on the mockup's timeline (seconds). Nothing listens to
  * the wheel: the page scrolls as always. Between the scrolls only the forge lives and
- * throws a spark now and then.
+ * throws a spark now and then. After the last frame the scroll heats the figures one by one, the
+ * lowest first; how the metal runs is up to gravity (melt.ts).
  */
 import { clamp, easeInOut, easeOut, lerp, reducedMotion, smooth, span } from "./motion";
+import { type Melt, makeMelt } from "./melt";
 import { makeSparks } from "./sparks";
 
 const DURATION = 4.6; // seconds of the mockup's camera move played over the pinned scroll
-const PLAY_SHARE = 0.9; // the rest of the scroll holds the last frame and lets the bars go
+const PLAY = 2.16; // screens of scroll that play it; the rest is for the figures and their end
+const MELT = 2.36; // screens after which the lowest figure starts to melt
+const MELT_STEP = 0.17; // and how much further each next one
 
 export function initRust(root: HTMLElement): void {
   if (reducedMotion()) return;
@@ -21,6 +25,7 @@ export function initRust(root: HTMLElement): void {
   const crab = q<HTMLElement>("[data-crab]");
   const logo = q<HTMLElement>("[data-hud-gear]");
   const facts = [...root.querySelectorAll<HTMLElement>("[data-fact]")];
+  const metals = [...root.querySelectorAll<HTMLElement>("[data-metal]")];
   const title = q<HTMLElement>(".rust-title");
   const caret = q<HTMLElement>("[data-caret]");
   const [barTop, barBottom] = [...root.querySelectorAll<HTMLElement>("[data-bars] i")];
@@ -64,6 +69,8 @@ export function initRust(root: HTMLElement): void {
     for (const w of worlds) w.style.setProperty("--k", k.toFixed(4));
   };
 
+  const lastFact = facts.map(() => -1);
+  let hot = facts.map(() => false);
   let titled = false;
   let pinned = false;
   let near = false;
@@ -73,7 +80,8 @@ export function initRust(root: HTMLElement): void {
     const rect = { top: top - scrollY, height, bottom: top - scrollY + height };
     const range = Math.max(1, height - innerHeight);
     const p = clamp(-rect.top / range);
-    const T = clamp(p / PLAY_SHARE) * DURATION;
+    const screens = -rect.top / pin.clientHeight;
+    const T = clamp(screens / PLAY) * DURATION;
 
     const nowPinned = rect.top <= 1 && rect.bottom >= innerHeight - 1;
     if (nowPinned !== pinned) {
@@ -127,11 +135,19 @@ export function initRust(root: HTMLElement): void {
     const walk = arrive > 0.995 ? 0 : 1;
     crab.style.transform = `translate(${dx.toFixed(1)}px, ${(-Math.abs(Math.sin(dx / 13)) * 5 * walk).toFixed(1)}px) rotate(${(Math.sin(dx / 13) * 4 * walk).toFixed(2)}deg)`;
     root.classList.toggle("arrived", walk === 0 && near);
+    // Each is drawn like a blade, the glint at its tip, while a small crab runs in before it.
     facts.forEach((el, i) => {
-      const k = smooth(span(T, 2.9 + i * 0.36, 3.3 + i * 0.36));
-      el.style.opacity = k.toFixed(3);
-      el.style.transform = `translateX(${((1 - k) * -28).toFixed(1)}px)`;
+      const k = smooth(span(T, 2.8 + i * 0.36, 3.4 + i * 0.36));
+      if (k === lastFact[i]) return;
+      lastFact[i] = k;
+      const metal = metals[i] as HTMLElement;
+      el.style.opacity = k ? "1" : "0";
+      el.style.setProperty("--crab", `${((k - 1) * 90).toFixed(1)}px`);
+      metal.style.clipPath = k < 1 ? `inset(-20% ${((1 - k) * 100).toFixed(1)}% -20% 0)` : "";
+      metal.style.setProperty("--glint", `${(75 - 63 * k).toFixed(1)}%`);
+      el.classList.toggle("drawn", k === 1);
     });
+    hot = facts.map((_, i) => screens > MELT + (facts.length - 1 - i) * MELT_STEP);
 
     // The title arrives with the camera, quickly, and throws sparks as it lands.
     const was = titled;
@@ -168,6 +184,24 @@ export function initRust(root: HTMLElement): void {
   let owed = 0;
   let onScreen = false;
   let beat = 0;
+
+  // The liquid metal is made ready while the figures arrive; without WebGL 2 they simply stay.
+  let melt: Melt | null | undefined;
+  const readyMelt = () => {
+    melt = makeMelt(
+      q<HTMLCanvasElement>("[data-melt]"),
+      pin,
+      metals,
+      Math.min(devicePixelRatio, small ? 1.5 : 2),
+      () => barBottom?.offsetHeight ?? 0,
+      (i, molten) => facts[i]?.classList.toggle("molten", molten),
+      (x, y) => {
+        const top = struck ? front : canvas;
+        (struck ?? sparks)?.strike(x, y - top.offsetTop - 6, 5, -1.57, 1.1, 330);
+      },
+    );
+  };
+
   const forgeFrame = (now: number) => {
     beat = 0;
     if (!onScreen) return;
@@ -209,6 +243,9 @@ export function initRust(root: HTMLElement): void {
       struck.step(dt);
     }
     blow = false;
+    if (melt === undefined) readyMelt();
+    melt?.aim(hot);
+    melt?.step(dt);
     beat = requestAnimationFrame(forgeFrame);
   };
   new IntersectionObserver(([entry]) => {
@@ -236,6 +273,7 @@ export function initRust(root: HTMLElement): void {
     fit();
     sparks?.resize();
     struck?.resize();
+    melt?.fit();
     schedule();
   });
   phoneQuery.addEventListener("change", () => {
@@ -245,6 +283,7 @@ export function initRust(root: HTMLElement): void {
     schedule();
   });
   document.fonts?.ready.then(() => {
+    melt?.fit();
     widths = texts.map((el) => el.offsetWidth);
     schedule();
   });

@@ -4,8 +4,10 @@
  * at the same angle. The block pins to the screen and the scroll drives a camera: close over the
  * first lines while the code types, then back until the window and the site are seen. Bars like
  * in cinema. It is a forge: sparks fly up from the hot seam in the floor behind the window, more of
- * them the faster the page goes; the title comes out of the fire and cools. In the free corner on the left Ferris, the crab of Rust, rolls the Rust logo
- * in like a wheel, and the figures arrive one by one. The scroll drives all of it, both ways.
+ * them the faster the page goes; the title comes out of the fire and cools. In the free corner on the
+ * left Ferris, the crab of Rust, rolls the Rust logo in like a wheel, and the figures are drawn one
+ * by one like a blade, each with a small crab of its own. Before the block ends the figures melt
+ * and run down into the furnace (src/scripts/melt.ts). The scroll drives all of it, both ways.
  * The wheel is never captured: the block simply scrolls past.
  * Without JavaScript or with reduced motion it is the finished frame.
  */
@@ -13,6 +15,7 @@ import markColor from "../../assets/brand/celeste-mark-color-on-dark.svg";
 import { RUST_LINES, RUST_TESTS } from "../../data/facts";
 import { escapeHtml, longest, type I18n } from "../../i18n";
 import { NAV_PAGES } from "../../i18n/routes";
+import CrabPin from "../rust/CrabPin.astro";
 import Ferris from "../rust/Ferris.astro";
 import RustGear from "../rust/RustGear.astro";
 
@@ -203,11 +206,21 @@ const facts = t.rust.facts.map((fact) =>
         </div>
       </div>
       <ul class="hud-facts">
-        {facts.map((fact) => (
-          <li data-fact>{fact}</li>
+        {facts.map((fact, i) => (
+          <li data-fact style={`--i: ${i}`}>
+            <span class="pin-crab">
+              <CrabPin uid={`fact-${i}`} />
+            </span>
+            <span class="metal" data-metal>
+              {fact}
+            </span>
+            <span class="star" aria-hidden="true" />
+          </li>
         ))}
       </ul>
     </div>
+
+    <canvas class="melt" data-melt aria-hidden="true"></canvas>
 
     <div class="rust-copy wrap" data-rust-copy>
       <h2 id="rust-title" class="rust-title fit" style={`--longest: ${longest(t.rust.title)}`}>
@@ -235,7 +248,7 @@ const facts = t.rust.facts.map((fact) =>
 
   /* With motion, the block is tall and its frame stays pinned while the scroll plays it. */
   :global(html.js.motion) .rust {
-    height: 340svh;
+    height: 420svh;
   }
 
   .rust-edge {
@@ -633,6 +646,13 @@ const facts = t.rust.facts.map((fact) =>
     z-index: 3;
   }
 
+  /* Molten figures, behind the title: the script gives the place, from the figures to the floor. */
+  .melt {
+    position: absolute;
+    z-index: 4;
+    pointer-events: none;
+  }
+
   /* The seam of the furnace: a hot line along the floor, breathing. */
   .rust-pin::after {
     content: "";
@@ -764,22 +784,187 @@ const facts = t.rust.facts.map((fact) =>
     line-height: 1.3;
   }
 
-  /* Every figure is riveted on. */
   .hud-facts li {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 0.6em;
+    gap: 0.5em;
+    width: max-content;
     white-space: nowrap;
   }
 
-  .hud-facts li::before {
-    content: "";
+  .pin-crab {
     flex: none;
-    width: 0.62em;
-    height: 0.62em;
-    border-radius: 50%;
-    background: radial-gradient(circle at 34% 30%, #ffc79a, #c2633a 48%, #5b2612);
-    box-shadow: 0 1px 2px #000000b3;
+    width: 1.5em;
+    margin-block: -0.2em;
+    transform: translateX(var(--crab, 0));
+  }
+
+  /*
+   * Polished steel: white, with the fire of the forge in its lower half. Over it a glint, white
+   * between two orange edges, that runs along the line like light along a drawn blade.
+   */
+  .metal {
+    --glint: 105%;
+    padding: 0.06em 0;
+    background:
+      linear-gradient(
+          106deg,
+          #ff7a2d00 41%,
+          #ff7a2d 46%,
+          #ffe2b0 48.6%,
+          #ffffff 50%,
+          #ffd08a 51.2%,
+          #ff6a1a 54%,
+          #ff6a1a00 60%
+        )
+        var(--glint) 0 / 300% 100% no-repeat,
+      linear-gradient(
+        180deg,
+        #ffffff 18%,
+        #ffeede 44%,
+        #f3b48b 57%,
+        #ffe9d8 68%,
+        #ffffff 78%,
+        #ffc9a3 96%
+      );
+    background-clip: text;
+    color: transparent;
+  }
+
+  @media (forced-colors: active) {
+    .metal {
+      background: none;
+      color: inherit;
+    }
+  }
+
+  /* The flash at the tip of the blade. */
+  .star {
+    position: absolute;
+    right: -0.75em;
+    top: -0.35em;
+    width: 1.5em;
+    height: 1.5em;
+    background: radial-gradient(circle, #ffffff 12%, #ffe2a8 34%, #ff9a3d 78%);
+    clip-path: polygon(
+      50% 0,
+      55% 42%,
+      70% 30%,
+      58% 45%,
+      100% 50%,
+      58% 55%,
+      70% 70%,
+      55% 58%,
+      50% 100%,
+      45% 58%,
+      30% 70%,
+      42% 55%,
+      0 50%,
+      42% 45%,
+      30% 30%,
+      45% 42%
+    );
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  :global(html.motion) .drawn .metal {
+    animation: glint 7.5s calc(var(--i) * 0.5s + 2.6s) ease-in-out infinite both;
+  }
+
+  :global(html.motion) .drawn .star {
+    animation:
+      flash 0.75s linear both,
+      flash-again 7.5s calc(var(--i) * 0.5s + 2.6s) linear infinite;
+  }
+
+  :global(html.motion) .molten :is(.metal, .star) {
+    animation: none;
+  }
+
+  @keyframes glint {
+    0% {
+      background-position:
+        88% 0,
+        0 0;
+    }
+    16%,
+    100% {
+      background-position:
+        12% 0,
+        0 0;
+    }
+  }
+
+  @keyframes flash {
+    0%,
+    100% {
+      opacity: 0;
+      transform: scale(0.1) rotate(0deg);
+    }
+    35% {
+      opacity: 1;
+      transform: scale(1.15) rotate(40deg);
+    }
+    99% {
+      opacity: 0;
+      transform: scale(0.1) rotate(95deg);
+    }
+  }
+
+  @keyframes flash-again {
+    0%,
+    11% {
+      opacity: 0;
+      transform: scale(0.1) rotate(0deg);
+    }
+    14% {
+      opacity: 1;
+      transform: scale(0.95) rotate(40deg);
+    }
+    19%,
+    100% {
+      opacity: 0;
+      transform: scale(0.1) rotate(95deg);
+    }
+  }
+
+  /* Too hot: the letters hand over to the liquid metal, and the crabs run for it. */
+  :global(html.motion) .hud-facts .metal {
+    transition: opacity 0.16s;
+  }
+
+  .molten .metal {
+    opacity: 0;
+  }
+
+  .pin-crab > :global(svg) {
+    transition: transform 0.7s cubic-bezier(0.3, 0, 0.3, 1);
+  }
+
+  .molten .pin-crab > :global(svg) {
+    transform: translateX(var(--away, -60vw));
+    transition: transform 1.1s cubic-bezier(0.6, -0.25, 0.9, 0.6);
+  }
+
+  :global(html.motion) .molten .pin-crab {
+    animation: scuttle 0.16s linear infinite alternate;
+  }
+
+  @keyframes scuttle {
+    from {
+      rotate: -7deg;
+      translate: 0 0;
+    }
+    to {
+      rotate: 7deg;
+      translate: 0 -2px;
+    }
+  }
+
+  :global(html.js.motion) .drawn:not(.molten) .pin-crab :global(.pincer.left) {
+    animation: wave 5.2s calc(var(--i) * 0.7s) ease-in-out infinite;
   }
 
   .rust-text {
