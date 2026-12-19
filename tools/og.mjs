@@ -1,15 +1,15 @@
 // Social images for every page (1200 × 630, no text inside: they are the same in every language).
-// Run: node internal/tools/og.mjs   (writes public/og/*.jpg; sharp comes with Astro)
+// Run: node tools/og.mjs   (writes public/og/*.jpg; sharp comes with Astro)
 import { mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
-const OUT = new URL("../../public/og/", import.meta.url);
+const OUT = new URL("../public/og/", import.meta.url);
 mkdirSync(OUT, { recursive: true });
-const mark = readFileSync(new URL("../../src/assets/brand/celeste-mark-color-on-dark.svg", import.meta.url), "utf8")
+const mark = readFileSync(new URL("../src/assets/brand/celeste-mark-color-on-dark.svg", import.meta.url), "utf8")
   .replace(/^<svg[^>]*>/, "")
   .replace(/<\/svg>\s*$/, "");
-const markWhite = readFileSync(new URL("../../src/assets/brand/celeste-mark-white.svg", import.meta.url), "utf8")
+const markWhite = readFileSync(new URL("../src/assets/brand/celeste-mark-white.svg", import.meta.url), "utf8")
   .replace(/^<svg[^>]*>/, "")
   .replace(/<\/svg>\s*$/, "");
 const emblem = (inner, x = 64, y = 56, s = 72) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 1024 1024">${inner}</svg>`;
