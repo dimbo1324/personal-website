@@ -1,0 +1,178 @@
+---
+/**
+ * The mechanism of the Rust block: iron gears that really mesh. Every wheel has the same tooth
+ * size, so radii, ratios and phases follow from the number of teeth; `src/scripts/rust.ts` turns
+ * the first one and the rest obey. The light stays still while the metal turns.
+ */
+const MODULE = 13; // size of a tooth: pitch radius = MODULE * teeth / 2
+
+interface Wheel {
+  teeth: number;
+  x: number;
+  y: number;
+  /** Its angle is `phase + ratio × the angle of the first wheel`, in degrees. */
+  ratio: number;
+  phase: number;
+  spokes: number;
+}
+
+const radius = (teeth: number) => (MODULE * teeth) / 2;
+const first: Wheel = { teeth: 26, x: 470, y: 330, ratio: 1, phase: 0, spokes: 6 };
+
+/** A wheel that meshes with `from`, standing from it in the direction `angle` (degrees). */
+function mesh(from: Wheel, teeth: number, angle: number, spokes: number): Wheel {
+  const a = (angle * Math.PI) / 180;
+  const d = radius(from.teeth) + radius(teeth);
+  const k = from.teeth / teeth;
+  return {
+    teeth,
+    spokes,
+    x: from.x + d * Math.cos(a),
+    y: from.y + d * Math.sin(a),
+    ratio: -from.ratio * k,
+    // A tooth of one always meets a gap of the other.
+    phase: angle + 180 - 180 / teeth + (angle - from.phase) * k,
+  };
+}
+
+const second = mesh(first, 14, 200, 5);
+const third = mesh(second, 10, 152, 0);
+const fourth = mesh(first, 18, 283, 5);
+const wheels = [first, second, third, fourth];
+
+/** The outline of a wheel with its teeth, a bore and windows between the spokes. */
+function outline({ teeth, spokes }: Wheel): string {
+  const r = radius(teeth);
+  const tip = r + MODULE * 0.92;
+  const root = r - MODULE * 1.12;
+  const f = (n: number) => n.toFixed(2);
+  const at = (rad: number, a: number) => `${f(rad * Math.cos(a))} ${f(rad * Math.sin(a))}`;
+  const step = (2 * Math.PI) / teeth;
+  let d = "";
+  for (let i = 0; i < teeth; i++) {
+    const c = i * step;
+    d += `${i ? "L" : "M"}${at(root, c - step * 0.31)} L${at(r, c - step * 0.235)} L${at(tip, c - step * 0.125)} L${at(tip, c + step * 0.125)} L${at(r, c + step * 0.235)} L${at(root, c + step * 0.31)} `;
+  }
+  d += "Z";
+  const circle = (rad: number) =>
+    `M${f(rad)} 0 A${f(rad)} ${f(rad)} 0 1 0 ${f(-rad)} 0 A${f(rad)} ${f(rad)} 0 1 0 ${f(rad)} 0Z`;
+  d += circle(r * 0.13 + 5);
+  if (spokes) {
+    const out = root - 15;
+    const inn = r * 0.3 + 10;
+    const gap = Math.PI / spokes;
+    for (let i = 0; i < spokes; i++) {
+      const c = (i * 2 * Math.PI) / spokes;
+      const wo = gap - 11 / out;
+      const wi = gap - 13 / inn;
+      d += `M${at(out, c - wo)} A${f(out)} ${f(out)} 0 0 1 ${at(out, c + wo)} L${at(inn, c + wi)} A${f(inn)} ${f(inn)} 0 0 0 ${at(inn, c - wi)}Z`;
+    }
+  }
+  return d;
+}
+---
+
+<div class="forge" data-forge aria-hidden="true">
+  {wheels.map((w, i) => {
+    const r = radius(w.teeth) + MODULE;
+    const bolts = w.spokes || 4;
+    return (
+      <div class="wheel" style={`--x:${w.x.toFixed(1)};--y:${w.y.toFixed(1)};--r:${r.toFixed(1)}`}>
+        <div
+          class="turn"
+          data-wheel
+          data-ratio={w.ratio.toFixed(6)}
+          data-phase={w.phase.toFixed(4)}
+          style={`transform: rotate(${w.phase.toFixed(3)}deg)`}
+        >
+          <svg viewBox={`${-r} ${-r} ${2 * r} ${2 * r}`}>
+            <defs>
+              <radialGradient id={`iron-${i}`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={r}>
+                <stop offset="0" stop-color="#6a3a22" />
+                <stop offset="0.42" stop-color="#3d2115" />
+                <stop offset="0.8" stop-color="#54301f" />
+                <stop offset="1" stop-color="#8a4c2c" />
+              </radialGradient>
+            </defs>
+            <path
+              d={outline(w)}
+              fill={`url(#iron-${i})`}
+              fill-rule="evenodd"
+              stroke="#170b06"
+              stroke-width="3"
+              stroke-linejoin="round"
+            />
+            <path
+              d={outline(w)}
+              fill="none"
+              stroke="#e98a4e"
+              stroke-width="1.1"
+              stroke-linejoin="round"
+              opacity="0.55"
+            />
+            <circle r={r * 0.27} fill="none" stroke="#1d0e08" stroke-width="3" opacity="0.8" />
+            <circle r={r * 0.27 + 2} fill="none" stroke="#d98552" stroke-width="1" opacity="0.4" />
+            {Array.from({ length: bolts }, (_, b) => {
+              const a = ((b + 0.5) * 2 * Math.PI) / bolts;
+              return (
+                <circle
+                  cx={(r * 0.205 * Math.cos(a)).toFixed(2)}
+                  cy={(r * 0.205 * Math.sin(a)).toFixed(2)}
+                  r={Math.max(2.4, r * 0.024)}
+                  fill="#c27a4d"
+                  stroke="#170b06"
+                  stroke-width="1.2"
+                />
+              );
+            })}
+          </svg>
+        </div>
+        <span class="light" />
+      </div>
+    );
+  })}
+</div>
+
+<style>
+  /* Drawn on a 700 × 520 sheet; --u is the size of one of its units. */
+  .forge {
+    --u: clamp(0.36px, 0.046vw, 0.86px);
+    position: absolute;
+    right: calc(var(--u) * -70);
+    bottom: calc(var(--bar-h) - var(--u) * 60);
+    z-index: 2;
+    width: calc(var(--u) * 700);
+    height: calc(var(--u) * 520);
+    filter: drop-shadow(0 14px 22px #000000a0);
+    pointer-events: none;
+  }
+
+  .wheel {
+    position: absolute;
+    left: calc(var(--u) * (var(--x) - var(--r)));
+    top: calc(var(--u) * (var(--y) - var(--r)));
+    width: calc(var(--u) * var(--r) * 2);
+    aspect-ratio: 1;
+  }
+
+  .turn {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+  }
+
+  .turn svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* The glow of the furnace falls from the upper left and does not turn with the wheel. */
+  .light {
+    position: absolute;
+    inset: 4%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 24% 18%, #ffb06a4d, #ff7a3d14 38%, #00000059 78%);
+  }
+</style>

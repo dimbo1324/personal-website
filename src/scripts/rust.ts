@@ -1,21 +1,16 @@
 /**
  * The Rust block: a camera move played by the scroll. The block is tall and its frame is sticky;
  * how far it has scrolled becomes a time `T` on the mockup's timeline (seconds). Nothing listens to
- * the wheel: the page scrolls as always.
+ * the wheel: the page scrolls as always. Between the scrolls only the forge lives: the gears creep
+ * and throw a spark now and then.
  */
-import { clamp, easeInOut, lerp, reducedMotion, smooth, span } from "./motion";
+import { clamp, easeInOut, easeOut, lerp, reducedMotion, smooth, span } from "./motion";
+import { makeSparks } from "./sparks";
 
 const DURATION = 4.6; // seconds of the mockup's camera move played over the pinned scroll
 const PLAY_SHARE = 0.9; // the rest of the scroll holds the last frame and lets the bars go
 
 export function initRust(root: HTMLElement): void {
-  // Ferris stands on the figures, however many lines they take.
-  const text = root.querySelector<HTMLElement>("[data-rust-text]");
-  if (text) {
-    new ResizeObserver(() => root.style.setProperty("--text-h", `${text.offsetHeight}px`)).observe(
-      text,
-    );
-  }
   if (reducedMotion()) return;
   const q = <T extends Element>(sel: string) => root.querySelector<T>(sel) as T;
   const pin = q<HTMLElement>(".rust-pin");
@@ -24,6 +19,16 @@ export function initRust(root: HTMLElement): void {
   const win = q<HTMLElement>("[data-win]");
   const gear = q<HTMLElement>("[data-big-gear]");
   const shade = q<HTMLElement>("[data-shade]");
+  const crab = q<HTMLElement>("[data-crab]");
+  const logo = q<HTMLElement>("[data-hud-gear]");
+  const facts = [...root.querySelectorAll<HTMLElement>("[data-fact]")];
+  const title = q<HTMLElement>(".rust-title");
+  const forge = q<HTMLElement>("[data-forge]");
+  const wheels = [...root.querySelectorAll<HTMLElement>("[data-wheel]")].map((el) => ({
+    el,
+    ratio: Number(el.dataset.ratio),
+    phase: Number(el.dataset.phase),
+  }));
   const caret = q<HTMLElement>("[data-caret]");
   const [barTop, barBottom] = [...root.querySelectorAll<HTMLElement>("[data-bars] i")];
   const rows = [...root.querySelectorAll<HTMLElement>(".cl")];
@@ -57,6 +62,8 @@ export function initRust(root: HTMLElement): void {
 
   let titled = false;
   let pinned = false;
+  let near = false;
+  let blow = false; // the title has just landed: sparks are due
 
   const update = () => {
     const rect = root.getBoundingClientRect();
@@ -110,10 +117,26 @@ export function initRust(root: HTMLElement): void {
     caret.classList.toggle("blink", !typing);
     term.forEach((el, i) => (el.style.opacity = T > total + 0.15 + i * 0.3 ? "1" : "0"));
 
-    // The title arrives with the camera, quickly.
+    // Ferris rolls the logo in from the left; the figures follow one by one. All of it goes back
+    // the same way when the page is scrolled up.
+    const arrive = easeOut(span(T, 1.9, 2.95));
+    const dx = (arrive - 1) * (logo.offsetWidth * 3 + 180);
+    logo.style.transform = `translateX(${dx.toFixed(1)}px) rotate(${(dx / (logo.offsetWidth / 2 || 1)).toFixed(3)}rad)`;
+    const walk = arrive > 0.995 ? 0 : 1;
+    crab.style.transform = `translate(${dx.toFixed(1)}px, ${(-Math.abs(Math.sin(dx / 13)) * 5 * walk).toFixed(1)}px) rotate(${(Math.sin(dx / 13) * 4 * walk).toFixed(2)}deg)`;
+    root.classList.toggle("arrived", walk === 0 && near);
+    facts.forEach((el, i) => {
+      const k = smooth(span(T, 2.9 + i * 0.36, 3.3 + i * 0.36));
+      el.style.opacity = k.toFixed(3);
+      el.style.transform = `translateX(${((1 - k) * -28).toFixed(1)}px)`;
+    });
+
+    // The title arrives with the camera, quickly, and throws sparks as it lands.
+    const was = titled;
     if (!titled && T > 2.7) titled = true;
     else if (titled && T < 2.3) titled = false;
     root.classList.toggle("titled", titled);
+    if (titled && !was && near) blow = true;
 
     // Cinema bars while the frame is pinned.
     const bars = smooth(span(p, 0, 0.05)) * (1 - smooth(span(p, 0.94, 1)));
@@ -130,7 +153,69 @@ export function initRust(root: HTMLElement): void {
       });
   };
 
-  let near = false;
+  // ---- the forge ----
+  const canvas = q<HTMLCanvasElement>("[data-sparks]");
+  const small = phoneQuery.matches || innerWidth < 900;
+  const sparks = makeSparks(canvas, small ? 60 : 170, Math.min(devicePixelRatio, small ? 1 : 1.5));
+  let angle = 0;
+  let lastY = scrollY;
+  let lastT = 0;
+  let owed = 0;
+  let onScreen = false;
+  let beat = 0;
+  const forgeFrame = (now: number) => {
+    beat = 0;
+    if (!onScreen) return;
+    const dt = Math.min(0.05, lastT ? (now - lastT) / 1000 : 0.016);
+    lastT = now;
+    const moved = scrollY - lastY;
+    lastY = scrollY;
+    // The scroll turns the mechanism; on its own it only creeps.
+    angle += moved * 0.16 + dt * 7;
+    for (const w of wheels)
+      w.el.style.transform = `rotate(${(w.phase + w.ratio * angle).toFixed(2)}deg)`;
+    if (sparks) {
+      const at = canvas.getBoundingClientRect();
+      const f = forge.getBoundingClientRect();
+      const u = f.width / 700;
+      const push = Math.min(1, Math.abs(moved) / 40);
+      owed += dt * (9 + push * (small ? 70 : 190));
+      const n = Math.floor(owed);
+      owed -= n;
+      // Where the first two wheels meet: the iron grinds there.
+      if (n)
+        sparks.strike(
+          f.left - at.left + 311 * u,
+          f.top - at.top + 272 * u,
+          n,
+          -2.35,
+          0.75,
+          420 + push * 420,
+        );
+      if (blow) {
+        blow = false;
+        const b = title.getBoundingClientRect();
+        for (const x of [0.12, 0.45, 0.8])
+          sparks.strike(
+            b.left - at.left + b.width * x,
+            b.bottom - at.top - 8,
+            small ? 14 : 34,
+            -1.57,
+            1.25,
+            620,
+          );
+      }
+      sparks.step(dt);
+    }
+    beat = requestAnimationFrame(forgeFrame);
+  };
+  new IntersectionObserver(([entry]) => {
+    onScreen = Boolean(entry?.isIntersecting);
+    lastT = 0;
+    lastY = scrollY;
+    if (onScreen && !beat) beat = requestAnimationFrame(forgeFrame);
+  }).observe(pin);
+
   new IntersectionObserver(
     ([entry]) => {
       near = Boolean(entry?.isIntersecting);
@@ -147,6 +232,7 @@ export function initRust(root: HTMLElement): void {
   addEventListener("scroll", () => near && schedule(), { passive: true });
   addEventListener("resize", () => {
     fit();
+    sparks?.resize();
     schedule();
   });
   phoneQuery.addEventListener("change", () => {
