@@ -25,6 +25,12 @@ function once(el: Element, play: () => void, threshold = 0.35): void {
 export function initReveal(): void {
   if (reducedMotion()) return;
 
+  // Quiet background motion runs only while its section is on screen.
+  const awake = new IntersectionObserver((entries) => {
+    for (const e of entries) e.target.classList.toggle("awake", e.isIntersecting);
+  });
+  for (const el of document.querySelectorAll("[data-awake]")) awake.observe(el);
+
   for (const el of document.querySelectorAll("[data-reveal]"))
     once(el, () => el.classList.add("in"), 0.3);
 
