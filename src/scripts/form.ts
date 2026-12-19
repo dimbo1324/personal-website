@@ -5,11 +5,21 @@
  */
 import { animate, clamp, reducedMotion, spring } from "./motion";
 
-const NAME = /^[\p{L}\p{M}][\p{L}\p{M}\s'’ʼ.·-]*$/u;
+/** Letters of any alphabet with hyphens, apostrophes, dots, spaces and the joiners some scripts need. */
+const NAME = /^[\p{L}\p{M}][\p{L}\p{M}\s'’‘ʼ.·‐‑\u200c\u200d-]*$/u;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE = /^\+[\d\s().-]+$/;
 
+/** Windows hands a mail link over only up to about 2,000 characters; Cyrillic takes six per letter. */
+const MAX_MAILTO = 1900;
+
 type Panel = "stub" | "failed" | "sent";
+
+/** What the sheet needs from the form inside it. */
+interface FormHandle {
+  /** The sheet closed: go back from the outcome to the form. The text stays unless it was sent. */
+  settle: () => void;
+}
 
 function check(field: HTMLElement): boolean {
   const kind = field.dataset.kind;
@@ -34,12 +44,12 @@ function check(field: HTMLElement): boolean {
   }
 }
 
-function initForm(root: HTMLElement): void {
+function initForm(root: HTMLElement): FormHandle | null {
   const form = root.querySelector<HTMLFormElement>("[data-cf-form]");
   const head = root.querySelector<HTMLElement>("[data-cf-head]");
   const send = root.querySelector<HTMLButtonElement>("[data-cf-send]");
   const summary = root.querySelector<HTMLElement>("[data-cf-summary]");
-  if (!form || !send || !summary) return;
+  if (!form || !send || !summary) return null;
   const fields = [...form.querySelectorAll<HTMLElement>("[data-field]")];
   const panels = Object.fromEntries(
     [...root.querySelectorAll<HTMLElement>("[data-cf-panel]")].map((p) => [p.dataset.cfPanel, p]),
@@ -85,16 +95,40 @@ function initForm(root: HTMLElement): void {
   const topics = JSON.parse(root.dataset.topics ?? "{}") as Record<string, string>;
   const topic = () => (form.querySelector<HTMLInputElement>('input[name="topic"]:checked')?.value ?? "") as string;
 
-  const mailto = () => {
-    const email = root.dataset.email ?? "";
-    const label = topics[topic()];
-    const subject = label ? (root.dataset.subject ?? "Celeste: {topic}").replace("{topic}", label) : "Celeste";
+  /** The visitor's message as a letter: what they wrote, then who they are. */
+  const letter = () => {
     const familyFirst = form.querySelector('[data-field="family"]') === fields[0];
     const name = (familyFirst ? [value("family"), value("given"), value("middle")] : [value("given"), value("middle"), value("family")])
       .filter(Boolean)
       .join(" ");
-    const body = [value("message"), "", name, value("org"), value("email"), value("phone")].filter((line, i) => i < 2 || line).join("\n");
-    return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    return [value("message"), "", name, value("org"), value("email"), value("phone")]
+      .filter((line, i) => i < 2 || line)
+      .join("\n");
+  };
+
+  const copyLetter = async (): Promise<boolean> => {
+    try {
+      await navigator.clipboard.writeText(letter());
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  /** Points the mail links at a ready letter. One too long for a link is copied instead, to paste. */
+  let tooLong = false;
+  const prepareMail = () => {
+    const chosen = topic();
+    const label = chosen && chosen !== "other" ? topics[chosen] : "";
+    const subject = label ? (root.dataset.subject ?? "{topic}").replace("{topic}", label) : "Celeste";
+    const link = (body: string) =>
+      `mailto:${root.dataset.email ?? ""}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g, "\r\n"))}`;
+    const full = link(letter());
+    tooLong = full.length > MAX_MAILTO;
+    const href = tooLong ? link(root.dataset.paste ?? "") : full;
+    for (const a of root.querySelectorAll<HTMLAnchorElement>("[data-cf-mail]")) a.href = href;
+    for (const note of root.querySelectorAll<HTMLElement>("[data-cf-long]")) note.hidden = !tooLong;
+    for (const note of root.querySelectorAll<HTMLElement>("[data-cf-short]")) note.hidden = tooLong;
   };
 
   const show = (panel: Panel | null) => {
@@ -102,7 +136,7 @@ function initForm(root: HTMLElement): void {
     if (head) head.hidden = panel === "sent";
     for (const [name, el] of Object.entries(panels)) if (el) el.hidden = name !== panel;
     if (panel) {
-      for (const a of root.querySelectorAll<HTMLAnchorElement>("[data-cf-mail]")) a.href = mailto();
+      prepareMail();
       panels[panel]?.querySelector<HTMLElement>("h3")?.focus();
     }
   };
@@ -139,7 +173,7 @@ function initForm(root: HTMLElement): void {
       return;
     }
     // A hidden field that only robots fill in: nothing is sent.
-    if (value("website")) return show("failed");
+    if (value("nickname_2")) return show("failed");
     if (root.dataset.live !== "true") return show("stub");
 
     busy(true);
@@ -188,17 +222,36 @@ function initForm(root: HTMLElement): void {
     show(null);
     void submit();
   });
-  const copy = root.querySelector<HTMLButtonElement>("[data-cf-copy]");
-  copy?.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(root.dataset.email ?? "");
-      const label = copy.textContent;
+  for (const a of root.querySelectorAll<HTMLAnchorElement>("[data-cf-mail]")) {
+    a.addEventListener("click", () => {
+      if (tooLong) void copyLetter();
+    });
+  }
+  for (const copy of root.querySelectorAll<HTMLButtonElement>("[data-cf-copy]")) {
+    const label = copy.textContent;
+    let timer = 0;
+    copy.addEventListener("click", async () => {
+      if (!(await copyLetter())) return;
       copy.textContent = copy.dataset.done ?? "";
-      setTimeout(() => (copy.textContent = label), 2200);
-    } catch {
-      /* no clipboard: the address is in the side panel */
-    }
-  });
+      clearTimeout(timer);
+      timer = window.setTimeout(() => (copy.textContent = label), 2200);
+    });
+  }
+
+  return {
+    settle: () => {
+      if (!form.hidden) return;
+      const wasSent = panels.sent?.hidden === false;
+      show(null);
+      if (!wasSent) return;
+      // The message has gone: the next one starts from a clean form.
+      form.reset();
+      tried = false;
+      touched.clear();
+      summary.hidden = true;
+      for (const field of fields) mark(field, false);
+    },
+  };
 }
 
 /** Choose a topic, if the opener names one. */
@@ -209,9 +262,13 @@ function chooseTopic(root: ParentNode, topic: string | undefined) {
 }
 
 export function initForms(): void {
-  for (const root of document.querySelectorAll<HTMLElement>("[data-contact-form]")) initForm(root);
-
   const sheet = document.querySelector<HTMLDialogElement>("[data-sheet]");
+  let inSheet: FormHandle | null = null;
+  for (const root of document.querySelectorAll<HTMLElement>("[data-contact-form]")) {
+    const handle = initForm(root);
+    if (sheet?.contains(root)) inSheet = handle;
+  }
+
   const reduce = reducedMotion();
   const easing = "cubic-bezier(0.22, 1, 0.36, 1)";
   let opener: HTMLElement | null = null;
@@ -231,6 +288,7 @@ export function initForms(): void {
     if (!sheet?.open) return;
     const done = () => {
       sheet.close();
+      inSheet?.settle();
       opener?.focus({ preventScroll: true });
     };
     if (reduce) return done();

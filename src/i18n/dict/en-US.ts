@@ -129,9 +129,9 @@ const en = {
 
   video: {
     title: "Latest video",
-    text: "The newest upload from the Celeste channel is always here. Press play, and it stays with you while you scroll.",
-    textClip:
-      "A fragment of the Celeste film. When the channel publishes, its newest video plays right here, and it stays with you while you scroll.",
+    text: "The newest upload from the Celeste channel is always here.",
+    textClip: "A fragment of the Celeste film. When the channel publishes, its newest video plays right here.",
+    follow: "Press play, and it stays with you while you scroll.",
     open: "Open on YouTube",
     play: "Play the video",
     pause: "Pause the video",
@@ -262,7 +262,7 @@ const en = {
       { name: "Storage", what: "Details and face numbers are kept apart", tech: "PostgreSQL, Qdrant" },
     ],
     needTitle: "What you need to run it",
-    need: "A small server with **{cores} cores and {memory} GB**. Terminals on **Android {android}** or newer. A connection to your bank.",
+    need: "A small server with **{cores}\u00a0cores and {memory}\u00a0GB**. Terminals on **Android\u00a0{android}** or newer. A connection to your bank.",
     needNote: "No certificates and no accuracy percentages yet. When they exist, they’ll be on this page.",
   },
 
@@ -294,10 +294,11 @@ const en = {
     },
     stub: {
       title: "The form isn’t connected yet.",
-      text: "Nothing has been sent. Your message is ready to go from your own email app, with the text already written.",
+      text: "Nothing has been sent. You can send your message from your own email app.",
+      ready: "The letter opens with the text already written.",
       mail: "Open in my email app",
-      copy: "Copy the address",
-      copied: "Address copied",
+      copy: "Copy my text",
+      copied: "Copied",
       back: "Back to the form",
     },
     failed: {
@@ -311,6 +312,8 @@ const en = {
       text: "Dmitrii will write back to {email}.",
     },
     mailSubject: "Celeste: {topic}",
+    mailLong: "Your message is too long for a mail link, so the button copies it: paste it into the letter that opens.",
+    mailPaste: "(Paste your message here: it has just been copied.)",
     noscript: "This form needs JavaScript. Write to me directly:",
     open: "Open the form",
     close: "Close the form",

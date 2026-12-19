@@ -61,6 +61,7 @@ const chats = [
   data-timeout={FORM.timeoutMs}
   data-email={PRIMARY_EMAIL}
   data-subject={f.mailSubject}
+  data-paste={f.mailPaste}
   data-topics={JSON.stringify(f.topics)}
   data-sent-title={f.sent.title}
   data-sent-text={f.sent.text}
@@ -140,9 +141,9 @@ const chats = [
         <p class="error" id={id("consent-error")} hidden>{f.errors.consent}</p>
       </div>
 
+      <!-- Only robots see and fill this one. -->
       <div class="hp" aria-hidden="true">
-        <label for={id("website")}>Website</label>
-        <input id={id("website")} type="text" name="website" tabindex="-1" autocomplete="off" />
+        <input type="text" name="nickname_2" tabindex="-1" autocomplete="off" />
       </div>
 
       <p class="summary" data-cf-summary role="alert" hidden>{f.errors.summary}</p>
@@ -151,7 +152,8 @@ const chats = [
 
     <div class="cf-panel" data-cf-panel="stub" hidden>
       <h3 tabindex="-1">{f.stub.title}</h3>
-      <p>{f.stub.text}</p>
+      <p>{f.stub.text} <span data-cf-short>{f.stub.ready}</span></p>
+      <p data-cf-long hidden>{f.mailLong}</p>
       <div class="cf-actions">
         <a class="btn btn-sun" data-cf-mail href={`mailto:${PRIMARY_EMAIL}`}>{f.stub.mail}</a>
         <button class="btn btn-ghost" type="button" data-cf-copy data-done={f.stub.copied}>{f.stub.copy}</button>
@@ -162,6 +164,7 @@ const chats = [
     <div class="cf-panel" data-cf-panel="failed" hidden>
       <h3 tabindex="-1">{f.failed.title}</h3>
       <p>{f.failed.text}</p>
+      <p data-cf-long hidden>{f.mailLong}</p>
       <div class="cf-actions">
         <button class="btn btn-sun" type="button" data-cf-retry>{f.failed.retry}</button>
         <a class="btn btn-ghost" data-cf-mail href={`mailto:${PRIMARY_EMAIL}`}>{f.failed.mail}</a>
@@ -177,7 +180,7 @@ const chats = [
     </div>
   </div>
 
-  <aside class="cf-side" aria-label={f.side.email}>
+  <aside class="cf-side" aria-label={t.footer.contacts}>
     <dl>
       <div>
         <dt>{f.side.email}</dt>
@@ -577,7 +580,7 @@ const chats = [
   }
 
   .cf-side dl > div {
-    padding: 0.875rem 0;
+    padding: 0.75rem 0 0.375rem;
     border-top: 1px solid var(--hair);
   }
 
@@ -596,8 +599,9 @@ const chats = [
   }
 
   .cf-side dd a {
-    display: inline-block;
-    padding: 0.125rem 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     font-size: clamp(1.0625rem, 1rem + 0.15vw, 1.1875rem);
     font-weight: 520;
     letter-spacing: -0.02em;
