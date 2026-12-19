@@ -17,7 +17,9 @@
   d.dataset.theme = theme;
   d.classList.add("js");
 
-  const reduce = mq("(prefers-reduced-motion: reduce)");
+  const calm = read("localStorage", "celeste-motion") === "calm";
+  const reduce = calm || mq("(prefers-reduced-motion: reduce)");
+  if (calm) d.classList.add("calm");
   if (!reduce) d.classList.add("motion");
 
   if (d.dataset.page === "home" && read("sessionStorage", "celeste-hero") === "day") {
@@ -26,7 +28,8 @@
   }
 
   const langSwitch = read("sessionStorage", "celeste-lang");
-  if (langSwitch) d.classList.add("lang-in");
+  // Under the glass the headings need no entrance of their own.
+  if (langSwitch && !read("sessionStorage", "celeste-glass")) d.classList.add("lang-in");
 
   // The curtain: the new view rises from below, its top edge bent into the same smile, with a
   // sun-coloured line along the edge. `kind` is "page" (the views also slide) or "theme".
@@ -85,6 +88,7 @@
   };
   window.celesteCurtain = curtain;
 
+  addEventListener("pageswap", (event) => reduce && event.viewTransition?.skipTransition());
   addEventListener("pagereveal", (event) => {
     const vt = event.viewTransition;
     if (!vt) return;

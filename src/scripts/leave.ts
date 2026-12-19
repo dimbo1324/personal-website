@@ -1,7 +1,12 @@
 /**
- * Leaving for another site (see LeaveGlass.astro). The whole scene takes under a second, well
- * within the time a browser lets a click open a new tab; if it still refuses, the site opens here.
+ * The glass over the page (see LeaveGlass.astro), for two ways out:
+ * - to another site: it opens in a new tab, and the glass runs off when the visitor is back. The
+ *   scene takes under a second, well within the time a browser lets a click open a new tab; if it
+ *   still refuses, the site opens here;
+ * - to another language: the new page starts under the same glass (`restore.js`), so the text
+ *   changes out of sight and nothing jumps.
  */
+import { remember } from "./memory";
 import { animate, back, clamp, easeOut, reducedMotion, span } from "./motion";
 
 const NAMES: Record<string, string> = {
@@ -82,14 +87,19 @@ export function initLeave(): void {
     spread(false).finished.then(done, done);
   };
 
-  const leave = (url: URL, x: number, y: number) => {
-    busy = true;
+  const place = (x: number, y: number) => {
     at = { x, y, r: Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 12 };
     ring.style.cssText = `left:${x - at.r}px;top:${y - at.r}px;width:${2 * at.r}px;height:${2 * at.r}px`;
+  };
+
+  /** The drop spreads, the line draws itself and smiles; then `go` runs. */
+  const cover = (words: string, x: number, y: number, go: () => void) => {
+    busy = true;
+    place(x, y);
     text.textContent = "";
     sign(0);
     root.showPopover();
-    text.textContent = (root.dataset.text ?? "{name}").replace("{name}", nameOf(url));
+    text.textContent = words;
     spread(true);
     body.getAnimations().forEach((a) => a.cancel());
     text.animate(
@@ -97,18 +107,17 @@ export function initLeave(): void {
         { opacity: 0, transform: "translateY(0.5rem)" },
         { opacity: 1, transform: "none" },
       ],
-      {
-        duration: 320,
-        delay: 220,
-        easing: EASE,
-        fill: "both",
-      },
+      { duration: 320, delay: 220, easing: EASE, fill: "both" },
     );
     animate((t) => {
       sign(t);
       return busy && t < 1;
     });
-    timer = window.setTimeout(() => {
+    timer = window.setTimeout(go, OPEN_AFTER);
+  };
+
+  const leave = (url: URL, x: number, y: number) =>
+    cover((root.dataset.text ?? "{name}").replace("{name}", nameOf(url)), x, y, () => {
       const tab = window.open(url.href, "_blank");
       if (!tab) {
         location.href = url.href;
@@ -118,8 +127,27 @@ export function initLeave(): void {
       away = true;
       // The tab opened in the background: no need to wait for a return.
       timer = window.setTimeout(() => document.visibilityState === "visible" && close(), 1100);
-    }, OPEN_AFTER);
+    });
+
+  const speak = (link: HTMLAnchorElement, x: number, y: number) => {
+    const words = link.textContent?.trim() ?? "";
+    cover(words, x, y, () => {
+      remember("glass", { x, y, text: words });
+      location.href = link.href;
+    });
   };
+
+  // Arrived in another language under the glass: once the letters are here, let it run off.
+  if (root.dataset.arrive) {
+    const note = JSON.parse(root.dataset.arrive) as { x: number; y: number };
+    delete root.dataset.arrive;
+    busy = true;
+    place(Math.min(note.x, innerWidth), Math.min(note.y, innerHeight));
+    const start = performance.now();
+    void document.fonts.ready.then(() =>
+      setTimeout(close, Math.max(0, 420 - (performance.now() - start))),
+    );
+  }
 
   document.addEventListener("click", (e) => {
     if (e.defaultPrevented || e.button !== 0) return;
@@ -127,17 +155,17 @@ export function initLeave(): void {
     const link = (e.target as Element | null)?.closest<HTMLAnchorElement>("a[href]");
     if (!link || link.hasAttribute("download")) return;
     const url = new URL(link.href, location.href);
-    if (!/^https?:$/.test(url.protocol) || url.origin === location.origin) return;
+    const language = link.matches("[data-lang-link]");
+    if (!/^https?:$/.test(url.protocol) || (url.origin === location.origin && !language)) return;
     e.preventDefault();
     if (busy) return;
     // From the keyboard a click has no place: start from the middle of the link.
     const box = link.getBoundingClientRect();
     const keyboard = e.clientX === 0 && e.clientY === 0;
-    leave(
-      url,
-      keyboard ? box.x + box.width / 2 : e.clientX,
-      keyboard ? box.y + box.height / 2 : e.clientY,
-    );
+    const x = keyboard ? box.x + box.width / 2 : e.clientX;
+    const y = keyboard ? box.y + box.height / 2 : e.clientY;
+    if (language) speak(link, x, y);
+    else leave(url, x, y);
   });
 
   // Back from the other site: the glass runs off.

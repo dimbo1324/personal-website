@@ -3,6 +3,7 @@
 import { LINKS, PRIMARY_EMAIL } from "../../data/contact";
 import { STATUS_DATE } from "../../data/facts";
 import type { I18n } from "../../i18n";
+import CalmToggle from "./CalmToggle.astro";
 import Flag from "./Flag.astro";
 
 interface Props {
@@ -42,6 +43,7 @@ const items = [
 </nav>
 <div class="fine">
   <span>{i18n.fill(t.footer.fine, { month: i18n.month(STATUS_DATE) })}</span>
+  <CalmToggle i18n={i18n} />
   <span class="place">
     <Flag />
     {t.footer.place}

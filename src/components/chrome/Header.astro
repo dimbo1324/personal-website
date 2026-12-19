@@ -7,8 +7,10 @@
 import markColor from "../../assets/brand/celeste-mark-color-on-dark.svg";
 import markWhite from "../../assets/brand/celeste-mark-white.svg";
 import type { I18n } from "../../i18n";
+import { getDictionary } from "../../i18n/dictionaries";
 import { ENABLED_LOCALES, chipLabel } from "../../i18n/locales";
 import { NAV_PAGES, type PageKey, alternates, pathFor } from "../../i18n/routes";
+import CalmToggle from "./CalmToggle.astro";
 import LangMenu from "./LangMenu.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 
@@ -22,6 +24,10 @@ const { t, locale } = i18n;
 const langs = page === "notFound" ? alternates("home") : alternates(page);
 const home = pathFor(locale, "home");
 const contact = pathFor(locale, "contact");
+// The widest label among the languages: the button keeps that width, so a switch moves nothing.
+const widest = ENABLED_LOCALES.map((l) => getDictionary(l.code).cta).reduce((a, b) =>
+  b.length > a.length ? b : a,
+);
 ---
 
 <header class="site-header" data-header>
@@ -52,7 +58,9 @@ const contact = pathFor(locale, "contact");
       <LangMenu i18n={i18n} langs={langs} />
       <ThemeToggle i18n={i18n} uid="head" />
       <a class="btn head-cta" href={contact} data-open-form>
-        {t.cta}
+        <span class="same" data-widest={widest}>
+          {t.cta}
+        </span>
       </a>
     </div>
 
@@ -117,12 +125,15 @@ const contact = pathFor(locale, "contact");
           ))}
         </ul>
       )}
-      <div class="menu-theme">
-        <ThemeToggle i18n={i18n} uid="menu" />
-        <span class="menu-theme-label" aria-hidden="true">
-          <span class="when-light">{t.theme.light}</span>
-          <span class="when-dark">{t.theme.dark}</span>
-        </span>
+      <div class="menu-foot">
+        <div class="menu-theme">
+          <ThemeToggle i18n={i18n} uid="menu" />
+          <span class="menu-theme-label" aria-hidden="true">
+            <span class="when-light">{t.theme.light}</span>
+            <span class="when-dark">{t.theme.dark}</span>
+          </span>
+        </div>
+        <CalmToggle i18n={i18n} />
       </div>
       <a class="btn btn-sun menu-cta" href={contact} data-open-form>
         {t.cta}
@@ -338,6 +349,18 @@ const contact = pathFor(locale, "contact");
     gap: 1.125rem;
   }
 
+  .same {
+    display: inline-grid;
+    justify-items: center;
+  }
+
+  .same::after {
+    content: attr(data-widest) / "";
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
+
   .head-cta {
     min-height: 2.875rem;
     padding: 0 1.375rem;
@@ -500,11 +523,19 @@ const contact = pathFor(locale, "contact");
     border-color: var(--line);
   }
 
+  .menu-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin-top: auto;
+  }
+
   .menu-theme {
     display: flex;
     align-items: center;
     gap: 0.875rem;
-    margin-top: auto;
     font-size: 1.125rem;
   }
 

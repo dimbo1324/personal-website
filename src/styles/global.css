@@ -467,3 +467,14 @@ html.motion.lang-in [data-lang-fade] {
     scroll-behavior: auto !important;
   }
 }
+
+/* The same, asked for on the site itself: the "Less motion" button. */
+html.calm,
+html.calm *,
+html.calm *::before,
+html.calm *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}

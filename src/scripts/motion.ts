@@ -34,7 +34,10 @@ export const mix = (a: string, b: string, t: number) => {
     .join("")}`;
 };
 
-export const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** The system asks for less motion, or the visitor pressed "Less motion" on the site. */
+export const reducedMotion = () =>
+  document.documentElement.classList.contains("calm") ||
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Runs `frame(t)` every animation frame until it returns false. `t` is seconds since start. */
 export function animate(frame: (t: number) => boolean | void): () => void {

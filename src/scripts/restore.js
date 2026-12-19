@@ -1,7 +1,26 @@
-// Runs at the end of <body>, before the first paint: after a language switch, scroll to the
-// section that was at the top of the previous page, as far into it as before.
+// Runs at the end of <body>, before the first paint: after a language switch the new page is
+// already under the glass the old one ended with, and scrolled to the section that was at the top,
+// as far into it as before. The glass goes once the page is ready (src/scripts/leave.ts).
 (() => {
   const d = document.documentElement;
+  try {
+    const note = sessionStorage.getItem("celeste-glass");
+    sessionStorage.removeItem("celeste-glass");
+    const glass = note && document.querySelector("[data-leave]");
+    if (glass && d.classList.contains("motion") && glass.showPopover) {
+      glass.dataset.arrive = note;
+      glass.querySelector("[data-leave-line]").setAttribute("d", "M-40 0 Q0 44 40 0");
+      glass.querySelector("[data-leave-text]").textContent = JSON.parse(note).text;
+      glass.showPopover();
+      // If the script never comes, the page must not stay covered.
+      setTimeout(
+        () => glass.matches(":popover-open") && "arrive" in glass.dataset && glass.hidePopover(),
+        4000,
+      );
+    }
+  } catch {
+    /* no glass: the page is simply there */
+  }
   let raw = null;
   try {
     raw = sessionStorage.getItem("celeste-lang");

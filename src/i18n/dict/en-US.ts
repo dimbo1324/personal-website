@@ -75,7 +75,7 @@ const en = {
   rust: {
     title: "Written in\u00a0Rust.",
     lead: "Rust is a modern language that is both safe and fast. It is the main language of Celeste, and the whole server is written in it.",
-    figures: "{lines} lines. More than {tests} tests. Two CPU cores and no graphics card.",
+    facts: ["{lines} lines of Rust", "More than {tests} tests", "Two CPU cores, no graphics card"],
     figure: "A sample of Rust written for this page, not the Celeste source code",
     comments: {
       about: "**Rust** is a modern, safe and fast language.",
@@ -205,6 +205,11 @@ const en = {
       { title: "Late evening", alt: "Work on Celeste in the evening" },
       { title: "Montevideo", alt: "The city where Celeste is made" },
     ],
+  },
+
+  motion: {
+    less: "Less motion",
+    more: "Bring the motion back",
   },
 
   leave: {
