@@ -4,6 +4,7 @@
  * camera, side keys and a paper slip that comes out when the payment goes through. The screen
  * inside is the same one the terminal mode shows.
  */
+import markBlack from "../../assets/brand/celeste-mark-black.svg";
 import type { I18n } from "../../i18n";
 import Screen from "./Screen.astro";
 
@@ -33,11 +34,7 @@ const t = i18n.t.terminal.receipt;
       </span>
       <span data-slip-when translate="no"></span>
       <i></i>
-      <svg viewBox="-30 -22 60 38">
-        <circle cx="-9" cy="-13" r="3"></circle>
-        <circle cx="9" cy="-13" r="3"></circle>
-        <path d="M-22 0 Q0 24 22 0"></path>
-      </svg>
+      <img src={markBlack.src} width="64" height="64" alt="" />
       <span>{t.note}</span>
     </div>
   </div>
@@ -283,16 +280,11 @@ const t = i18n.t.terminal.receipt;
     width: 100%;
   }
 
-  .slip svg {
-    width: calc(var(--d) * 0.12);
-    fill: #1c2133;
-  }
-
-  .slip path {
-    fill: none;
-    stroke: #1c2133;
-    stroke-width: 4.5;
-    stroke-linecap: round;
+  /* The capybara of Celeste, in the one colour a receipt printer has. */
+  .slip img {
+    width: calc(var(--d) * 0.17);
+    height: auto;
+    margin-block: calc(var(--d) * 0.006);
   }
 
   .device:has([data-state="paid"]) .slip {

@@ -29,9 +29,9 @@ const need = i18n.rich(t.inside.need, {
         {titleLines.map((line) => (
           <span class="hl">
             <span>
-              {line.split(/(Rust)/).map((part) =>
-                part === "Rust" ? <span class="in-rust">{part}</span> : part,
-              )}
+              {line
+                .split(/(Rust)/)
+                .map((part) => (part === "Rust" ? <span class="in-rust">{part}</span> : part))}
             </span>
           </span>
         ))}

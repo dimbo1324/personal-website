@@ -154,7 +154,7 @@ export function initGallery(root: HTMLElement): void {
       img.sizes = "92vw";
       img.loading = "eager";
     }
-    // A photo keeps its own shape on the whole screen, a placeholder the shape of its frame.
+    // On the whole screen a photo keeps its own shape, not that of its frame.
     const ratio =
       img?.width && img.height ? img.width / img.height : shot.offsetWidth / shot.offsetHeight;
     stage.style.setProperty("--r", ratio.toFixed(4));
