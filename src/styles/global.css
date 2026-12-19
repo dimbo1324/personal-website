@@ -439,7 +439,7 @@ html.motion.lang-in [data-lang-fade] {
   border: 0;
 }
 
-/* ---------- page and theme curtains (View Transitions) ---------- */
+/* ---------- page curtain and theme sky (View Transitions) ---------- */
 
 /* The opt-in itself (`@view-transition`) is inline in src/layouts/Base.astro. */
 
@@ -460,6 +460,26 @@ html.motion.lang-in [data-lang-fade] {
 }
 
 ::view-transition-new(theme-toggle) {
+  animation: none;
+}
+
+/* The sky of a theme change (src/scripts/daybreak.ts): above everything while it plays. */
+.theme-sky {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  view-transition-name: theme-sky;
+}
+
+::view-transition-group(theme-sky) {
+  z-index: 3;
+  animation: none;
+}
+
+::view-transition-new(theme-sky) {
   animation: none;
 }
 

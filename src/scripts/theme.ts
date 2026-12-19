@@ -1,18 +1,13 @@
 /**
- * Light and dark. The first visit follows the system; a click remembers the choice. The new theme
- * rises from below with the same smile-curved curtain as a page change (View Transitions);
- * without them, or with reduced motion, it simply switches.
+ * Light and dark. The first visit follows the system; a click remembers the choice. The change is
+ * a sunset or a sunrise over the whole page (daybreak.ts, View Transitions); without them, or with
+ * reduced motion, it simply switches.
  */
+import { hangSky, playSky } from "./daybreak";
 import { reducedMotion } from "./motion";
 
 type Theme = "light" | "dark";
 const KEY = "celeste-theme";
-
-declare global {
-  interface Window {
-    celesteCurtain?: (vt: ViewTransition, kind: "page" | "theme") => void;
-  }
-}
 
 export function initTheme(): void {
   const html = document.documentElement;
@@ -25,8 +20,13 @@ export function initTheme(): void {
       b.setAttribute("aria-label", (dark ? b.dataset.labelLight : b.dataset.labelDark) ?? "");
   };
 
+  // The wheel of the toggle never turns back: every change adds half a turn.
+  let turn = current() === "dark" ? 180 : 0;
+
   const set = (theme: Theme, remember: boolean) => {
+    if (theme !== current()) turn += 180;
     html.dataset.theme = theme;
+    for (const b of buttons) b.style.setProperty("--turn", `${turn}deg`);
     if (remember) {
       try {
         localStorage.setItem(KEY, theme);
@@ -41,11 +41,22 @@ export function initTheme(): void {
     const button = e.currentTarget as HTMLElement;
     const next: Theme = current() === "dark" ? "light" : "dark";
     if (!document.startViewTransition || reducedMotion()) return set(next, true);
-    // The pressed toggle stays above the curtain, so its sun and moon are seen changing places.
+    // The pressed toggle stays above both looks, so its sun and moon are seen changing places.
     button.style.setProperty("view-transition-name", "theme-toggle");
-    const vt = document.startViewTransition(() => set(next, true));
-    vt.ready.then(() => window.celesteCurtain?.(vt, "theme")).catch(() => {});
-    vt.finished.finally(() => button.style.removeProperty("view-transition-name"));
+    let sky: HTMLCanvasElement | undefined;
+    const vt = document.startViewTransition(() => {
+      set(next, true);
+      button.classList.add("turning");
+      sky = hangSky();
+    });
+    vt.ready
+      .then(() => sky && playSky(sky, next === "dark", button.getBoundingClientRect()))
+      .catch(() => {});
+    vt.finished.finally(() => {
+      sky?.remove();
+      button.classList.remove("turning");
+      button.style.removeProperty("view-transition-name");
+    });
   };
 
   for (const b of buttons) b.addEventListener("click", toggle);

@@ -31,21 +31,20 @@
   // Under the glass the headings need no entrance of their own.
   if (langSwitch && !read("sessionStorage", "celeste-glass")) d.classList.add("lang-in");
 
-  // The curtain: the new view rises from below, its top edge bent into the same smile, with a
-  // sun-coloured line along the edge. `kind` is "page" (the views also slide) or "theme".
+  // The curtain: the new page rises from below, its top edge bent into the same smile, with a
+  // sun-coloured line along the edge. The theme has a scene of its own (src/scripts/daybreak.ts).
   const NS = "http://www.w3.org/2000/svg";
   const io = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-  const curtain = (vt, kind) => {
+  const curtain = (vt) => {
     const W = innerWidth;
     const H = innerHeight;
     const k = H / 810;
-    const page = kind === "page";
-    const duration = page ? 1000 : 1100;
+    const duration = 1000;
     const stroke = Math.max(8, Math.min(14, W / 100));
     const geometry = (e) => {
       const bend = 170 * k * Math.sin(Math.PI * e);
       const edge = H + 30 + (-200 * k - H - 30) * e;
-      const shift = page ? 190 * k * (1 - e) : 0;
+      const shift = 190 * k * (1 - e);
       return { bend, y: edge - shift, shift };
     };
     const frames = [];
@@ -63,7 +62,7 @@
     }
     const options = { duration, easing: "linear", fill: "both" };
     const anim = d.animate(frames, { ...options, pseudoElement: "::view-transition-new(root)" });
-    if (page) d.animate(old, { ...options, pseudoElement: "::view-transition-old(root)" });
+    d.animate(old, { ...options, pseudoElement: "::view-transition-old(root)" });
 
     const svg = document.createElementNS(NS, "svg");
     svg.setAttribute("class", "vt-line");
@@ -86,8 +85,6 @@
     draw();
     vt.finished.finally(() => svg.remove());
   };
-  window.celesteCurtain = curtain;
-
   addEventListener("pageswap", (event) => reduce && event.viewTransition?.skipTransition());
   addEventListener("pagereveal", (event) => {
     const vt = event.viewTransition;
@@ -97,6 +94,6 @@
       vt.skipTransition();
       return;
     }
-    vt.ready.then(() => curtain(vt, "page")).catch(() => {});
+    vt.ready.then(() => curtain(vt)).catch(() => {});
   });
 })();
