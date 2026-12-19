@@ -53,6 +53,7 @@ Each switch is one file; nothing else changes.
 | Sending the form              | `src/config/form.ts`  | Set `endpoint` and `mode: "live"`. Until then the form says it is not connected and offers the visitor's own mail app |
 | The newest video from YouTube | `src/config/video.ts` | Set `mode: "youtube"` once the channel has a video. Until then a fragment of the film plays                           |
 | Telegram and WhatsApp chats   | `src/data/contact.ts` | Fill the handle and set `mode: "live"`                                                                                |
+| Photos of the gallery         | `src/assets/gallery/` | Put `01.jpg` … `08.jpg` there; each replaces its placeholder by itself                                                |
 | "Read my CV"                  | `src/data/contact.ts` | Set `CV_URL`. Check the file first: the site never shows a phone number                                               |
 
 ## Languages
@@ -70,16 +71,17 @@ To add a language:
 
 ## Where to change things
 
-| What                            | File                              |
-| ------------------------------- | --------------------------------- |
-| Text                            | `src/i18n/dict/`                  |
-| Figures, their source and date  | `src/data/facts.ts`               |
-| Emails, links, topics           | `src/data/contact.ts`             |
-| Colours of both themes and Rust | `src/styles/global.css`           |
-| Sections of the home page       | `src/components/home/`            |
-| The other pages                 | `src/views/`                      |
-| Motion                          | `src/scripts/`                    |
-| Social images                   | `tools/og.mjs`, then `public/og/` |
+| What                            | File                                                 |
+| ------------------------------- | ---------------------------------------------------- |
+| Text                            | `src/i18n/dict/`                                     |
+| Figures, their source and date  | `src/data/facts.ts`                                  |
+| Emails, links, topics           | `src/data/contact.ts`                                |
+| Colours of both themes and Rust | `src/styles/global.css`                              |
+| Sections of the home page       | `src/components/home/`                               |
+| The other pages                 | `src/views/`                                         |
+| Gallery: shapes and captions    | `src/data/gallery.ts`, `gallery` in the dictionaries |
+| Motion                          | `src/scripts/`                                       |
+| Social images                   | `tools/og.mjs`, then `public/og/`                    |
 
 ## Credits
 
