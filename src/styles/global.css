@@ -417,6 +417,14 @@ html.motion.lang-in [data-lang-fade] {
   transform: scale(0.97);
 }
 
+/* The narrowest phones: the longest label still fits the column. */
+@media (max-width: 22rem) {
+  .btn {
+    padding-inline: 1.25rem;
+    gap: 0.5rem;
+  }
+}
+
 .btn-sun {
   background: var(--sun);
   color: var(--ink);

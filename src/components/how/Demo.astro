@@ -193,6 +193,8 @@ const note = i18n.fill(t.try.note, { seconds: FASTEST_PAYMENT.value.seconds });
 
   .demo-stand {
     --d: min(21rem, 78vw);
+    /* The receipt comes out upwards: it must not lie on the text above. */
+    margin-top: calc(var(--d) * 0.58 - 3rem);
   }
 
   @media (min-width: 64rem) {
@@ -205,6 +207,8 @@ const note = i18n.fill(t.try.note, { seconds: FASTEST_PAYMENT.value.seconds });
     .demo-stand {
       --d: clamp(19rem, 25vw, 25rem);
       padding-right: clamp(0rem, 4vw, 5rem);
+      /* Room for the whole receipt under the curve of the section above. */
+      margin-top: calc(var(--d) * 0.3);
     }
 
     .demo-title {
