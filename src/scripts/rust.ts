@@ -51,11 +51,13 @@ export function initRust(root: HTMLElement): void {
   let top = 0;
   let height = 1;
   let mark = 1;
+  let crabWidth = 1;
   const stand = () => {
     const r = root.getBoundingClientRect();
     top = r.top + scrollY;
     height = r.height;
     mark = logo.offsetWidth;
+    crabWidth = crab.offsetWidth;
   };
 
   const fit = () => {
@@ -127,13 +129,15 @@ export function initRust(root: HTMLElement): void {
     caret.classList.toggle("blink", !typing);
     term.forEach((el, i) => (el.style.opacity = T > total + 0.15 + i * 0.3 ? "1" : "0"));
 
-    // Ferris rolls the logo in from the left; the figures follow one by one. All of it goes back
-    // the same way when the page is scrolled up.
+    // The logo rolls in from the left like a wheel and stops over the figures; Ferris walks in
+    // from the right at the same time. The figures follow one by one. All of it goes back the
+    // same way when the page is scrolled up.
     const arrive = easeOut(span(T, 1.9, 2.95));
     const dx = (arrive - 1) * (mark * 3 + 180);
     logo.style.transform = `translateX(${dx.toFixed(1)}px) rotate(${(dx / (mark / 2 || 1)).toFixed(3)}rad)`;
     const walk = arrive > 0.995 ? 0 : 1;
-    crab.style.transform = `translate(${dx.toFixed(1)}px, ${(-Math.abs(Math.sin(dx / 13)) * 5 * walk).toFixed(1)}px) rotate(${(Math.sin(dx / 13) * 4 * walk).toFixed(2)}deg)`;
+    const cx = (1 - arrive) * (crabWidth * 2 + 160);
+    crab.style.transform = `translate(${cx.toFixed(1)}px, ${(-Math.abs(Math.sin(cx / 13)) * 5 * walk).toFixed(1)}px) rotate(${(Math.sin(cx / 13) * 4 * walk).toFixed(2)}deg)`;
     root.classList.toggle("arrived", walk === 0 && near);
     // Each is drawn like a blade, the glint at its tip, while a small crab runs in before it.
     facts.forEach((el, i) => {
@@ -192,7 +196,8 @@ export function initRust(root: HTMLElement): void {
       q<HTMLCanvasElement>("[data-melt]"),
       pin,
       metals,
-      Math.min(devicePixelRatio, small ? 1.5 : 2),
+      // Finer than the screen on a computer, so the edges of the metal stay crisp.
+      small ? Math.min(devicePixelRatio, 1.5) : clamp(devicePixelRatio * 1.25, 1.5, 2.5),
       () => barBottom?.offsetHeight ?? 0,
       (i, molten) => facts[i]?.classList.toggle("molten", molten),
       (x, y) => {

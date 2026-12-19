@@ -5,9 +5,10 @@
  * first lines while the code types, then back until the window and the site are seen. Bars like
  * in cinema. It is a forge: sparks fly up from the hot seam in the floor behind the window, more of
  * them the faster the page goes; the title comes out of the fire and cools. In the free corner on the
- * left Ferris, the crab of Rust, rolls the Rust logo in like a wheel, and the figures are drawn one
- * by one like a blade, each with a small crab of its own. Before the block ends the figures melt
- * and run down into the furnace (src/scripts/melt.ts). The scroll drives all of it, both ways.
+ * left the Rust logo rolls in like a wheel and stops over the figures, which are drawn one by one
+ * like a blade, each with a small crab of its own; Ferris, the crab of Rust, walks in at the lower
+ * right. Before the block ends the figures melt and run down into the furnace (src/scripts/melt.ts).
+ * The scroll drives all of it, both ways.
  * The wheel is never captured: the block simply scrolls past.
  * Without JavaScript or with reduced motion it is the finished frame.
  */
@@ -197,32 +198,32 @@ const facts = t.rust.facts.map((fact) =>
     </div>
 
     <div class="hud wrap">
-      <div class="hud-marks" aria-hidden="true">
-        <div class="hud-crab" data-crab>
-          <Ferris />
-        </div>
-        <div class="hud-gear" data-hud-gear>
+      <div class="hud-in">
+        <div class="hud-gear" data-hud-gear aria-hidden="true">
           <RustGear uid="hud" />
         </div>
+        <ul class="hud-facts">
+          {facts.map((fact, i) => (
+            <li data-fact style={`--i: ${i}`}>
+              <span class="pin-crab">
+                <CrabPin uid={`fact-${i}`} />
+              </span>
+              <span class="metal" data-metal>
+                {fact}
+              </span>
+              <span class="star" aria-hidden="true" />
+            </li>
+          ))}
+        </ul>
       </div>
-      <ul class="hud-facts">
-        {facts.map((fact, i) => (
-          <li data-fact style={`--i: ${i}`}>
-            <span class="pin-crab">
-              <CrabPin uid={`fact-${i}`} />
-            </span>
-            <span class="metal" data-metal>
-              {fact}
-            </span>
-            <span class="star" aria-hidden="true" />
-          </li>
-        ))}
-      </ul>
     </div>
 
     <canvas class="melt" data-melt aria-hidden="true"></canvas>
 
     <div class="rust-copy wrap" data-rust-copy>
+      <div class="floor-crab" data-crab aria-hidden="true">
+        <Ferris />
+      </div>
       <h2 id="rust-title" class="rust-title fit" style={`--longest: ${longest(t.rust.title)}`}>
         <span class="hl">
           <span>{t.rust.title}</span>
@@ -723,9 +724,9 @@ const facts = t.rust.facts.map((fact) =>
     color: #f7853f;
   }
 
-  /* The free corner on the left: Ferris, the logo he rolled in, and the figures under them. */
+  /* The free corner on the left: the logo, centred over the figures under it. */
   .hud {
-    --mark: clamp(3.25rem, 11.5vh, 7.5rem);
+    --mark: clamp(4.75rem, 17vh, 11rem);
     position: absolute;
     left: 0;
     right: 0;
@@ -741,24 +742,18 @@ const facts = t.rust.facts.map((fact) =>
     left: -50vw;
     top: -6rem;
     z-index: -1;
-    width: calc(50vw + var(--mark) * 5.2);
-    height: calc(var(--mark) * 4);
+    width: calc(50vw + var(--mark) * 1.4 + 22rem);
+    height: calc(var(--mark) * 1.5 + 14rem);
     background: radial-gradient(closest-side at 62% 50%, #170b06e0, #170b0699 55%, #170b0600);
   }
 
-  .hud-marks {
-    display: flex;
-    align-items: end;
-    gap: calc(var(--mark) * 0.14);
-  }
-
-  .hud-crab {
-    width: calc(var(--mark) * 1.42);
-    margin-bottom: calc(var(--mark) * -0.03);
-    filter: drop-shadow(0 8px 12px #00000080);
+  .hud-in {
+    display: grid;
+    width: max-content;
   }
 
   .hud-gear {
+    justify-self: center;
     width: var(--mark);
     height: var(--mark);
     color: var(--rust-spark);
@@ -774,7 +769,7 @@ const facts = t.rust.facts.map((fact) =>
   .hud-facts {
     display: grid;
     gap: 0.3em;
-    margin: clamp(0.75rem, 2vh, 1.375rem) 0 0;
+    margin: clamp(0.875rem, 2.4vh, 1.625rem) 0 0;
     padding: 0;
     list-style: none;
     color: var(--rust-ash);
@@ -967,6 +962,17 @@ const facts = t.rust.facts.map((fact) =>
     animation: claw-wave 5.2s calc(var(--i) * 0.7s) ease-in-out infinite;
   }
 
+  /* Ferris stands at the lower right, level with the end of the words, a little paler. */
+  .floor-crab {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: clamp(5.5rem, 14vh, 10rem);
+    opacity: 0.88;
+    filter: saturate(0.78) drop-shadow(0 8px 12px #00000080);
+    pointer-events: none;
+  }
+
   .rust-text {
     max-width: 36rem;
     margin-top: clamp(1rem, 3vh, 2rem);
@@ -976,15 +982,15 @@ const facts = t.rust.facts.map((fact) =>
     line-height: 1.5;
   }
 
-  :global(html.js.motion) .rust.arrived .hud-crab :global(.claw-left) {
+  :global(html.js.motion) .rust.arrived .floor-crab :global(.claw-left) {
     animation: claw-wave 4.6s 0.4s ease-in-out infinite;
   }
 
-  :global(html.js.motion) .rust.arrived .hud-crab :global(.claw-right) {
+  :global(html.js.motion) .rust.arrived .floor-crab :global(.claw-right) {
     animation: snap 4.6s 0.4s ease-in-out infinite;
   }
 
-  :global(html.js.motion) .rust.arrived .hud-crab :global(.eye) {
+  :global(html.js.motion) .rust.arrived .floor-crab :global(.eye) {
     animation: blink-eye 3.9s 1.4s infinite;
   }
 
@@ -1111,9 +1117,12 @@ const facts = t.rust.facts.map((fact) =>
       box-shadow: none;
     }
 
-    .hud-crab,
     .hud-gear {
       filter: none;
+    }
+
+    .floor-crab {
+      filter: saturate(0.78);
     }
 
     :global(html.js.motion) .rust.titled .rust-title > .hl > span {
@@ -1146,23 +1155,20 @@ const facts = t.rust.facts.map((fact) =>
     }
 
     .hud {
-      --mark: 3.25rem;
-      display: flex;
-      align-items: center;
-      gap: 0.875rem;
-      top: calc(var(--bar-h) + 0.75rem);
+      --mark: clamp(3.5rem, 9vh, 4.75rem);
+      top: calc(var(--bar-h) + 0.625rem);
     }
 
     .hud::before {
       left: -2rem;
       top: -4rem;
       width: 120vw;
-      height: 11rem;
+      height: calc(var(--mark) + 12rem);
       background: linear-gradient(#170b06d9 45%, #170b0600);
     }
 
     .hud-facts {
-      margin: 0;
+      margin: 0.5rem 0 0;
       font-size: clamp(0.875rem, 3.7vw, 1.0625rem);
       line-height: 1.22;
     }
@@ -1186,6 +1192,12 @@ const facts = t.rust.facts.map((fact) =>
 
     .rust {
       --bar-h: clamp(20px, 4vh, 40px);
+    }
+
+    .floor-crab {
+      bottom: 100%;
+      width: clamp(4rem, 19vw, 5.5rem);
+      margin-bottom: 0.5rem;
     }
   }
 </style>
