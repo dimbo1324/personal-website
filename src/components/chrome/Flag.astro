@@ -1,81 +1,78 @@
 ---
 /**
- * A small flag of Uruguay on a pole, beside the place in the footer. The picture is the owner's
- * (celeste-pos, design/assets/brand/uruguay-flags); thin strips of it ride a wave, so the cloth
- * moves in the wind. Decoration: the country is written next to it.
+ * A small flag of Uruguay in the wind, beside the place in the footer: the cloth alone, no pole.
+ * Thin strips of one flat picture ride a wave, and a fold of light runs along with it. The Sun of
+ * May is the owner's drawing from celeste-pos. Decoration: the country is written next to it.
  */
 import flag from "../../assets/photos/flag-uruguay.webp";
 
-const STRIPS = 16;
+const STRIPS = 22;
 ---
 
 <span class="flag" aria-hidden="true" style={`--flag: url(${flag.src}); --n: ${STRIPS}`}>
-  <span class="cloth">
-    {Array.from({ length: STRIPS }, (_, i) => (
-      <i style={`--i: ${i}`} />
-    ))}
-  </span>
+  {Array.from({ length: STRIPS }, (_, i) => (
+    <i style={`--i: ${i}`} />
+  ))}
 </span>
 
 <style>
   .flag {
-    position: relative;
-    display: inline-block;
+    --w: 3.5rem;
+    display: inline-flex;
     flex: none;
-    width: 3.5rem;
-    height: 3rem;
+    width: var(--w);
+    aspect-ratio: 3 / 2;
+    margin-block: 0.25rem;
+    filter: drop-shadow(0 4px 8px #0b103859);
   }
 
-  /* The pole, with a small sun on top. */
-  .flag::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0.25rem;
-    bottom: 0;
-    width: 2px;
-    border-radius: 2px;
-    background: linear-gradient(#ffffff, #ffffff59);
-  }
-
-  .flag::after {
-    content: "";
-    position: absolute;
-    left: -2px;
-    top: 0;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--sun);
-  }
-
-  .cloth {
-    position: absolute;
-    left: 2px;
-    top: 0.375rem;
-    display: flex;
-    width: 3.375rem;
-    aspect-ratio: 320 / 206;
-    filter: saturate(0.9) brightness(0.96);
-  }
-
-  .cloth i {
+  .flag i {
+    position: relative;
     flex: 1;
-    margin-right: -0.5px;
+    margin-right: -0.4px;
     background: var(--flag) calc(var(--i) / (var(--n) - 1) * 100%) 0 / calc(var(--n) * 100%) 100%;
+    transform: translateY(calc(sin(var(--i) * 0.42) * 2.2px));
   }
 
-  /* The further from the pole, the wider the swing. */
-  :global(html.motion) .cloth i {
-    animation: wind 1.9s calc(var(--i) * -0.11s) ease-in-out infinite alternate;
+  /* The folds: shade where the cloth turns away from the light. */
+  .flag i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #06103a;
+    opacity: calc(0.16 - 0.14 * cos(var(--i) * 0.42));
   }
 
-  @keyframes wind {
-    from {
-      transform: translateY(calc(var(--i) * -0.11px));
+  :global(html.motion) .flag i {
+    animation: wave 2.4s calc(var(--i) * -0.16s) linear infinite;
+  }
+
+  :global(html.motion) .flag i::after {
+    animation: fold 2.4s calc(var(--i) * -0.16s) linear infinite;
+  }
+
+  @keyframes wave {
+    0%,
+    100% {
+      transform: translateY(0);
     }
-    to {
-      transform: translateY(calc(var(--i) * 0.13px));
+    25% {
+      transform: translateY(2.4px);
+      animation-timing-function: ease-in-out;
+    }
+    75% {
+      transform: translateY(-2.4px);
+      animation-timing-function: ease-in-out;
+    }
+  }
+
+  @keyframes fold {
+    0%,
+    100% {
+      opacity: 0.02;
+    }
+    50% {
+      opacity: 0.32;
     }
   }
 </style>
