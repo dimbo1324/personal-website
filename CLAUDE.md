@@ -17,7 +17,9 @@ lives in `C:\Users\dimbo1324\Desktop\sources\from git\celeste-pos`.
 - One file per switch: domain `src/config/site.ts` (none yet: noindex, no canonical, hreflang or
   sitemap), form `src/config/form.ts` (stub until the owner gives an endpoint), video
   `src/config/video.ts` (film fragment until the YouTube channel has a video), chats
-  `src/data/contact.ts` (Telegram and WhatsApp stubs).
+  `src/data/contact.ts` (Telegram and WhatsApp stubs, the CV hidden until `CV_URL`).
+- Social images have no text in them: `node tools/og.mjs` draws them.
+- No folders or files for AI assistants in the repository besides this one (`internal`, `.codex` and so on).
 - For now: no tests, CI or quality gates. Work on a branch, small commits; never push or merge
   without the owner's word.
 - Check a change in a real browser at 320, 390, 1440 and 2560 px, both themes, both languages.
