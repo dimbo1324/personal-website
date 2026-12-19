@@ -3,9 +3,11 @@
  * the video and rolls along it, the track bending a little under it. YouTube loads only now.
  * On wide screens a playing video follows into a corner when its place scrolls away: only the
  * player's position and size change, the iframe is never moved, so it never reloads. On a phone
- * the video stays where it is.
+ * the video stays where it is. Our own file has our own controls; they read the picture under them
+ * and turn dark over a bright one.
  */
 import { lerp, reducedMotion } from "./motion";
+import { initLiveCover } from "./terminal";
 
 export function initVideo(root: HTMLElement): void {
   const player = root.querySelector<HTMLElement>("[data-player]");
@@ -25,6 +27,10 @@ export function initVideo(root: HTMLElement): void {
   let media: HTMLVideoElement | HTMLIFrameElement | null = null;
   let mini = false;
   let inView = true;
+  const live = root.querySelector<HTMLElement>("[data-live]");
+  const cover = live ? initLiveCover(live) : null;
+  const ctl = root.querySelector<HTMLElement>("[data-ctl]");
+  const seek = root.querySelector<HTMLInputElement>("[data-seek]");
 
   const label = (playing: boolean) =>
     coin.setAttribute(
@@ -81,6 +87,141 @@ export function initVideo(root: HTMLElement): void {
     media instanceof HTMLVideoElement ? !media.paused && !media.ended : media !== null;
   const follow = () => setMini(wide.matches && !inView && (mini || playing()));
 
+  /** Our controls for our file. */
+  const controls = (v: HTMLVideoElement) => {
+    if (!ctl || !seek) return;
+    const q = <T extends Element>(sel: string) => ctl.querySelector<T>(sel);
+    const toggle = q<HTMLButtonElement>("[data-ctl-play]");
+    const time = q<HTMLElement>("[data-ctl-time]");
+    const more = q<HTMLButtonElement>("[data-ctl-more]");
+    const menu = q<HTMLElement>("[data-ctl-menu]");
+    const loop = q<HTMLButtonElement>("[data-ctl-loop]");
+    const speeds = [...ctl.querySelectorAll<HTMLButtonElement>("[data-speed]")];
+    ctl.hidden = false;
+    seek.hidden = false;
+    const signal = (ending = new AbortController()).signal;
+    const clock = (t: number) =>
+      `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+
+    // Smooth: the line follows the picture, not the rare "timeupdate".
+    let frameId = 0;
+    const follow = () => {
+      const p = v.duration ? v.currentTime / v.duration : 0;
+      setProgress(p);
+      seek.value = String(Math.round(p * 1000));
+      if (time) time.textContent = `${clock(v.currentTime)} / ${clock(v.duration || 0)}`;
+      frameId = v.paused ? 0 : requestAnimationFrame(follow);
+    };
+    const wake = () => {
+      if (!frameId) frameId = requestAnimationFrame(follow);
+    };
+    for (const name of ["play", "seeked", "loadedmetadata"])
+      v.addEventListener(name, wake, { signal });
+
+    const play = () => (v.paused ? v.play().catch(() => {}) : v.pause());
+    const paint = () => {
+      ctl.classList.toggle("paused", v.paused);
+      toggle?.setAttribute(
+        "aria-label",
+        (v.paused ? coin.dataset.labelPlay : coin.dataset.labelPause) ?? "",
+      );
+    };
+    v.addEventListener("play", paint, { signal });
+    v.addEventListener("pause", paint, { signal });
+    v.addEventListener("click", () => void play(), { signal });
+    toggle?.addEventListener("click", () => void play(), { signal });
+    seek.addEventListener(
+      "input",
+      () => {
+        if (v.duration) v.currentTime = (Number(seek.value) / 1000) * v.duration;
+        wake();
+      },
+      { signal },
+    );
+
+    const fold = (open: boolean) => {
+      if (menu) menu.hidden = !open;
+      more?.setAttribute("aria-expanded", String(open));
+    };
+    more?.addEventListener("click", () => fold(Boolean(menu?.hidden)), { signal });
+    for (const b of speeds)
+      b.addEventListener(
+        "click",
+        () => {
+          v.playbackRate = Number(b.dataset.speed);
+          for (const x of speeds) x.setAttribute("aria-pressed", String(x === b));
+        },
+        { signal },
+      );
+    loop?.addEventListener(
+      "click",
+      () => {
+        v.loop = !v.loop;
+        loop.setAttribute("aria-pressed", String(v.loop));
+      },
+      { signal },
+    );
+    q("[data-ctl-full]")?.addEventListener(
+      "click",
+      () => {
+        if (document.fullscreenElement) void document.exitFullscreen();
+        else if (player.requestFullscreen) void player.requestFullscreen().catch(() => {});
+        // An iPhone knows full screen only for the video itself.
+        else
+          (
+            v as HTMLVideoElement & { webkitEnterFullscreen?: () => void }
+          ).webkitEnterFullscreen?.();
+      },
+      { signal },
+    );
+    document.addEventListener("fullscreenchange", () => setTimeout(wake, 60), { signal });
+
+    // Out of the way while the video plays and nobody moves.
+    let rest = 0;
+    const stir = () => {
+      player.classList.remove("idle");
+      clearTimeout(rest);
+      rest = window.setTimeout(
+        () => !v.paused && menu?.hidden !== false && player.classList.add("idle"),
+        2600,
+      );
+    };
+    for (const name of ["pointermove", "pointerdown", "focusin"])
+      player.addEventListener(name, stir, { signal });
+    v.addEventListener("pause", stir, { signal });
+    v.addEventListener("play", stir, { signal });
+
+    // Dark over a bright picture, yellow over a dark one: look at the strip under the controls.
+    const eye = document.createElement("canvas");
+    eye.width = 16;
+    eye.height = 4;
+    const pen = eye.getContext("2d", { willReadFrequently: true });
+    const watch = window.setInterval(() => {
+      if (!pen || !v.videoWidth) return;
+      const h = v.videoHeight * 0.16;
+      pen.drawImage(v, 0, v.videoHeight - h, v.videoWidth, h, 0, 0, 16, 4);
+      const { data } = pen.getImageData(0, 0, 16, 4);
+      let sum = 0;
+      for (let i = 0; i < data.length; i += 4)
+        sum += 0.2126 * (data[i] ?? 0) + 0.7152 * (data[i + 1] ?? 0) + 0.0722 * (data[i + 2] ?? 0);
+      const light = sum / (data.length / 4) / 255;
+      // Two thresholds, so the colour does not flicker between them.
+      ctl.classList.toggle("bright", light > (ctl.classList.contains("bright") ? 0.42 : 0.52));
+    }, 250);
+    signal.addEventListener("abort", () => {
+      clearInterval(watch);
+      clearTimeout(rest);
+      cancelAnimationFrame(frameId);
+      fold(false);
+      ctl.hidden = true;
+      seek.hidden = true;
+      player.classList.remove("idle");
+    });
+    paint();
+    stir();
+  };
+  let ending = new AbortController();
+
   const start = () => {
     const first = coin.getBoundingClientRect();
     if (youtube) {
@@ -95,17 +236,15 @@ export function initVideo(root: HTMLElement): void {
       const v = document.createElement("video");
       v.src = src;
       v.playsInline = true;
-      v.controls = true;
       v.preload = "auto";
-      v.addEventListener("timeupdate", () =>
-        setProgress(v.duration ? v.currentTime / v.duration : 0),
-      );
+      controls(v);
       v.addEventListener("play", () => label(true));
       v.addEventListener("pause", () => label(false));
       v.addEventListener("ended", () => setMini(false));
       media = v;
     }
-    frame.append(media);
+    cover?.stop();
+    frame.prepend(media);
     player.classList.add("playing");
     if (youtube) {
       // The YouTube player has its own controls; the coin only marks the track.
@@ -132,6 +271,7 @@ export function initVideo(root: HTMLElement): void {
 
   const stop = () => {
     setMini(false);
+    ending.abort();
     media?.remove();
     media = null;
     player.classList.remove("playing");
