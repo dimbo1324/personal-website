@@ -355,11 +355,7 @@ html.motion.lang-in [data-lang-fade] {
 
 /* ---------- page and theme curtains (View Transitions) ---------- */
 
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
+/* The opt-in itself (`@view-transition`) is inline in src/layouts/Base.astro. */
 
 ::view-transition-old(root),
 ::view-transition-new(root) {

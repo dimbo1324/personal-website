@@ -42,6 +42,17 @@ const extraFonts = locale.fonts.map((f) => EXTRA_FONT_VARIABLE[f]);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {
+      /* The page curtain. Inline and before any script: from a stylesheet the rule can arrive after
+         the browser has decided, and the transition is dropped. */
+    }
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
     <title>{meta.title}</title>
     <meta name="description" content={meta.description} />
     {!INDEXABLE && <meta name="robots" content="noindex, nofollow" />}
