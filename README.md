@@ -16,20 +16,21 @@ coin is the button and the sun.
 | Styling   | Tailwind CSS v4 and scoped component CSS                                    |
 | Icons     | Lucide (`@lucide/astro`)                                                    |
 | Motion    | CSS, Web Animations, View Transitions and small TypeScript, no UI framework |
+| Camera    | MediaPipe face landmarker in the browser, loaded only in the terminal mode  |
 | Fonts     | Geologica and JetBrains Mono, served by the site itself                     |
 
 ## Pages
 
 Every page exists in every enabled language: English at `/`, Russian at `/ru/`.
 
-| Path             | What it shows                                                                       |
-| ---------------- | ----------------------------------------------------------------------------------- |
-| `/`              | Pull the line, the three steps, doubt means no, Rust, the status, video, people, me |
-| `/how-it-works/` | The path of one payment, the three questions of the server, on and off              |
-| `/security/`     | "Try to fool it" with four gates, what happens to your face                         |
-| `/inside/`       | Rust and Kotlin, what it is made of, what it needs to run                           |
-| `/contact/`      | The form on a page of its own; elsewhere it slides in from the right                |
-| 404              | Speaks every enabled language                                                       |
+| Path             | What it shows                                                                             |
+| ---------------- | ----------------------------------------------------------------------------------------- |
+| `/`              | Pull the line, the three steps, doubt means no, Rust, the status, video, people, me       |
+| `/how-it-works/` | The path of one payment, a terminal to try, the three questions of the server, on and off |
+| `/security/`     | "Try to fool it" with four gates, what happens to your face                               |
+| `/inside/`       | Rust and Kotlin, what it is made of, what it needs to run, the journal                    |
+| `/contact/`      | The form on a page of its own; elsewhere it slides in from the right                      |
+| 404              | Speaks every enabled language                                                             |
 
 ## Getting started
 
@@ -69,19 +70,29 @@ To add a language:
 3. For Chinese or Japanese, install the font the build asks for:
    `npm install @fontsource-variable/noto-sans-sc` or `@fontsource-variable/noto-sans-jp`.
 
+## The terminal mode
+
+"Pay with your own smile" turns the visitor's device into a Celeste terminal. The camera is read in
+the browser only: nothing is recognized, kept or sent, and the page says that it is an imitation.
+Without a camera a button answers for the smile. The browser gives the camera only to a page opened
+over HTTPS or from `localhost`. The model and its engine (about 18 MB, less when compressed) load
+only when somebody opens the mode.
+
 ## Where to change things
 
-| What                            | File                                                 |
-| ------------------------------- | ---------------------------------------------------- |
-| Text                            | `src/i18n/dict/`                                     |
-| Figures, their source and date  | `src/data/facts.ts`                                  |
-| Emails, links, topics           | `src/data/contact.ts`                                |
-| Colours of both themes and Rust | `src/styles/global.css`                              |
-| Sections of the home page       | `src/components/home/`                               |
-| The other pages                 | `src/views/`                                         |
-| Gallery: shapes and captions    | `src/data/gallery.ts`, `gallery` in the dictionaries |
-| Motion                          | `src/scripts/`                                       |
-| Social images                   | `tools/og.mjs`, then `public/og/`                    |
+| What                            | File                                                  |
+| ------------------------------- | ----------------------------------------------------- |
+| Text                            | `src/i18n/dict/`                                      |
+| Figures, their source and date  | `src/data/facts.ts`                                   |
+| Emails, links, topics           | `src/data/contact.ts`                                 |
+| Colours of both themes and Rust | `src/styles/global.css`                               |
+| Sections of the home page       | `src/components/home/`                                |
+| The other pages                 | `src/views/`                                          |
+| Gallery: shapes and captions    | `src/data/gallery.ts`, `gallery` in the dictionaries  |
+| The journal                     | `src/data/journal.ts`, `journal` in the dictionaries  |
+| The terminal                    | `src/components/terminal/`, `src/scripts/terminal.ts` |
+| Motion                          | `src/scripts/`                                        |
+| Social images                   | `tools/og.mjs`, then `public/og/`                     |
 
 ## Credits
 
@@ -91,6 +102,7 @@ To add a language:
 - Icons: [Lucide](https://lucide.dev), ISC.
 - Rust logo: © Rust Foundation, CC BY 4.0, unchanged in shape. Celeste is not affiliated with the
   Rust Foundation.
+- Face landmarker: MediaPipe by Google, Apache 2.0 (`src/assets/models/face_landmarker.task`).
 - Ferris the crab: Karen Rustad Tölva, [public domain](https://rustacean.net).
 - Photographs, emblem, film and the picture of the flag: from the Celeste project.
 

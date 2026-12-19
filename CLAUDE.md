@@ -20,6 +20,9 @@ lives in `C:\Users\dimbo1324\Desktop\sources\from git\celeste-pos`.
   `src/data/contact.ts` (Telegram and WhatsApp stubs, the CV hidden until `CV_URL`).
 - Social images have no text in them: `node tools/og.mjs` draws them.
 - No folders or files for AI assistants in the repository besides this one (`internal`, `.codex` and so on).
+- The smile sign is a bare line that bends and gets two dots (the curve of the menu), never an emoji face.
+- Check motion on a real mid-range phone: continuous blur, wide shadows and off-screen animation cost
+  frames there, so `(hover: none)` gets lighter versions.
 - For now: no tests, CI or quality gates. Work on a branch, small commits; never push or merge
   without the owner's word.
 - Check a change in a real browser at 320, 390, 1440 and 2560 px, both themes, both languages.
