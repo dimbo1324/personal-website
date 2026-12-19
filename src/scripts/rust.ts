@@ -15,7 +15,7 @@ import {
   span,
   touchScreen,
 } from "./motion";
-import { type Melt, makeMelt } from "./melt";
+import { type Melt, makeMelt, whenIdle } from "./melt";
 import { makeSparks } from "./sparks";
 
 const DURATION = 4.6; // seconds of the mockup's camera move played over the pinned scroll
@@ -200,6 +200,7 @@ export function initRust(root: HTMLElement): void {
 
   // The liquid metal is made ready while the figures arrive; without WebGL 2 they simply stay.
   let melt: Melt | null | undefined;
+  let meltSoon = false;
   const readyMelt = () => {
     melt = makeMelt(
       q<HTMLCanvasElement>("[data-melt]"),
@@ -257,7 +258,11 @@ export function initRust(root: HTMLElement): void {
       struck.step(dt);
     }
     blow = false;
-    if (melt === undefined) readyMelt();
+    // The liquid metal is made ready when the browser has a moment, not in a frame of the scroll.
+    if (melt === undefined && !meltSoon) {
+      meltSoon = true;
+      whenIdle(readyMelt);
+    }
     melt?.aim(hot);
     melt?.step(dt);
     beat = requestAnimationFrame(forgeFrame);

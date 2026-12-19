@@ -281,6 +281,12 @@ function place(el: HTMLElement, frame: HTMLElement): { x: number; y: number } {
   return { x, y };
 }
 
+/** Runs `task` when the browser has a moment, or within a second at the latest. */
+export const whenIdle = (task: () => void): void => {
+  if ("requestIdleCallback" in window) requestIdleCallback(task, { timeout: 1000 });
+  else setTimeout(task, 200);
+};
+
 /** How far a hanging drop has stretched its neck after `t` seconds, px. */
 const stretch = (t: number, scale: number) =>
   5 * scale * smooth(clamp(t / 0.45)) + (PULL / 2) * Math.max(0, t - 0.35) ** 2;
@@ -373,6 +379,7 @@ export function makeMelt(
   let scale = 1;
   let time = 0;
   let measured = false;
+  let fitting = false;
   let drawn = false;
 
   const fit = () => {
@@ -396,7 +403,8 @@ export function makeMelt(
 
     // All the lines in one bitmap, one under another, as the page itself has set them; finer than
     // the screen, so thin strokes keep their shape in the field.
-    const fine = Math.max(3, density);
+    // A computer can afford three samples per pixel; a phone two (the field is built on the CPU).
+    const fine = Math.max(density > 1.5 ? 3 : 2, density);
     const cell = { w: Math.ceil(widest + 2 * PAD), h: Math.ceil(tall + 2 * PAD) };
     const sheet = document.createElement("canvas");
     sheet.width = Math.round(cell.w * fine);
@@ -560,7 +568,17 @@ export function makeMelt(
     },
     step(dt) {
       if (!set() || !u) return false;
-      if (!measured) fit();
+      // Measuring builds the distance field, the heavy part: never inside a frame of the scroll.
+      if (!measured) {
+        if (!fitting) {
+          fitting = true;
+          whenIdle(() => {
+            fit();
+            fitting = false;
+          });
+        }
+        return false;
+      }
       let busy = false;
       clocks.forEach((clock, i) => {
         const next = clamp(clock + (hot[i] ? dt : -dt * BACK), 0, END);
