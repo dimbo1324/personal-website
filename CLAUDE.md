@@ -19,7 +19,7 @@ lives in `C:\Users\dimbo1324\Desktop\sources\from git\celeste-pos`.
   that they are not. Every figure keeps its source and date in `src/data/facts.ts`. Never the owner's phone number. No StreamPay or FacePay branding.
 - One file per switch: domain `src/config/site.ts` (none yet: noindex, no canonical, hreflang or
   sitemap), form `src/config/form.ts` (stub until the owner gives an endpoint), video
-  `src/config/video.ts` (film fragment until the YouTube channel has a video), chats
+  `src/config/video.ts` (the channel's newest upload, through its uploads playlist), chats
   `src/data/contact.ts` (Telegram and WhatsApp stubs, the CV hidden until `CV_URL`).
 - Social images have no text in them: `node tools/og.mjs` draws them.
 - No folders or files for AI assistants in the repository besides this one (`internal`, `.codex` and so on).

@@ -57,14 +57,14 @@ Rust block.
 
 Each switch is one file; nothing else changes.
 
-| What                          | File                  | How                                                                                                                   |
-| ----------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| The domain                    | `src/config/site.ts`  | Set `DOMAIN`. Until then the site is `noindex`, with no canonical, hreflang, sitemap or social image                  |
-| Sending the form              | `src/config/form.ts`  | Set `endpoint` and `mode: "live"`. Until then the form says it is not connected and offers the visitor's own mail app |
-| The newest video from YouTube | `src/config/video.ts` | Set `mode: "youtube"` once the channel has a video. Until then a fragment of the film plays                           |
-| Telegram and WhatsApp chats   | `src/data/contact.ts` | Fill the handle and set `mode: "live"`                                                                                |
-| Photos of the gallery         | `src/assets/gallery/` | Stock photos for now. Put your own under the same numbers, `01.jpg` … `08.jpg`, then the captions                     |
-| "Read my CV"                  | `src/data/contact.ts` | Set `CV_URL`. Check the file first: the site never shows a phone number                                               |
+| What                          | File                  | How                                                                                                                             |
+| ----------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| The domain                    | `src/config/site.ts`  | Set `DOMAIN`. Until then the site is `noindex`, with no canonical, hreflang, sitemap or social image                            |
+| Sending the form              | `src/config/form.ts`  | Set `endpoint` and `mode: "live"`. Until then the form says it is not connected and offers the visitor's own mail app           |
+| The newest video from YouTube | `src/config/video.ts` | On: the uploads playlist always plays the channel's latest video, with no rebuild. `mode: "clip"` brings back the film fragment |
+| Telegram and WhatsApp chats   | `src/data/contact.ts` | Fill the handle and set `mode: "live"`                                                                                          |
+| Photos of the gallery         | `src/assets/gallery/` | Stock photos for now. Put your own under the same numbers, `01.jpg` … `08.jpg`, then the captions                               |
+| "Read my CV"                  | `src/data/contact.ts` | Set `CV_URL`. Check the file first: the site never shows a phone number                                                         |
 
 ## Languages
 
