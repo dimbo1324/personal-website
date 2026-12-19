@@ -1,7 +1,7 @@
 /**
  * The lens of the liquid glass. Chromium can run an SVG displacement on what lies behind an
  * element, so for every [data-glass] a map the size of the element is drawn: flat in the middle,
- * bending towards the edge like a drop. Other browsers, phones and low-power choices keep the plain
+ * bending towards the edge like a drop. A number in the attribute makes that edge narrower. Other browsers, phones and low-power choices keep the plain
  * blurred glass from global.css.
  */
 import { clamp } from "./motion";
@@ -14,7 +14,7 @@ const chromium = () =>
   "userAgentData" in navigator && CSS.supports("backdrop-filter", "url(#lens) blur(1px)");
 
 /** Red pushes left or right, green up or down; 128 is "stay". */
-function lensMap(w: number, h: number, radius: number): string {
+function lensMap(w: number, h: number, radius: number, bezel: number): string {
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
@@ -38,7 +38,7 @@ function lensMap(w: number, h: number, radius: number): string {
         ny = (qy / corner) * Math.sign(py);
       } else if (qx > qy) nx = Math.sign(px);
       else ny = Math.sign(py);
-      const bend = (1 - clamp(inside / BEZEL)) ** 2;
+      const bend = (1 - clamp(inside / bezel)) ** 2;
       const i = (y * w + x) * 4;
       image.data[i] = 128 - nx * bend * 127;
       image.data[i + 1] = 128 - ny * bend * 127;
@@ -67,6 +67,7 @@ export function initGlass(): void {
 
   document.querySelectorAll<HTMLElement>("[data-glass]").forEach((el, n) => {
     const id = `lens-${n}`;
+    const bezel = Number(el.dataset.glass) || BEZEL;
     const filter = node("filter", {
       id,
       filterUnits: "userSpaceOnUse",
@@ -80,7 +81,7 @@ export function initGlass(): void {
       node("feDisplacementMap", {
         in: "SourceGraphic",
         in2: "map",
-        scale: POWER,
+        scale: (POWER * bezel) / BEZEL,
         xChannelSelector: "R",
         yChannelSelector: "G",
       }),
@@ -98,7 +99,7 @@ export function initGlass(): void {
         target.setAttribute("width", String(w));
         target.setAttribute("height", String(h));
       }
-      map.setAttribute("href", lensMap(w, h, radius));
+      map.setAttribute("href", lensMap(w, h, radius, bezel));
       el.style.setProperty("--lens", `url(#${id})`);
       el.classList.add("lens");
     }).observe(el);

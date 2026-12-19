@@ -518,9 +518,38 @@ const widest = ENABLED_LOCALES.map((l) => getDictionary(l.code).cta).reduce((a, 
     text-decoration: none;
   }
 
+  .menu-langs a {
+    transition:
+      filter 0.28s,
+      opacity 0.28s,
+      transform 0.35s cubic-bezier(0.34, 1.6, 0.64, 1);
+  }
+
   .menu-langs a[aria-current] {
-    background: var(--soft);
+    border-color: #ffffff00;
+    background:
+      linear-gradient(180deg, #ffffffa6, #ffffff1f 46%, #ffffff00 60%, #ffffff4d),
+      color-mix(in srgb, var(--sun) 88%, transparent);
+    box-shadow:
+      inset 0 0 0 1px #ffffff8c,
+      inset 0 -5px 10px -6px #c77f00b3,
+      0 4px 12px -5px #c77f00a6;
+    color: var(--ink);
+  }
+
+  /* As in the menu of a wide screen: the pressed one comes forward, the rest go out of focus. */
+  .menu-langs:has(a:is(:active, :global(.picked))) a:not(:active, :global(.picked)) {
+    filter: blur(2.6px);
+    opacity: 0.55;
+  }
+
+  .menu-langs a:is(:active, :global(.picked)) {
     border-color: var(--line);
+    background: linear-gradient(180deg, #ffffff59, #ffffff0d 50%, #ffffff33);
+    box-shadow:
+      inset 0 1px 1px #ffffffb3,
+      0 8px 20px -6px #0b103859;
+    transform: scale(1.06);
   }
 
   .menu-foot {
