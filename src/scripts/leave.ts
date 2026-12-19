@@ -1,8 +1,9 @@
 /**
- * The glass over the page (see LeaveGlass.astro), for two ways out:
+ * The glass over the page (see LeaveGlass.astro), for three ways out:
  * - to another site: it opens in a new tab, and the glass runs off when the visitor is back. The
  *   scene takes under a second, well within the time a browser lets a click open a new tab; if it
  *   still refuses, the site opens here;
+ * - into the terminal mode, which opens under it;
  * - to another language: the new page starts under the same glass (`restore.js`), so the text
  *   changes out of sight and nothing jumps.
  */
@@ -23,6 +24,15 @@ const nameOf = (url: URL) => {
   const host = url.hostname.replace(/^www\./, "");
   return NAMES[host] ?? host;
 };
+
+interface Glass {
+  /** Covers the page, runs `change` out of sight, then lets the glass run off. */
+  through: (words: string, x: number, y: number, change: () => void) => void;
+}
+let pane: Glass | null = null;
+
+/** The glass, or null where motion is not wanted. */
+export const glass = (): Glass | null => pane;
 
 export function initLeave(): void {
   const root = document.querySelector<HTMLElement>("[data-leave]");
@@ -135,6 +145,19 @@ export function initLeave(): void {
       remember("glass", { x, y, text: words });
       location.href = link.href;
     });
+  };
+
+  pane = {
+    through: (words, x, y, change) => {
+      if (busy) return;
+      cover(words, x, y, () => {
+        change();
+        // Whatever has just opened on top: the glass goes over it again, then leaves.
+        root.hidePopover();
+        root.showPopover();
+        timer = window.setTimeout(close, 260);
+      });
+    },
   };
 
   // Arrived in another language under the glass: once the letters are here, let it run off.

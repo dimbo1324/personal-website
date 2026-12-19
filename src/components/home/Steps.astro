@@ -4,6 +4,7 @@
  * On a phone every step has its own piece of the line.
  */
 import { longest, type I18n } from "../../i18n";
+import { pathFor } from "../../i18n/routes";
 
 interface Props {
   i18n: I18n;
@@ -48,6 +49,19 @@ const PIECES = [
       </li>
     ))}
   </ol>
+  <div class="wrap steps-try">
+    <button class="btn btn-chip" type="button" data-open-terminal>
+      {t.steps.camera}
+      <svg viewBox="-30 -22 60 38" aria-hidden="true">
+        <circle cx="-9" cy="-13" r="3.4"></circle>
+        <circle cx="9" cy="-13" r="3.4"></circle>
+        <path d="M-22 0 Q0 24 22 0"></path>
+      </svg>
+    </button>
+    <a class="steps-link" href={`${pathFor(Astro.props.i18n.locale, "how")}#demo`}>
+      {t.steps.drawn}
+    </a>
+  </div>
 </section>
 
 <style>
@@ -101,6 +115,39 @@ const PIECES = [
     height: 100%;
     overflow: visible;
     pointer-events: none;
+  }
+
+  .steps-try {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .steps-try svg {
+    width: 2.25rem;
+    fill: var(--sun);
+  }
+
+  .steps-try path {
+    fill: none;
+    stroke: var(--sun);
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+
+  .steps-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-underline-offset: 0.3em;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 2px;
+  }
+
+  :global(html:not(.js)) .steps-try button {
+    display: none;
   }
 
   /* Wide: three columns, one line through the row between the words and the text. */
