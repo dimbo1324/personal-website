@@ -3,6 +3,7 @@
  * does not let it through: that gate turns coral and shakes, and the answer appears. A real
  * customer passes every gate, and the line smiles.
  */
+import { recall, remember, returned } from "./memory";
 import { animate, mix, reducedMotion, smooth, span, spring } from "./motion";
 
 const GATES = [0.299, 0.479, 0.66, 0.84];
@@ -24,6 +25,8 @@ export function initSecurity(root: HTMLElement): void {
   if (!scene || !svg || !line || !rail || !coin || gates.length !== 4) return;
   const reduce = reducedMotion();
   let stop: (() => void) | null = null;
+  const saved = returned() ? recall<string>("try") : null;
+  if (saved !== null) for (const i of inputs) i.checked = i.value === saved;
   let current = Number(inputs.find((i) => i.checked)?.value ?? 1);
 
   const draw = (k: number, t: number, lag: number) => {
@@ -79,6 +82,8 @@ export function initSecurity(root: HTMLElement): void {
     stop = animate((t) => draw(k, t, lag));
   };
 
+  for (const input of inputs)
+    input.addEventListener("change", () => input.checked && remember("try", input.value));
   for (const input of inputs)
     input.addEventListener("change", () => input.checked && play(Number(input.value), 0.35));
   addEventListener("resize", () => draw(current, 99, 0));

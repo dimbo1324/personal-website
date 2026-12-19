@@ -1,6 +1,7 @@
 ---
 import { Font, fontData } from "astro:assets";
 import Header from "../components/chrome/Header.astro";
+import LeaveGlass from "../components/chrome/LeaveGlass.astro";
 import ScrollLine from "../components/chrome/ScrollLine.astro";
 import Sheet from "../components/form/Sheet.astro";
 import { EXTRA_FONT_VARIABLE, GEOLOGICA_SUBSETS } from "../config/font-vars";
@@ -96,6 +97,7 @@ const extraFonts = locale.fonts.map((f) => EXTRA_FONT_VARIABLE[f]);
     </main>
     <slot name="after" />
     <ScrollLine />
+    <LeaveGlass i18n={i18n} />
     {page !== "contact" && <Sheet i18n={i18n} />}
     <script is:inline set:html={restoreScript} />
     <script>

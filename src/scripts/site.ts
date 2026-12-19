@@ -1,12 +1,14 @@
 /** Every page: theme, menu, language links, lines drawn by the scroll. The home page wakes its scenes. */
 import { initDraw } from "./draw";
 import { initForms } from "./form";
+import { initGallery } from "./gallery";
 import { initGlass } from "./glass";
 import { initHeader } from "./header";
 import { initHero } from "./hero";
 import { initHow } from "./how";
 import { initInside } from "./inside";
 import { initLangLinks } from "./lang";
+import { initLeave } from "./leave";
 import { initMe } from "./me";
 import { initReveal } from "./reveal";
 import { initRust } from "./rust";
@@ -22,6 +24,7 @@ initGlass();
 initDraw();
 initReveal();
 initForms();
+initLeave();
 
 const scenes: [string, (el: HTMLElement) => void][] = [
   // Not just [data-hero]: <html> carries data-hero="day" once the visitor has smiled.
@@ -29,6 +32,7 @@ const scenes: [string, (el: HTMLElement) => void][] = [
   ["[data-rust]", initRust],
   ["#video", initVideo],
   ["[data-me]", initMe],
+  ["[data-gallery]", initGallery],
   ["[data-how]", initHow],
   ["[data-gates]", initSecurity],
   ["[data-bars]", initInside],

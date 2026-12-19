@@ -145,6 +145,8 @@ const { t } = Astro.props.i18n;
   /* The line under the photo: it bends where the photo rests on it. */
   .me-line {
     position: absolute;
+    /* The script moves it under the photo: the browser must not hold the scroll by it. */
+    overflow-anchor: none;
     left: 0;
     width: 100%;
     height: clamp(2.5rem, 4.2vw, 3.75rem);

@@ -186,6 +186,31 @@ const en = {
     ],
   },
 
+  gallery: {
+    title: "Behind the smile",
+    text: "The counter, the code and the city where Celeste is made. The photographs are on their way: these places are waiting for them.",
+    soon: "Photo coming soon",
+    open: "Open the picture: {title}",
+    prev: "Previous picture",
+    next: "Next picture",
+    close: "Close the picture",
+    counter: "{n} of {all}",
+    items: [
+      { title: "The terminal", alt: "The payment terminal with Celeste" },
+      { title: "The workplace", alt: "The desk where Celeste is written" },
+      { title: "The smile test", alt: "Checking a smile on the terminal" },
+      { title: "At the counter", alt: "A terminal on a shop counter" },
+      { title: "The rambla", alt: "The waterfront of Montevideo" },
+      { title: "The author", alt: "Dmitrii Prikhodko at work" },
+      { title: "Late evening", alt: "Work on Celeste in the evening" },
+      { title: "Montevideo", alt: "The city where Celeste is made" },
+    ],
+  },
+
+  leave: {
+    opening: "Opening {name}",
+  },
+
   footer: {
     title: "Built in Montevideo by one developer.",
     text: "The Rust server, the Android app and the brand are all the work of Dmitrii Prikhodko. In Spanish, celeste means sky blue.",

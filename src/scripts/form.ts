@@ -3,6 +3,7 @@
  * In "stub" mode nothing is sent and the visitor gets their own email app with the message
  * written; "Sent" appears only after a real answer of the service. A failed send keeps the text.
  */
+import { recall, remember, returned } from "./memory";
 import { animate, clamp, reducedMotion, spring } from "./motion";
 
 /** Letters of any alphabet with hyphens, apostrophes, dots, spaces and the joiners some scripts need. */
@@ -91,6 +92,39 @@ function initForm(root: HTMLElement): FormHandle | null {
     });
   }
 
+  // The draft: what is typed stays in this tab, over a reload and from the sheet to the page.
+  type Draft = Record<string, string | boolean>;
+  const draftOf = (): Draft => {
+    const draft: Draft = {};
+    for (const el of form.elements) {
+      if (el instanceof HTMLTextAreaElement && el.value) draft[el.name] = el.value;
+      if (!(el instanceof HTMLInputElement) || el.name === "nickname_2") continue;
+      if (el.type === "radio" ? el.checked : el.type !== "checkbox" && el.value)
+        draft[el.name] = el.value;
+      if (el.type === "checkbox" && el.checked) draft[el.name] = true;
+    }
+    return draft;
+  };
+  const keepDraft = () => {
+    const draft = draftOf();
+    remember("draft", Object.keys(draft).length ? draft : null);
+  };
+  const draft = recall<Draft>("draft");
+  if (draft) {
+    for (const el of form.elements) {
+      if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) continue;
+      const saved = draft[el.name];
+      if (saved === undefined) continue;
+      if (el instanceof HTMLInputElement && el.type === "radio") el.checked = el.value === saved;
+      else if (el instanceof HTMLInputElement && el.type === "checkbox")
+        el.checked = saved === true;
+      else el.value = String(saved);
+    }
+    for (const field of fields) mark(field, false);
+  }
+  form.addEventListener("input", keepDraft);
+  form.addEventListener("change", keepDraft);
+
   const value = (name: string) =>
     (form.elements.namedItem(name) as HTMLInputElement | null)?.value.trim() ?? "";
   const topics = JSON.parse(root.dataset.topics ?? "{}") as Record<string, string>;
@@ -150,6 +184,7 @@ function initForm(root: HTMLElement): FormHandle | null {
   };
 
   const sent = () => {
+    remember("draft", null);
     const title = panels.sent?.querySelector<HTMLElement>("[data-cf-sent-title]");
     const text = panels.sent?.querySelector<HTMLElement>("[data-cf-sent-text]");
     const fill = (s: string) =>
@@ -262,6 +297,7 @@ function initForm(root: HTMLElement): FormHandle | null {
       if (!wasSent) return;
       // The message has gone: the next one starts from a clean form.
       form.reset();
+      remember("draft", null);
       tried = false;
       touched.clear();
       summary.hidden = true;
@@ -291,12 +327,13 @@ export function initForms(): void {
   const easing = "cubic-bezier(0.22, 1, 0.36, 1)";
   let opener: HTMLElement | null = null;
 
-  const open = (topic?: string) => {
+  const open = (topic?: string, quietly = false) => {
     if (!sheet) return;
     chooseTopic(sheet, topic);
     sheet.showModal();
+    remember("sheet", location.pathname);
     sheet.querySelector<HTMLInputElement>(".cf-form:not([hidden]) .fields input")?.focus();
-    if (!reduce) {
+    if (!reduce && !quietly) {
       sheet.animate([{ transform: "translateX(100%)" }, { transform: "none" }], {
         duration: 800,
         easing,
@@ -312,6 +349,7 @@ export function initForms(): void {
     if (!sheet?.open) return;
     const done = () => {
       sheet.close();
+      remember("sheet", null);
       inSheet?.settle();
       opener?.focus({ preventScroll: true });
     };
@@ -371,6 +409,10 @@ export function initForms(): void {
       if (!inside) close();
     }
   });
+
+  // Reloaded with the form open: it is open again, at once.
+  if (recall<string>("sheet") === location.pathname && returned()) open(undefined, true);
+  else remember("sheet", null);
 
   // The contact page: a topic in the address is already chosen.
   const topic = new URLSearchParams(location.search).get("topic");

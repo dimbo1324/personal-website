@@ -28,7 +28,12 @@ const items = [
     {items.map((item) => (
       <li>
         <small>{item.label}</small>
-        <a href={item.href} rel="noopener" translate="no">
+        <a
+          href={item.href}
+          rel="noopener"
+          target={item.href.startsWith("http") ? "_blank" : undefined}
+          translate="no"
+        >
           {item.text}
         </a>
       </li>
