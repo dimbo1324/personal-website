@@ -88,7 +88,10 @@ export function initHero(root: HTMLElement): void {
 
   const shape = (x: number) => {
     const left = x < s.ax;
-    const u = Math.min(1.2, left ? (s.ax - x) / Math.max(1, s.ax) : (x - s.ax) / Math.max(1, W - s.ax));
+    const u = Math.min(
+      1.2,
+      left ? (s.ax - x) / Math.max(1, s.ax) : (x - s.ax) / Math.max(1, W - s.ax),
+    );
     const round = 1 - u * u;
     const point = Math.pow(Math.max(0, 1 - u), 1.12);
     return lerp(round, point, s.tent * 0.85);
@@ -109,7 +112,10 @@ export function initHero(root: HTMLElement): void {
     const day = s.day;
     const isDark = dark();
     root.style.setProperty("--day", day.toFixed(3));
-    root.style.setProperty("--hero-fg", isDark ? "#FFFFFF" : mix("#FFFFFF", INK, smoothSpan(0.62, 0.9, day)));
+    root.style.setProperty(
+      "--hero-fg",
+      isDark ? "#FFFFFF" : mix("#FFFFFF", INK, smoothSpan(0.62, 0.9, day)),
+    );
     line.style.stroke = mix("#FFFFFF", isDark ? SUN : BLUE, smoothSpan(0.5, 1, day));
     ground.style.fill = isDark
       ? mix("#080C30", "#0A0E2E", day)
@@ -153,7 +159,17 @@ export function initHero(root: HTMLElement): void {
 
   const finishDay = (fromKeyboard: boolean) => {
     state = "day";
-    Object.assign(s, { d: dF, ax: W / 2, cx: W / 2, tent: 0, done: 1, pop: 1, day: 1, hint: 0, handle: 0 });
+    Object.assign(s, {
+      d: dF,
+      ax: W / 2,
+      cx: W / 2,
+      tent: 0,
+      done: 1,
+      pop: 1,
+      day: 1,
+      hint: 0,
+      handle: 0,
+    });
     html.dataset.hero = "day";
     try {
       sessionStorage.setItem(KEY, "day");
@@ -254,7 +270,18 @@ export function initHero(root: HTMLElement): void {
     setReplay(false);
     announce.textContent = "";
     const after = () => {
-      Object.assign(s, { d: 0, tent: 0, cx: x0, angle: 0, done: 0, pop: 1, day: 0, hint: 1, handle: 1, ax: W / 2 });
+      Object.assign(s, {
+        d: 0,
+        tent: 0,
+        cx: x0,
+        angle: 0,
+        done: 0,
+        pop: 1,
+        day: 0,
+        hint: 1,
+        handle: 1,
+        ax: W / 2,
+      });
       state = "idle";
       handle.focus({ preventScroll: true });
     };
@@ -391,8 +418,13 @@ export function initHero(root: HTMLElement): void {
     measure();
     render();
   }).observe(stage);
-  new MutationObserver(() => render()).observe(html, { attributes: true, attributeFilter: ["data-theme"] });
+  new MutationObserver(() => render()).observe(html, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
 
   // Rest the pulse while the first screen is out of sight.
-  new IntersectionObserver(([entry]) => root.classList.toggle("still", !entry?.isIntersecting)).observe(root);
+  new IntersectionObserver(([entry]) =>
+    root.classList.toggle("still", !entry?.isIntersecting),
+  ).observe(root);
 }

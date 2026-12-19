@@ -19,10 +19,17 @@ const { t } = Astro.props.i18n;
 
 <section class="me" id="me" data-anchor data-me aria-labelledby="me-title">
   <Edge color="var(--bg)" />
-  <svg class="me-line" data-me-line viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+  <svg
+    class="me-line"
+    data-me-line
+    viewBox="0 0 1440 60"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
     <path
       d="M-10 10 L76 10 C196 10 214 46 330 46 S464 10 584 10 L1450 10"
-      vector-effect="non-scaling-stroke"></path>
+      vector-effect="non-scaling-stroke"
+    ></path>
   </svg>
   <div class="wrap me-grid">
     <button class="photo" type="button" data-me-photo aria-label={t.me.turn} aria-pressed="false">
@@ -50,19 +57,25 @@ const { t } = Astro.props.i18n;
       </span>
     </button>
     <div class="me-copy">
-      <h2 id="me-title" class="me-title fit" style={`--longest: ${longest(t.me.title)}`}><span class="hl"><span>{t.me.title}</span></span></h2>
+      <h2 id="me-title" class="me-title fit" style={`--longest: ${longest(t.me.title)}`}>
+        <span class="hl">
+          <span>{t.me.title}</span>
+        </span>
+      </h2>
       <p data-lang-fade>{t.me.text}</p>
-      {CV_URL && <a class="btn btn-chip" href={CV_URL}>{t.me.cv}</a>}
+      {CV_URL && (
+        <a class="btn btn-chip" href={CV_URL}>
+          {t.me.cv}
+        </a>
+      )}
     </div>
     <ul class="me-facts">
-      {
-        t.me.facts.map((fact) => (
-          <li>
-            <h3>{fact.title}</h3>
-            <p>{fact.text}</p>
-          </li>
-        ))
-      }
+      {t.me.facts.map((fact) => (
+        <li>
+          <h3>{fact.title}</h3>
+          <p>{fact.text}</p>
+        </li>
+      ))}
     </ul>
   </div>
 </section>

@@ -7,7 +7,8 @@ import { animate, back, clamp, lerp, mix, reducedMotion, smooth, spring } from "
 
 const smile = (w: number, h: number, y: number) =>
   `M6 ${y.toFixed(2)} C${w * 0.26} ${(y + h * 1.3).toFixed(2)} ${w * 0.74} ${(y + h * 1.3).toFixed(2)} ${w - 6} ${y.toFixed(2)}`;
-const footLine = (q: number) => `M-10 20 L520 20 C600 20 620 ${q.toFixed(2)} 720 ${q.toFixed(2)} S840 20 920 20 L1450 20`;
+const footLine = (q: number) =>
+  `M-10 20 L520 20 C600 20 620 ${q.toFixed(2)} 720 ${q.toFixed(2)} S840 20 920 20 L1450 20`;
 
 function once(el: Element, play: () => void, threshold = 0.35): void {
   const io = new IntersectionObserver(
@@ -24,7 +25,8 @@ function once(el: Element, play: () => void, threshold = 0.35): void {
 export function initReveal(): void {
   if (reducedMotion()) return;
 
-  for (const el of document.querySelectorAll("[data-reveal]")) once(el, () => el.classList.add("in"), 0.3);
+  for (const el of document.querySelectorAll("[data-reveal]"))
+    once(el, () => el.classList.add("in"), 0.3);
 
   const doubt = document.querySelector<HTMLElement>("[data-doubt]");
   if (doubt) {

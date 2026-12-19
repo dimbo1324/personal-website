@@ -13,7 +13,12 @@ interface Props {
 const { i18n } = Astro.props;
 const { t } = i18n;
 const GATES = [0.299, 0.479, 0.66, 0.84];
-const NUMS = ["0.127  −0.041  0.308  0.092", "−0.215  0.066  0.174  −0.133", "0.251  −0.087  0.019  0.142", "−0.058  0.203  −0.176  …"];
+const NUMS = [
+  "0.127  −0.041  0.308  0.092",
+  "−0.215  0.066  0.174  −0.133",
+  "0.251  −0.087  0.019  0.142",
+  "−0.058  0.203  −0.176  …",
+];
 const START = 1; // a photo on a screen: the first try the page shows
 ---
 
@@ -21,50 +26,73 @@ const START = 1; // a photo on a screen: the first try the page shows
   <section class="try" id="try" data-anchor data-gates aria-labelledby="try-title">
     <div class="wrap">
       <h1 id="try-title" class="try-title fit" style={`--longest: ${longest(t.security.title)}`}>
-        <span class="hl"><span>{t.security.title}</span></span>
+        <span class="hl">
+          <span>{t.security.title}</span>
+        </span>
       </h1>
       <fieldset class="pills">
         <legend class="sr-only">{t.security.tryLabel}</legend>
-        {
-          t.security.tries.map((label, i) => (
-            <label class="pill">
-              <input type="radio" name="try" value={i} checked={i === START} data-try={i} />
-              <span>{label}</span>
-            </label>
-          ))
-        }
+        {t.security.tries.map((label, i) => (
+          <label class="pill">
+            <input type="radio" name="try" value={i} checked={i === START} data-try={i} />
+            <span>{label}</span>
+          </label>
+        ))}
       </fieldset>
     </div>
     <div class="gates" data-gates-scene>
-      <svg class="gates-svg" data-gates-svg viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
+      <svg
+        class="gates-svg"
+        data-gates-svg
+        viewBox="0 0 1440 260"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
         <path class="gates-rail" d="M-10 130 L1450 130" vector-effect="non-scaling-stroke"></path>
-        <path class="gates-line" data-gates-line d="M-10 130 L397 130" vector-effect="non-scaling-stroke"></path>
-        {
-          GATES.map((g, i) => (
-            <path
-              class:list={["gate", { stop: i === 0 }]}
-              data-gate={i}
-              d={`M${g * 1440} 64 Q${g * 1440 + 26} 130 ${g * 1440} 196`}
-              vector-effect="non-scaling-stroke"
-            />
-          ))
-        }
+        <path
+          class="gates-line"
+          data-gates-line
+          d="M-10 130 L397 130"
+          vector-effect="non-scaling-stroke"
+        ></path>
+        {GATES.map((g, i) => (
+          <path
+            class:list={["gate", { stop: i === 0 }]}
+            data-gate={i}
+            d={`M${g * 1440} 64 Q${g * 1440 + 26} 130 ${g * 1440} 196`}
+            vector-effect="non-scaling-stroke"
+          />
+        ))}
       </svg>
-      <span class="gates-coin" data-gates-coin aria-hidden="true" translate="no">{i18n.money(5)}</span>
+      <span class="gates-coin" data-gates-coin aria-hidden="true" translate="no">
+        {i18n.money(5)}
+      </span>
       <ul class="gate-labels" aria-hidden="true">
-        {GATES.map((g, i) => <li style={`--x: ${g * 100}%`}>{t.security.gates[i]}</li>)}
+        {GATES.map((g, i) => (
+          <li style={`--x: ${g * 100}%`}>{t.security.gates[i]}</li>
+        ))}
       </ul>
     </div>
     <div class="wrap verdicts" aria-live="polite">
-      {t.security.verdicts.map((v, i) => <p class:list={["verdict", { yes: i === 0 }]} data-verdict={i}>{v}</p>)}
+      {t.security.verdicts.map((v, i) => (
+        <p class:list={["verdict", { yes: i === 0 }]} data-verdict={i}>
+          {v}
+        </p>
+      ))}
     </div>
   </section>
 
   <section class="face" id="face" data-anchor aria-labelledby="face-title">
     <Edge color="var(--band2)" />
     <div class="wrap">
-      <h2 id="face-title" class="face-title fit" style={`--longest: ${longest(t.security.faceTitle)}`}>
-        <span class="hl"><span>{t.security.faceTitle}</span></span>
+      <h2
+        id="face-title"
+        class="face-title fit"
+        style={`--longest: ${longest(t.security.faceTitle)}`}
+      >
+        <span class="hl">
+          <span>{t.security.faceTitle}</span>
+        </span>
       </h2>
       <ol class="flow" aria-label={t.security.faceLabel}>
         <li class="step-pic">
@@ -79,14 +107,20 @@ const START = 1; // a photo on a screen: the first try the page shows
         </li>
         <li class="step-nums">
           <span class="nums" aria-hidden="true" translate="no">
-            {NUMS.map((row) => <span>{row}</span>)}
+            {NUMS.map((row) => (
+              <span>{row}</span>
+            ))}
           </span>
           <p
-            set:html={i18n.rich(`**${i18n.fill(t.security.face[1]?.lead ?? "", { n: EMBEDDING_SIZE.value })}** ${t.security.face[1]?.text}`)}
+            set:html={i18n.rich(
+              `**${i18n.fill(t.security.face[1]?.lead ?? "", { n: EMBEDDING_SIZE.value })}** ${t.security.face[1]?.text}`,
+            )}
           />
         </li>
         <li class="step-id">
-          <span class="chip" aria-hidden="true" translate="no">ID 7f3a…c91e</span>
+          <span class="chip" aria-hidden="true" translate="no">
+            ID 7f3a…c91e
+          </span>
           <p set:html={i18n.rich(`**${t.security.face[2]?.lead}** ${t.security.face[2]?.text}`)} />
         </li>
       </ol>

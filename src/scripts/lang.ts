@@ -13,7 +13,10 @@ function anchor(): { id: string; ratio: number } | null {
   for (const el of sections) if (el.getBoundingClientRect().top <= probe) best = el;
   if (!best) return null;
   const rect = best.getBoundingClientRect();
-  return { id: best.id, ratio: Math.min(1, Math.max(0, (probe - rect.top) / Math.max(1, rect.height))) };
+  return {
+    id: best.id,
+    ratio: Math.min(1, Math.max(0, (probe - rect.top) / Math.max(1, rect.height))),
+  };
 }
 
 export function initLangLinks(): void {
@@ -26,7 +29,10 @@ export function initLangLinks(): void {
       }
       const place = anchor();
       try {
-        sessionStorage.setItem(KEY, JSON.stringify({ path: link.pathname, scroll: scrollY, ...place }));
+        sessionStorage.setItem(
+          KEY,
+          JSON.stringify({ path: link.pathname, scroll: scrollY, ...place }),
+        );
       } catch {
         /* no storage: the new page opens at the top */
       }

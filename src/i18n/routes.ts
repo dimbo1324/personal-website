@@ -12,7 +12,12 @@ export const PAGES = [
 export type PageKey = (typeof PAGES)[number]["key"];
 
 /** Pages in the main menu, in order. */
-export const NAV_PAGES = ["home", "how", "security", "inside"] as const satisfies readonly PageKey[];
+export const NAV_PAGES = [
+  "home",
+  "how",
+  "security",
+  "inside",
+] as const satisfies readonly PageKey[];
 
 export function slugOf(page: PageKey): string {
   const found = PAGES.find((p) => p.key === page);

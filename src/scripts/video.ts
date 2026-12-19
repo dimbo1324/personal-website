@@ -27,7 +27,10 @@ export function initVideo(root: HTMLElement): void {
   let inView = true;
 
   const label = (playing: boolean) =>
-    coin.setAttribute("aria-label", (playing ? coin.dataset.labelPause : coin.dataset.labelPlay) ?? "");
+    coin.setAttribute(
+      "aria-label",
+      (playing ? coin.dataset.labelPause : coin.dataset.labelPlay) ?? "",
+    );
 
   /** Progress 0..1: the coin rolls, the track sags under it. */
   const setProgress = (p: number) => {
@@ -39,7 +42,10 @@ export function initVideo(root: HTMLElement): void {
       `M6 14 C${(hx * 0.55).toFixed(1)} 14 ${Math.max(6, hx - 50).toFixed(1)} ${y} ${hx.toFixed(1)} ${y} ` +
         `C${Math.min(674, hx + 50).toFixed(1)} ${y} ${lerp(hx, 674, 0.45).toFixed(1)} 14 674 14`,
     );
-    bar.setAttribute("d", `M6 14 C${(hx * 0.55).toFixed(1)} 14 ${Math.max(6, hx - 50).toFixed(1)} ${y} ${hx.toFixed(1)} ${y}`);
+    bar.setAttribute(
+      "d",
+      `M6 14 C${(hx * 0.55).toFixed(1)} 14 ${Math.max(6, hx - 50).toFixed(1)} ${y} ${hx.toFixed(1)} ${y}`,
+    );
     const px = (track.clientWidth - 12) * p;
     coin.style.translate = `${px.toFixed(1)}px ${sag}px`;
   };
@@ -51,7 +57,11 @@ export function initVideo(root: HTMLElement): void {
     const dy = first.top - last.top;
     const s = first.width / Math.max(1, last.width);
     el.animate(
-      [{ transform: `translate(${dx}px, ${dy}px) scale(${s})`, transformOrigin: "0 0" }, ...extra, { transform: "none", transformOrigin: "0 0" }],
+      [
+        { transform: `translate(${dx}px, ${dy}px) scale(${s})`, transformOrigin: "0 0" },
+        ...extra,
+        { transform: "none", transformOrigin: "0 0" },
+      ],
       { duration: 520, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
     );
   };
@@ -67,7 +77,8 @@ export function initVideo(root: HTMLElement): void {
   };
 
   /** A playing video follows the visitor; a paused one stays, unless it is already in the corner. */
-  const playing = () => (media instanceof HTMLVideoElement ? !media.paused && !media.ended : media !== null);
+  const playing = () =>
+    media instanceof HTMLVideoElement ? !media.paused && !media.ended : media !== null;
   const follow = () => setMini(wide.matches && !inView && (mini || playing()));
 
   const start = () => {
@@ -86,7 +97,9 @@ export function initVideo(root: HTMLElement): void {
       v.playsInline = true;
       v.controls = true;
       v.preload = "auto";
-      v.addEventListener("timeupdate", () => setProgress(v.duration ? v.currentTime / v.duration : 0));
+      v.addEventListener("timeupdate", () =>
+        setProgress(v.duration ? v.currentTime / v.duration : 0),
+      );
       v.addEventListener("play", () => label(true));
       v.addEventListener("pause", () => label(false));
       v.addEventListener("ended", () => setMini(false));

@@ -54,7 +54,7 @@ export function initRust(root: HTMLElement): void {
     const rect = root.getBoundingClientRect();
     const range = Math.max(1, rect.height - innerHeight);
     const p = clamp(-rect.top / range);
-    const T = (clamp(p / PLAY_SHARE) * DURATION);
+    const T = clamp(p / PLAY_SHARE) * DURATION;
 
     const nowPinned = rect.top <= 1 && rect.bottom >= innerHeight - 1;
     if (nowPinned !== pinned) {
@@ -113,10 +113,11 @@ export function initRust(root: HTMLElement): void {
 
   let frame = 0;
   const schedule = () => {
-    if (!frame) frame = requestAnimationFrame(() => {
-      frame = 0;
-      update();
-    });
+    if (!frame)
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
   };
 
   let near = false;

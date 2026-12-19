@@ -25,7 +25,11 @@ const need = i18n.rich(t.inside.need, {
   <section class="core" id="core" data-anchor data-bars aria-labelledby="inside-title">
     <div class="wrap">
       <h1 id="inside-title" class="inside-title fit" style={`--longest: ${longest(titleLines)}`}>
-        {titleLines.map((line) => <span class="hl"><span>{line}</span></span>)}
+        {titleLines.map((line) => (
+          <span class="hl">
+            <span>{line}</span>
+          </span>
+        ))}
       </h1>
       <div class="bars">
         <div class="bar-row rust">
@@ -46,19 +50,23 @@ const need = i18n.rich(t.inside.need, {
 
   <section class="parts" id="parts" data-anchor aria-labelledby="parts-title">
     <div class="wrap">
-      <h2 id="parts-title" class="parts-title fit" style={`--longest: ${longest(t.inside.partsTitle)}`}>
-        <span class="hl"><span>{t.inside.partsTitle}</span></span>
+      <h2
+        id="parts-title"
+        class="parts-title fit"
+        style={`--longest: ${longest(t.inside.partsTitle)}`}
+      >
+        <span class="hl">
+          <span>{t.inside.partsTitle}</span>
+        </span>
       </h2>
       <ul class="part-list">
-        {
-          t.inside.parts.map((part) => (
-            <li class="part">
-              <h3>{part.name}</h3>
-              <p class="what">{part.what}</p>
-              <p class="tech">{i18n.fill(part.tech, { android: ANDROID_MIN.value })}</p>
-            </li>
-          ))
-        }
+        {t.inside.parts.map((part) => (
+          <li class="part">
+            <h3>{part.name}</h3>
+            <p class="what">{part.what}</p>
+            <p class="tech">{i18n.fill(part.tech, { android: ANDROID_MIN.value })}</p>
+          </li>
+        ))}
       </ul>
     </div>
   </section>
@@ -66,7 +74,13 @@ const need = i18n.rich(t.inside.need, {
   <section class="need" id="need" data-anchor aria-labelledby="need-title">
     <Edge color="var(--bg)" />
     <div class="wrap need-grid">
-      <h2 id="need-title" class="need-title fit" style={`--longest: ${longest(t.inside.needTitle)}`}>{t.inside.needTitle}</h2>
+      <h2
+        id="need-title"
+        class="need-title fit"
+        style={`--longest: ${longest(t.inside.needTitle)}`}
+      >
+        {t.inside.needTitle}
+      </h2>
       <div>
         <p class="need-text" set:html={need} />
         <p class="need-note">{t.inside.needNote}</p>

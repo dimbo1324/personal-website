@@ -12,7 +12,8 @@
   };
 
   let theme = read("localStorage", "celeste-theme");
-  if (theme !== "light" && theme !== "dark") theme = mq("(prefers-color-scheme: dark)") ? "dark" : "light";
+  if (theme !== "light" && theme !== "dark")
+    theme = mq("(prefers-color-scheme: dark)") ? "dark" : "light";
   d.dataset.theme = theme;
   d.classList.add("js");
 

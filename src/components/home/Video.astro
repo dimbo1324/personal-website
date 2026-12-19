@@ -23,11 +23,19 @@ const text = VIDEO.mode === "youtube" ? t.video.text : t.video.textClip;
   <Edge color="var(--bg)" />
   <div class="wrap video-grid">
     <div class="video-copy">
-      <h2 id="video-title" class="video-title fit" style={`--longest: ${longest(t.video.title)}`}><span class="hl"><span>{t.video.title}</span></span></h2>
-      <p data-lang-fade>{text} <span class="follows">{t.video.follow}</span></p>
+      <h2 id="video-title" class="video-title fit" style={`--longest: ${longest(t.video.title)}`}>
+        <span class="hl">
+          <span>{t.video.title}</span>
+        </span>
+      </h2>
+      <p data-lang-fade>
+        {text} <span class="follows">{t.video.follow}</span>
+      </p>
       <a class="btn btn-chip yt" href={VIDEO.channelUrl} rel="noopener" target="_blank">
         {t.video.open}
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
       </a>
     </div>
 
@@ -36,12 +44,16 @@ const text = VIDEO.mode === "youtube" ? t.video.text : t.video.textClip;
         class="player"
         data-player
         data-mode={VIDEO.mode}
-        data-src={VIDEO.mode === "youtube" ? `${VIDEO.embedUrl}&autoplay=1&rel=0&playsinline=1` : VIDEO.clip}
+        data-src={
+          VIDEO.mode === "youtube" ? `${VIDEO.embedUrl}&autoplay=1&rel=0&playsinline=1` : VIDEO.clip
+        }
         data-title={t.video.title}
       >
         <div class="mini-bar">
           <button class="mini-close" type="button" data-video-close aria-label={t.video.close}>
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
           </button>
         </div>
         <div class="frame" data-frame>
@@ -56,7 +68,13 @@ const text = VIDEO.mode === "youtube" ? t.video.text : t.video.textClip;
             class="cover"
           />
         </div>
-        <svg class="track" data-track viewBox="0 0 680 40" preserveAspectRatio="none" aria-hidden="true">
+        <svg
+          class="track"
+          data-track
+          viewBox="0 0 680 40"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
           <path class="rail" d="M6 14 L674 14" vector-effect="non-scaling-stroke" />
           <path class="progress" data-progress d="M6 14 L7 14" vector-effect="non-scaling-stroke" />
         </svg>
@@ -68,7 +86,9 @@ const text = VIDEO.mode === "youtube" ? t.video.text : t.video.textClip;
           data-label-pause={t.video.pause}
           aria-label={t.video.play}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.4 5.8 L18.4 12 L8.4 18.2Z" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8.4 5.8 L18.4 12 L8.4 18.2Z" />
+          </svg>
         </button>
       </div>
     </div>

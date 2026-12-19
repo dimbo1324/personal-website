@@ -12,7 +12,11 @@ const { i18n } = Astro.props;
 const { t } = i18n;
 const items = [
   { label: t.footer.email, href: `mailto:${PRIMARY_EMAIL}`, text: PRIMARY_EMAIL },
-  { label: t.footer.telegram, href: LINKS.telegramChannel.href, text: LINKS.telegramChannel.handle },
+  {
+    label: t.footer.telegram,
+    href: LINKS.telegramChannel.href,
+    text: LINKS.telegramChannel.handle,
+  },
   { label: t.footer.youtube, href: LINKS.youtube.href, text: LINKS.youtube.handle },
   { label: t.footer.linkedin, href: LINKS.linkedin.href, text: LINKS.linkedin.handle },
 ];
@@ -20,16 +24,14 @@ const items = [
 
 <nav class="contacts" aria-label={t.footer.contacts}>
   <ul>
-    {
-      items.map((item) => (
-        <li>
-          <small>{item.label}</small>
-          <a href={item.href} rel="noopener" translate="no">
-            {item.text}
-          </a>
-        </li>
-      ))
-    }
+    {items.map((item) => (
+      <li>
+        <small>{item.label}</small>
+        <a href={item.href} rel="noopener" translate="no">
+          {item.text}
+        </a>
+      </li>
+    ))}
   </ul>
 </nav>
 <div class="fine">

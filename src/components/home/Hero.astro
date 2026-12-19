@@ -23,19 +23,39 @@ const coinScale = coin.length <= 2 ? 0.8 : coin.length <= 3 ? 0.64 : 0.54;
   </div>
 
   <div class="hero-copy wrap">
-    <h1 id="hero-title" class="hero-title fit" style={`--hero-scale: ${locale.heroScale}; --longest: ${longest(t.hero.title)}`}>
-      {t.hero.title.map((line) => <span class="hl"><span>{line}</span></span>)}
+    <h1
+      id="hero-title"
+      class="hero-title fit"
+      style={`--hero-scale: ${locale.heroScale}; --longest: ${longest(t.hero.title)}`}
+    >
+      {t.hero.title.map((line) => (
+        <span class="hl">
+          <span>{line}</span>
+        </span>
+      ))}
     </h1>
-    <p class="hero-sub" data-lang-fade>{t.hero.sub}</p>
+    <p class="hero-sub" data-lang-fade>
+      {t.hero.sub}
+    </p>
   </div>
 
   <div class="stage" data-stage>
     <div class="glow" data-glow aria-hidden="true"></div>
-    <svg class="scene" data-scene viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
+    <svg
+      class="scene"
+      data-scene
+      viewBox="0 0 1440 300"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
       <path class="ground ground-night" d="M0 84 L1440 84 L1440 302 L0 302Z"></path>
       <path class="ground ground-day" d="M0 84 Q720 330 1440 84 L1440 302 L0 302Z"></path>
       <path class="line line-night" d="M-10 84 L1450 84" vector-effect="non-scaling-stroke"></path>
-      <path class="line line-day" d="M-10 84 Q720 330 1450 84" vector-effect="non-scaling-stroke"></path>
+      <path
+        class="line line-day"
+        d="M-10 84 Q720 330 1450 84"
+        vector-effect="non-scaling-stroke"
+      ></path>
       <path class="ground ground-live" data-ground></path>
       <path class="line line-live" data-line></path>
     </svg>
@@ -53,14 +73,20 @@ const coinScale = coin.length <= 2 ? 0.8 : coin.length <= 3 ? 0.64 : 0.54;
       style={`--coin-scale: ${coinScale}`}
     >
       <span class="coin-face">
-        <span class="coin-label" data-coin-label translate="no">{coin}</span>
+        <span class="coin-label" data-coin-label translate="no">
+          {coin}
+        </span>
         <svg class="coin-check" data-coin-check viewBox="-1 -1 2 2" aria-hidden="true">
           <path d="M-0.36 0.02 L-0.08 0.3 L0.4 -0.28"></path>
         </svg>
       </span>
     </button>
-    <p class="hint" data-hint aria-hidden="true">{t.hero.hint}</p>
-    <p class="paid" data-paid data-lang-fade>{t.hero.paid}</p>
+    <p class="hint" data-hint aria-hidden="true">
+      {t.hero.hint}
+    </p>
+    <p class="paid" data-paid data-lang-fade>
+      {t.hero.paid}
+    </p>
     <p class="sr-only" data-announce aria-live="polite"></p>
   </div>
 </section>
@@ -239,12 +265,7 @@ const coinScale = coin.length <= 2 ? 0.8 : coin.length <= 3 ? 0.64 : 0.54;
     margin-left: calc(var(--r) * -7);
     margin-top: calc(var(--r) * -7);
     border-radius: 50%;
-    background: radial-gradient(
-      closest-side,
-      #ffe7a3f2 0%,
-      #ffe7a361 35%,
-      #ffe7a300 100%
-    );
+    background: radial-gradient(closest-side, #ffe7a3f2 0%, #ffe7a361 35%, #ffe7a300 100%);
     opacity: 0;
     pointer-events: none;
     will-change: transform, opacity;

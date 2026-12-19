@@ -21,7 +21,8 @@ export function initTheme(): void {
 
   const label = () => {
     const dark = current() === "dark";
-    for (const b of buttons) b.setAttribute("aria-label", (dark ? b.dataset.labelLight : b.dataset.labelDark) ?? "");
+    for (const b of buttons)
+      b.setAttribute("aria-label", (dark ? b.dataset.labelLight : b.dataset.labelDark) ?? "");
   };
 
   const set = (theme: Theme, remember: boolean) => {

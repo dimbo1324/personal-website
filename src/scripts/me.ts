@@ -36,7 +36,10 @@ export function initMe(root: HTMLElement): void {
 
   // A tap turns him; hover does it with CSS.
   photo.addEventListener("click", () => {
-    photo.setAttribute("aria-pressed", photo.getAttribute("aria-pressed") === "true" ? "false" : "true");
+    photo.setAttribute(
+      "aria-pressed",
+      photo.getAttribute("aria-pressed") === "true" ? "false" : "true",
+    );
   });
 
   if (reducedMotion()) return;

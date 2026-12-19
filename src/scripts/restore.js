@@ -15,7 +15,10 @@
     if (place.path === location.pathname) {
       const el = place.id ? document.getElementById(place.id) : null;
       const top = el
-        ? el.getBoundingClientRect().top + scrollY + place.ratio * el.offsetHeight - innerHeight * 0.25
+        ? el.getBoundingClientRect().top +
+          scrollY +
+          place.ratio * el.offsetHeight -
+          innerHeight * 0.25
         : place.scroll || 0;
       scrollTo({ top: Math.max(0, top), behavior: "instant" });
     }

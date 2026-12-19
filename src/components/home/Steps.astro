@@ -19,29 +19,34 @@ const PIECES = [
 ---
 
 <section class="steps" id="steps" data-anchor data-steps aria-label={t.steps.label}>
-  <svg class="steps-line" data-steps-svg viewBox="0 0 1440 730" preserveAspectRatio="none" aria-hidden="true">
+  <svg
+    class="steps-line"
+    data-steps-svg
+    viewBox="0 0 1440 730"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
     <path
       data-steps-path
       pathLength="1"
       data-draw
-      d="M-10 400 L440 400 C520 400 545 500 685 500 S850 400 930 400 L1014 400 L1104 486 L1276 306"></path>
+      d="M-10 400 L440 400 C520 400 545 500 685 500 S850 400 930 400 L1014 400 L1104 486 L1276 306"
+    ></path>
   </svg>
   <ol class="wrap steps-grid" style={`--longest: ${size}`}>
-    {
-      t.steps.items.map((item, i) => (
-        <li class="step" data-step={i}>
-          <h2 class="step-title fit">
-            <span class="hl">
-              <span>{item.title}</span>
-            </span>
-          </h2>
-          <svg class="piece" viewBox={PIECES[i]?.viewBox} aria-hidden="true">
-            <path d={PIECES[i]?.d} pathLength="1" data-draw />
-          </svg>
-          <p data-lang-fade>{item.text}</p>
-        </li>
-      ))
-    }
+    {t.steps.items.map((item, i) => (
+      <li class="step" data-step={i}>
+        <h2 class="step-title fit">
+          <span class="hl">
+            <span>{item.title}</span>
+          </span>
+        </h2>
+        <svg class="piece" viewBox={PIECES[i]?.viewBox} aria-hidden="true">
+          <path d={PIECES[i]?.d} pathLength="1" data-draw />
+        </svg>
+        <p data-lang-fade>{item.text}</p>
+      </li>
+    ))}
   </ol>
 </section>
 

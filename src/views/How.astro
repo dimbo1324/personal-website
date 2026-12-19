@@ -31,56 +31,72 @@ const titleLines = t.how.title.split("\n");
   <section class="path" id="path" data-anchor data-how aria-labelledby="how-title">
     <div class="wrap">
       <h1 id="how-title" class="how-title fit" style={`--longest: ${longest(titleLines)}`}>
-        {titleLines.map((line) => <span class="hl"><span>{line}</span></span>)}
+        {titleLines.map((line) => (
+          <span class="hl">
+            <span>{line}</span>
+          </span>
+        ))}
       </h1>
     </div>
     <div class="route" data-route aria-label={t.how.routeLabel}>
       <svg class="route-line" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
         <path class="rail" d={ROUTE} vector-effect="non-scaling-stroke"></path>
-        <path class="trail" data-route-path d={ROUTE} pathLength="1" vector-effect="non-scaling-stroke"></path>
+        <path
+          class="trail"
+          data-route-path
+          d={ROUTE}
+          pathLength="1"
+          vector-effect="non-scaling-stroke"
+        ></path>
       </svg>
       <svg class="route-down" viewBox="0 0 20 100" preserveAspectRatio="none" aria-hidden="true">
         <path d="M10 0 L10 100" pathLength="1" data-draw vector-effect="non-scaling-stroke"></path>
       </svg>
       <ol class="stops">
-        {
-          t.how.stops.map((stop, i) => {
-            const Icon = ICONS[i] ?? Store;
-            const [x, y] = STOPS[i] ?? [0, 0];
-            return (
-              <li class="stop on" data-stop={i} style={`--x: ${((x / 1440) * 100).toFixed(2)}%; --y: ${((y / 260) * 100).toFixed(2)}%`}>
-                <span class="dot" aria-hidden="true">
-                  <Icon size={30} stroke-width={1.9} />
-                </span>
-                <span class="stop-text">
-                  <h2>{stop.title}</h2>
-                  <p>{stop.text}</p>
-                </span>
-              </li>
-            );
-          })
-        }
+        {t.how.stops.map((stop, i) => {
+          const Icon = ICONS[i] ?? Store;
+          const [x, y] = STOPS[i] ?? [0, 0];
+          return (
+            <li
+              class="stop on"
+              data-stop={i}
+              style={`--x: ${((x / 1440) * 100).toFixed(2)}%; --y: ${((y / 260) * 100).toFixed(2)}%`}
+            >
+              <span class="dot" aria-hidden="true">
+                <Icon size={30} stroke-width={1.9} />
+              </span>
+              <span class="stop-text">
+                <h2>{stop.title}</h2>
+                <p>{stop.text}</p>
+              </span>
+            </li>
+          );
+        })}
       </ol>
-      <span class="route-coin" data-route-coin aria-hidden="true" translate="no">{i18n.money(5)}</span>
+      <span class="route-coin" data-route-coin aria-hidden="true" translate="no">
+        {i18n.money(5)}
+      </span>
     </div>
   </section>
 
   <section class="asks" id="asks" data-anchor data-smiles aria-labelledby="asks-title">
     <Edge color="var(--sky3)" />
     <div class="wrap">
-      <h2 id="asks-title" class="asks-title">{t.how.asksTitle}</h2>
+      <h2 id="asks-title" class="asks-title">
+        {t.how.asksTitle}
+      </h2>
       <ul class="ask-list">
-        {
-          t.how.asks.map((ask) => (
-            <li class="ask">
-              <h3 class="fit" style={`--longest: ${longest(ask.q)}`}>{ask.q}</h3>
-              <p>{ask.a}</p>
-              <svg viewBox="0 0 150 50" aria-hidden="true">
-                <path d={smile(150, 36)} data-smile />
-              </svg>
-            </li>
-          ))
-        }
+        {t.how.asks.map((ask) => (
+          <li class="ask">
+            <h3 class="fit" style={`--longest: ${longest(ask.q)}`}>
+              {ask.q}
+            </h3>
+            <p>{ask.a}</p>
+            <svg viewBox="0 0 150 50" aria-hidden="true">
+              <path d={smile(150, 36)} data-smile />
+            </svg>
+          </li>
+        ))}
       </ul>
       <p class="asks-end">{t.how.asksEnd}</p>
     </div>
@@ -90,12 +106,22 @@ const titleLines = t.how.title.split("\n");
     <Edge color="var(--band2)" />
     <div class="wrap onoff-grid">
       <div>
-        <h2 id="onoff-title" class="onoff-title fit" style={`--longest: ${longest(t.how.onoffTitle)}`}>
+        <h2
+          id="onoff-title"
+          class="onoff-title fit"
+          style={`--longest: ${longest(t.how.onoffTitle)}`}
+        >
           {t.how.onoffTitle}
         </h2>
         <p class="onoff-text">{t.how.onoffText}</p>
       </div>
-      <button class="switch" type="button" data-switch aria-pressed="true" aria-label={t.how.toggle}>
+      <button
+        class="switch"
+        type="button"
+        data-switch
+        aria-pressed="true"
+        aria-label={t.how.toggle}
+      >
         <svg viewBox="0 0 520 270" aria-hidden="true">
           <rect class="switch-track" width="520" height="270" rx="135"></rect>
           <g class="switch-knob">
@@ -276,7 +302,10 @@ const titleLines = t.how.title.split("\n");
       font-weight: 640;
       letter-spacing: -0.03em;
       white-space: nowrap;
-      transform: translate(calc(var(--route-w, 100vw) * 0.8472), calc(var(--route-h, 16rem) * 0.1385));
+      transform: translate(
+        calc(var(--route-w, 100vw) * 0.8472),
+        calc(var(--route-h, 16rem) * 0.1385)
+      );
     }
   }
 

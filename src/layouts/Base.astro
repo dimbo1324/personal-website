@@ -42,10 +42,8 @@ const extraFonts = locale.fonts.map((f) => EXTRA_FONT_VARIABLE[f]);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    {
-      /* The page curtain. Inline and before any script: from a stylesheet the rule can arrive after
-         the browser has decided, and the transition is dropped. */
-    }
+    {/* The page curtain. Inline and before any script: from a stylesheet the rule can arrive after
+         the browser has decided, and the transition is dropped. */}
     <style is:inline>
       @media (prefers-reduced-motion: no-preference) {
         @view-transition {
@@ -57,12 +55,10 @@ const extraFonts = locale.fonts.map((f) => EXTRA_FONT_VARIABLE[f]);
     <meta name="description" content={meta.description} />
     {!INDEXABLE && <meta name="robots" content="noindex, nofollow" />}
     {canonical && <link rel="canonical" href={canonical} />}
-    {
-      INDEXABLE &&
-        links.map(({ locale: l, path }) => (
-          <link rel="alternate" hreflang={l.code} href={absoluteUrl(path)} />
-        ))
-    }
+    {INDEXABLE &&
+      links.map(({ locale: l, path }) => (
+        <link rel="alternate" hreflang={l.code} href={absoluteUrl(path)} />
+      ))}
     {INDEXABLE && xDefault && <link rel="alternate" hreflang="x-default" href={xDefault} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={t.meta.siteName} />
@@ -80,13 +76,19 @@ const extraFonts = locale.fonts.map((f) => EXTRA_FONT_VARIABLE[f]);
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <script is:inline set:html={headScript} />
-    {preloads.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    {preloads.map((href) => (
+      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+    ))}
     <Font cssVariable="--font-geologica" />
     <Font cssVariable="--font-jetbrains-mono" />
-    {extraFonts.map((v) => <Font cssVariable={v as "--font-geologica"} />)}
+    {extraFonts.map((v) => (
+      <Font cssVariable={v as "--font-geologica"} />
+    ))}
   </head>
   <body>
-    <a class="skip" href="#main">{t.a11y.skip}</a>
+    <a class="skip" href="#main">
+      {t.a11y.skip}
+    </a>
     <Header i18n={i18n} page={page} />
     <main id="main">
       <slot />

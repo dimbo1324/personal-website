@@ -95,7 +95,10 @@ const en = {
     label: "How a payment goes, in three steps",
     items: [
       { title: "Look.", text: "The terminal finds your face. Nothing is charged yet." },
-      { title: "Smile.", text: "Your smile is the yes. The server compares it with your calm face." },
+      {
+        title: "Smile.",
+        text: "Your smile is the yes. The server compares it with your calm face.",
+      },
       { title: "Paid.", text: "The cashier sees the result. You take your coffee." },
     ],
   },
@@ -130,7 +133,8 @@ const en = {
   video: {
     title: "Latest video",
     text: "The newest upload from the Celeste channel is always here.",
-    textClip: "A fragment of the Celeste film. When the channel publishes, its newest video plays right here.",
+    textClip:
+      "A fragment of the Celeste film. When the channel publishes, its newest video plays right here.",
     follow: "Press play, and it stays with you while you scroll.",
     open: "Open on YouTube",
     play: "Play the video",
@@ -218,7 +222,10 @@ const en = {
     asks: [
       { q: "Is it a live person?", a: "A photo or a video on a screen doesn’t pass." },
       { q: "Who is it?", a: "The face is compared with people who turned Celeste on." },
-      { q: "Did they smile?", a: "The smile is read across several frames, against the calm face." },
+      {
+        q: "Did they smile?",
+        a: "The smile is read across several frames, against the calm face.",
+      },
     ],
     asksEnd: "Three times yes, and the payment goes to the bank.",
     onoffTitle: "On when you want it. Off just as easily.",
@@ -256,21 +263,43 @@ const en = {
     kotlinNote: "the Android app on the terminal",
     partsTitle: "What it’s made of",
     parts: [
-      { name: "Terminal app", what: "Takes the amount, finds the face, films the smile", tech: "Kotlin, Android {android} and newer" },
-      { name: "Gateway", what: "The only door in. Every request is encrypted and used once", tech: "Rust, mutual TLS" },
-      { name: "Four services", what: "Faces, customers, payments and the audit log", tech: "Rust, Tokio, NATS" },
-      { name: "Storage", what: "Details and face numbers are kept apart", tech: "PostgreSQL, Qdrant" },
+      {
+        name: "Terminal app",
+        what: "Takes the amount, finds the face, films the smile",
+        tech: "Kotlin, Android {android} and newer",
+      },
+      {
+        name: "Gateway",
+        what: "The only door in. Every request is encrypted and used once",
+        tech: "Rust, mutual TLS",
+      },
+      {
+        name: "Four services",
+        what: "Faces, customers, payments and the audit log",
+        tech: "Rust, Tokio, NATS",
+      },
+      {
+        name: "Storage",
+        what: "Details and face numbers are kept apart",
+        tech: "PostgreSQL, Qdrant",
+      },
     ],
     needTitle: "What you need to run it",
     need: "A small server with **{cores}\u00a0cores and {memory}\u00a0GB**. Terminals on **Android\u00a0{android}** or newer. A connection to your bank.",
-    needNote: "No certificates and no accuracy percentages yet. When they exist, they’ll be on this page.",
+    needNote:
+      "No certificates and no accuracy percentages yet. When they exist, they’ll be on this page.",
   },
 
   form: {
     title: "Say hello.",
     intro: "Tell me what you need. English or Russian is best, and I’m learning Spanish.",
     topic: "What about (optional)",
-    topics: { invest: "Investing", integrate: "Integration", work: "Work", other: "Something else" },
+    topics: {
+      invest: "Investing",
+      integrate: "Integration",
+      work: "Work",
+      other: "Something else",
+    },
     given: "Given name",
     family: "Family name",
     middle: "Middle name or patronymic (optional)",
@@ -312,7 +341,8 @@ const en = {
       text: "Dmitrii will write back to {email}.",
     },
     mailSubject: "Celeste: {topic}",
-    mailLong: "Your message is too long for a mail link, so the button copies it: paste it into the letter that opens.",
+    mailLong:
+      "Your message is too long for a mail link, so the button copies it: paste it into the letter that opens.",
     mailPaste: "(Paste your message here: it has just been copied.)",
     noscript: "This form needs JavaScript. Write to me directly:",
     open: "Open the form",
@@ -334,7 +364,6 @@ const en = {
     text: "There is no page at this address. A flat line means no.",
     home: "Back to the home page",
   },
-
 };
 
 export default en;

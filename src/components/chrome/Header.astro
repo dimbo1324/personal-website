@@ -31,20 +31,20 @@ const contact = pathFor(locale, "contact");
         <img class="mark-white" src={markWhite.src} width="36" height="36" alt="" />
         <img class="mark-color" src={markColor.src} width="36" height="36" alt="" />
       </span>
-      <span class="brand-name" translate="no">Celeste</span>
+      <span class="brand-name" translate="no">
+        Celeste
+      </span>
     </a>
 
     <nav class="nav" aria-label={t.a11y.mainNav}>
-      {
-        NAV_PAGES.map((key) => (
-          <a href={pathFor(locale, key)} aria-current={key === page ? "page" : undefined}>
-            {t.nav[key]}
-            <svg class="nav-smile" width="28" height="9" viewBox="0 0 28 9" aria-hidden="true">
-              <path d="M2 2 Q14 11 26 2" />
-            </svg>
-          </a>
-        ))
-      }
+      {NAV_PAGES.map((key) => (
+        <a href={pathFor(locale, key)} aria-current={key === page ? "page" : undefined}>
+          {t.nav[key]}
+          <svg class="nav-smile" width="28" height="9" viewBox="0 0 28 9" aria-hidden="true">
+            <path d="M2 2 Q14 11 26 2" />
+          </svg>
+        </a>
+      ))}
     </nav>
 
     <div class="head-tools">
@@ -56,29 +56,29 @@ const contact = pathFor(locale, "contact");
           </svg>
         </summary>
         <ul class="lang-list">
-          {
-            langs.map(({ locale: l, path }) => (
-              <li>
-                <a
-                  href={path}
-                  hreflang={l.code}
-                  lang={l.code}
-                  translate="no"
-                  data-lang-link={l.code}
-                  aria-current={l.code === locale.code ? "true" : undefined}
-                >
-                  {l.label}
-                  <svg width="30" height="14" viewBox="0 0 30 14" aria-hidden="true">
-                    <path d="M3 3 Q15 17 27 3" />
-                  </svg>
-                </a>
-              </li>
-            ))
-          }
+          {langs.map(({ locale: l, path }) => (
+            <li>
+              <a
+                href={path}
+                hreflang={l.code}
+                lang={l.code}
+                translate="no"
+                data-lang-link={l.code}
+                aria-current={l.code === locale.code ? "true" : undefined}
+              >
+                {l.label}
+                <svg width="30" height="14" viewBox="0 0 30 14" aria-hidden="true">
+                  <path d="M3 3 Q15 17 27 3" />
+                </svg>
+              </a>
+            </li>
+          ))}
         </ul>
       </details>
       <ThemeToggle i18n={i18n} />
-      <a class="btn head-cta" href={contact} data-open-form>{t.cta}</a>
+      <a class="btn head-cta" href={contact} data-open-form>
+        {t.cta}
+      </a>
     </div>
 
     <button
@@ -101,7 +101,9 @@ const contact = pathFor(locale, "contact");
             <img class="mark-white" src={markWhite.src} width="32" height="32" alt="" />
             <img class="mark-color" src={markColor.src} width="32" height="32" alt="" />
           </span>
-          <span class="brand-name" translate="no">Celeste</span>
+          <span class="brand-name" translate="no">
+            Celeste
+          </span>
         </a>
         <button
           class="menu-close"
@@ -116,34 +118,30 @@ const contact = pathFor(locale, "contact");
         </button>
       </div>
       <nav class="menu-nav" aria-label={t.a11y.mainNav}>
-        {
-          NAV_PAGES.map((key) => (
-            <a href={pathFor(locale, key)} aria-current={key === page ? "page" : undefined}>
-              {t.nav[key]}
-            </a>
-          ))
-        }
+        {NAV_PAGES.map((key) => (
+          <a href={pathFor(locale, key)} aria-current={key === page ? "page" : undefined}>
+            {t.nav[key]}
+          </a>
+        ))}
       </nav>
-      {
-        ENABLED_LOCALES.length > 1 && (
-          <ul class="menu-langs">
-            {langs.map(({ locale: l, path }) => (
-              <li>
-                <a
-                  href={path}
-                  hreflang={l.code}
-                  lang={l.code}
-                  translate="no"
-                  data-lang-link={l.code}
-                  aria-current={l.code === locale.code ? "true" : undefined}
-                >
-                  {chipLabel(l)}
-                </a>
-              </li>
-            ))}
-          </ul>
-        )
-      }
+      {ENABLED_LOCALES.length > 1 && (
+        <ul class="menu-langs">
+          {langs.map(({ locale: l, path }) => (
+            <li>
+              <a
+                href={path}
+                hreflang={l.code}
+                lang={l.code}
+                translate="no"
+                data-lang-link={l.code}
+                aria-current={l.code === locale.code ? "true" : undefined}
+              >
+                {chipLabel(l)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
       <div class="menu-theme">
         <ThemeToggle i18n={i18n} />
         <span class="menu-theme-label" aria-hidden="true">
@@ -151,7 +149,9 @@ const contact = pathFor(locale, "contact");
           <span class="when-dark">{t.theme.dark}</span>
         </span>
       </div>
-      <a class="btn btn-sun menu-cta" href={contact} data-open-form>{t.cta}</a>
+      <a class="btn btn-sun menu-cta" href={contact} data-open-form>
+        {t.cta}
+      </a>
     </div>
   </div>
 </header>
@@ -177,7 +177,8 @@ const contact = pathFor(locale, "contact");
 
   /* Without JavaScript there is no data-theme: the system decides, and the home page is day. */
   @media not (prefers-color-scheme: dark) {
-    :global(html:not([data-theme]):is([data-top="sky"], [data-top="plain"], [data-page="home"])) .site-header {
+    :global(html:not([data-theme]):is([data-top="sky"], [data-top="plain"], [data-page="home"]))
+      .site-header {
       --head-fg: var(--ink);
     }
   }
@@ -278,11 +279,15 @@ const contact = pathFor(locale, "contact");
   }
 
   @media not (prefers-color-scheme: dark) {
-    :global(html:not([data-theme]):is([data-top="sky"], [data-top="plain"], [data-page="home"])) .site-header .mark-color {
+    :global(html:not([data-theme]):is([data-top="sky"], [data-top="plain"], [data-page="home"]))
+      .site-header
+      .mark-color {
       opacity: 1;
     }
 
-    :global(html:not([data-theme]):is([data-top="sky"], [data-top="plain"], [data-page="home"])) .site-header .mark-white {
+    :global(html:not([data-theme]):is([data-top="sky"], [data-top="plain"], [data-page="home"]))
+      .site-header
+      .mark-white {
       opacity: 0;
     }
   }
@@ -464,7 +469,9 @@ const contact = pathFor(locale, "contact");
   }
 
   @media not (prefers-color-scheme: dark) {
-    :global(html:not([data-theme]):is([data-top="sky"], [data-top="plain"], [data-page="home"])) .site-header .head-cta {
+    :global(html:not([data-theme]):is([data-top="sky"], [data-top="plain"], [data-page="home"]))
+      .site-header
+      .head-cta {
       background: var(--ink);
       color: #ffffff;
     }

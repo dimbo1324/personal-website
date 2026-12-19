@@ -21,9 +21,17 @@ const label = t.closing.pages[next];
   <Edge color={above} />
   <div class="wrap">
     <p class="kicker">{t.closing.next}</p>
-    <a class="next fit" href={pathFor(i18n.locale, next)} style={`--longest: ${longest(label) + 2}`}>
-      <span class="hl"><span>{label}</span></span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"></path></svg>
+    <a
+      class="next fit"
+      href={pathFor(i18n.locale, next)}
+      style={`--longest: ${longest(label) + 2}`}
+    >
+      <span class="hl">
+        <span>{label}</span>
+      </span>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 12h15M13 5l7 7-7 7"></path>
+      </svg>
     </a>
     <div class="contacts-row">
       <Contacts i18n={i18n} />

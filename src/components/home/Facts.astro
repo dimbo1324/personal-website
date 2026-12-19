@@ -23,14 +23,12 @@ const note = i18n.fill(t.facts.note, {
     <p id="facts-title" class="statement" set:html={statement} />
     <p class="note">{note}</p>
     <ul class="status">
-      {
-        t.facts.status.map((item) => (
-          <li>
-            <h3>{item.title}</h3>
-            <p>{i18n.fill(item.text, { month: i18n.sinceMonth(TRIAL_SINCE.value) })}</p>
-          </li>
-        ))
-      }
+      {t.facts.status.map((item) => (
+        <li>
+          <h3>{item.title}</h3>
+          <p>{i18n.fill(item.text, { month: i18n.sinceMonth(TRIAL_SINCE.value) })}</p>
+        </li>
+      ))}
     </ul>
   </div>
 </section>

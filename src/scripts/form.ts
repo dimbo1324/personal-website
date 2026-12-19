@@ -91,14 +91,20 @@ function initForm(root: HTMLElement): FormHandle | null {
     });
   }
 
-  const value = (name: string) => (form.elements.namedItem(name) as HTMLInputElement | null)?.value.trim() ?? "";
+  const value = (name: string) =>
+    (form.elements.namedItem(name) as HTMLInputElement | null)?.value.trim() ?? "";
   const topics = JSON.parse(root.dataset.topics ?? "{}") as Record<string, string>;
-  const topic = () => (form.querySelector<HTMLInputElement>('input[name="topic"]:checked')?.value ?? "") as string;
+  const topic = () =>
+    (form.querySelector<HTMLInputElement>('input[name="topic"]:checked')?.value ?? "") as string;
 
   /** The visitor's message as a letter: what they wrote, then who they are. */
   const letter = () => {
     const familyFirst = form.querySelector('[data-field="family"]') === fields[0];
-    const name = (familyFirst ? [value("family"), value("given"), value("middle")] : [value("given"), value("middle"), value("family")])
+    const name = (
+      familyFirst
+        ? [value("family"), value("given"), value("middle")]
+        : [value("given"), value("middle"), value("family")]
+    )
       .filter(Boolean)
       .join(" ");
     return [value("message"), "", name, value("org"), value("email"), value("phone")]
@@ -120,7 +126,9 @@ function initForm(root: HTMLElement): FormHandle | null {
   const prepareMail = () => {
     const chosen = topic();
     const label = chosen && chosen !== "other" ? topics[chosen] : "";
-    const subject = label ? (root.dataset.subject ?? "{topic}").replace("{topic}", label) : "Celeste";
+    const subject = label
+      ? (root.dataset.subject ?? "{topic}").replace("{topic}", label)
+      : "Celeste";
     const link = (body: string) =>
       `mailto:${root.dataset.email ?? ""}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g, "\r\n"))}`;
     const full = link(letter());
@@ -144,7 +152,11 @@ function initForm(root: HTMLElement): FormHandle | null {
   const sent = () => {
     const title = panels.sent?.querySelector<HTMLElement>("[data-cf-sent-title]");
     const text = panels.sent?.querySelector<HTMLElement>("[data-cf-sent-text]");
-    const fill = (s: string) => s.replace("{given}", value("given")).replace("{family}", value("family")).replace("{email}", value("email"));
+    const fill = (s: string) =>
+      s
+        .replace("{given}", value("given"))
+        .replace("{family}", value("family"))
+        .replace("{email}", value("email"));
     if (title) title.textContent = fill(root.dataset.sentTitle ?? "");
     if (text) text.textContent = fill(root.dataset.sentText ?? "");
     show("sent");
@@ -196,8 +208,12 @@ function initForm(root: HTMLElement): FormHandle | null {
       const json = root.dataset.format !== "form";
       const response = await fetch(root.dataset.endpoint ?? "", {
         method: "POST",
-        headers: json ? { "Content-Type": "application/json", Accept: "application/json" } : { Accept: "application/json" },
-        body: json ? JSON.stringify(data) : new URLSearchParams(Object.entries(data).map(([k, v]) => [k, String(v)])),
+        headers: json
+          ? { "Content-Type": "application/json", Accept: "application/json" }
+          : { Accept: "application/json" },
+        body: json
+          ? JSON.stringify(data)
+          : new URLSearchParams(Object.entries(data).map(([k, v]) => [k, String(v)])),
         signal: controller.signal,
       });
       if (response.ok) sent();
@@ -257,7 +273,9 @@ function initForm(root: HTMLElement): FormHandle | null {
 /** Choose a topic, if the opener names one. */
 function chooseTopic(root: ParentNode, topic: string | undefined) {
   if (!topic) return;
-  const radio = root.querySelector<HTMLInputElement>(`input[name="topic"][value="${CSS.escape(topic)}"]`);
+  const radio = root.querySelector<HTMLInputElement>(
+    `input[name="topic"][value="${CSS.escape(topic)}"]`,
+  );
   if (radio) radio.checked = true;
 }
 
@@ -279,8 +297,14 @@ export function initForms(): void {
     sheet.showModal();
     sheet.querySelector<HTMLInputElement>(".cf-form:not([hidden]) .fields input")?.focus();
     if (!reduce) {
-      sheet.animate([{ transform: "translateX(100%)" }, { transform: "none" }], { duration: 800, easing });
-      sheet.animate([{ opacity: 0 }, { opacity: 0.5 }], { duration: 600, pseudoElement: "::backdrop" });
+      sheet.animate([{ transform: "translateX(100%)" }, { transform: "none" }], {
+        duration: 800,
+        easing,
+      });
+      sheet.animate([{ opacity: 0 }, { opacity: 0.5 }], {
+        duration: 600,
+        pseudoElement: "::backdrop",
+      });
     }
   };
 
@@ -292,15 +316,30 @@ export function initForms(): void {
       opener?.focus({ preventScroll: true });
     };
     if (reduce) return done();
-    sheet.animate([{ transform: "none" }, { transform: "translateX(100%)" }], { duration: 450, easing: "cubic-bezier(0.55, 0, 0.75, 0.2)" });
-    const fade = sheet.animate([{ opacity: 0.5 }, { opacity: 0 }], { duration: 450, pseudoElement: "::backdrop" });
+    sheet.animate([{ transform: "none" }, { transform: "translateX(100%)" }], {
+      duration: 450,
+      easing: "cubic-bezier(0.55, 0, 0.75, 0.2)",
+    });
+    const fade = sheet.animate([{ opacity: 0.5 }, { opacity: 0 }], {
+      duration: 450,
+      pseudoElement: "::backdrop",
+    });
     fade.finished.then(done, done);
   };
 
   // Links to the contact page open the sheet instead; on the contact page they lead to its form.
   document.addEventListener("click", (e) => {
     const link = (e.target as Element | null)?.closest<HTMLAnchorElement>("a[data-open-form]");
-    if (!link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (
+      !link ||
+      e.defaultPrevented ||
+      e.button !== 0 ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.shiftKey ||
+      e.altKey
+    )
+      return;
     const topic = link.dataset.topic;
     link.closest<HTMLElement>("[popover]")?.hidePopover?.();
     if (sheet) {
@@ -327,7 +366,8 @@ export function initForms(): void {
   sheet?.addEventListener("click", (e) => {
     if (e.target === sheet) {
       const r = sheet.getBoundingClientRect();
-      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      const inside =
+        e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
       if (!inside) close();
     }
   });

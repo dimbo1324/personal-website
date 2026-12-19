@@ -6,7 +6,14 @@
  */
 import qr from "../../assets/brand/qr-telegram-channel.svg";
 import { FORM } from "../../config/form";
-import { EMAILS, LINKS, PRIMARY_EMAIL, TELEGRAM_CHAT, TOPICS, WHATSAPP_CHAT } from "../../data/contact";
+import {
+  EMAILS,
+  LINKS,
+  PRIMARY_EMAIL,
+  TELEGRAM_CHAT,
+  TOPICS,
+  WHATSAPP_CHAT,
+} from "../../data/contact";
 import { longest, type I18n } from "../../i18n";
 import { resolveChannel, telegramLink, whatsappLink } from "../../lib/channels";
 
@@ -35,12 +42,61 @@ type FieldDef = {
   hint?: string;
   kind: "name" | "text" | "email" | "phone";
 };
-const given: FieldDef = { name: "given", label: f.given, type: "text", autocomplete: "given-name", required: true, error: f.errors.given, kind: "name" };
-const family: FieldDef = { name: "family", label: f.family, type: "text", autocomplete: "family-name", required: true, error: f.errors.family, kind: "name" };
-const middle: FieldDef = { name: "middle", label: f.middle, type: "text", autocomplete: "additional-name", required: false, error: f.errors.middle, kind: "name" };
-const org: FieldDef = { name: "org", label: f.org, type: "text", autocomplete: "organization", required: false, error: "", kind: "text" };
-const email: FieldDef = { name: "email", label: f.email, type: "email", autocomplete: "email", required: true, error: f.errors.email, kind: "email" };
-const phone: FieldDef = { name: "phone", label: f.phone, type: "tel", autocomplete: "tel", required: false, error: f.errors.phone, hint: f.phoneHint, kind: "phone" };
+const given: FieldDef = {
+  name: "given",
+  label: f.given,
+  type: "text",
+  autocomplete: "given-name",
+  required: true,
+  error: f.errors.given,
+  kind: "name",
+};
+const family: FieldDef = {
+  name: "family",
+  label: f.family,
+  type: "text",
+  autocomplete: "family-name",
+  required: true,
+  error: f.errors.family,
+  kind: "name",
+};
+const middle: FieldDef = {
+  name: "middle",
+  label: f.middle,
+  type: "text",
+  autocomplete: "additional-name",
+  required: false,
+  error: f.errors.middle,
+  kind: "name",
+};
+const org: FieldDef = {
+  name: "org",
+  label: f.org,
+  type: "text",
+  autocomplete: "organization",
+  required: false,
+  error: "",
+  kind: "text",
+};
+const email: FieldDef = {
+  name: "email",
+  label: f.email,
+  type: "email",
+  autocomplete: "email",
+  required: true,
+  error: f.errors.email,
+  kind: "email",
+};
+const phone: FieldDef = {
+  name: "phone",
+  label: f.phone,
+  type: "tel",
+  autocomplete: "tel",
+  required: false,
+  error: f.errors.phone,
+  hint: f.phoneHint,
+  kind: "phone",
+};
 const names = locale.nameOrder === "family-first" ? [family, given] : [given, family];
 const fields = [...names, middle, org, email, phone];
 
@@ -69,76 +125,101 @@ const chats = [
 >
   <div class="cf-main">
     <div class="cf-head" data-cf-head>
-      <Heading id={id("title")} class="cf-title fit" style={`--longest: ${longest(f.title)}`}>{f.title}</Heading>
+      <Heading id={id("title")} class="cf-title fit" style={`--longest: ${longest(f.title)}`}>
+        {f.title}
+      </Heading>
       <p class="cf-intro">{f.intro}</p>
     </div>
 
     <noscript>
-      <p class="cf-noscript">{f.noscript} <a href={`mailto:${PRIMARY_EMAIL}`}>{PRIMARY_EMAIL}</a></p>
+      <p class="cf-noscript">
+        {f.noscript} <a href={`mailto:${PRIMARY_EMAIL}`}>{PRIMARY_EMAIL}</a>
+      </p>
     </noscript>
 
     <form class="cf-form" data-cf-form novalidate aria-labelledby={id("title")}>
       <fieldset class="topics">
         <legend>{f.topic}</legend>
         <div class="chips">
-          {
-            TOPICS.map((topic) => (
-              <label class="chip">
-                <input type="radio" name="topic" value={topic} />
-                <span>{f.topics[topic]}</span>
-              </label>
-            ))
-          }
+          {TOPICS.map((topic) => (
+            <label class="chip">
+              <input type="radio" name="topic" value={topic} />
+              <span>{f.topics[topic]}</span>
+            </label>
+          ))}
         </div>
       </fieldset>
 
       <div class="fields">
-        {
-          fields.map((field) => (
-            <div class="field" data-field={field.name} data-kind={field.kind} data-required={field.required ? "true" : "false"}>
-              <label for={id(field.name)}>{field.label}</label>
-              <input
-                id={id(field.name)}
-                name={field.name}
-                type={field.type}
-                autocomplete={field.autocomplete}
-                inputmode={field.kind === "phone" ? "tel" : field.kind === "email" ? "email" : undefined}
-                maxlength={field.kind === "text" ? 120 : 100}
-                required={field.required}
-                aria-describedby={[field.hint ? id(`${field.name}-hint`) : "", id(`${field.name}-error`)].filter(Boolean).join(" ")}
-                spellcheck={field.kind === "name" || field.kind === "email" ? "false" : undefined}
-              />
-              <svg class="under" viewBox="0 0 340 24" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M2 5 Q170 5 338 5" vector-effect="non-scaling-stroke" />
-              </svg>
-              {field.hint && (
-                <p class="hint" id={id(`${field.name}-hint`)}>
-                  {field.hint}
-                </p>
-              )}
-              <p class="error" id={id(`${field.name}-error`)} hidden>
-                {field.error}
+        {fields.map((field) => (
+          <div
+            class="field"
+            data-field={field.name}
+            data-kind={field.kind}
+            data-required={field.required ? "true" : "false"}
+          >
+            <label for={id(field.name)}>{field.label}</label>
+            <input
+              id={id(field.name)}
+              name={field.name}
+              type={field.type}
+              autocomplete={field.autocomplete}
+              inputmode={
+                field.kind === "phone" ? "tel" : field.kind === "email" ? "email" : undefined
+              }
+              maxlength={field.kind === "text" ? 120 : 100}
+              required={field.required}
+              aria-describedby={[
+                field.hint ? id(`${field.name}-hint`) : "",
+                id(`${field.name}-error`),
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              spellcheck={field.kind === "name" || field.kind === "email" ? "false" : undefined}
+            />
+            <svg class="under" viewBox="0 0 340 24" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M2 5 Q170 5 338 5" vector-effect="non-scaling-stroke" />
+            </svg>
+            {field.hint && (
+              <p class="hint" id={id(`${field.name}-hint`)}>
+                {field.hint}
               </p>
-            </div>
-          ))
-        }
+            )}
+            <p class="error" id={id(`${field.name}-error`)} hidden>
+              {field.error}
+            </p>
+          </div>
+        ))}
       </div>
 
       <div class="field ta" data-field="message" data-kind="message" data-required="true">
         <label for={id("message")}>{f.message}</label>
-        <textarea id={id("message")} name="message" rows="4" maxlength="3000" required aria-describedby={id("message-error")}></textarea>
-        <p class="error" id={id("message-error")} hidden>{f.errors.message}</p>
+        <textarea
+          id={id("message")}
+          name="message"
+          rows="4"
+          maxlength="3000"
+          required
+          aria-describedby={id("message-error")}
+        ></textarea>
+        <p class="error" id={id("message-error")} hidden>
+          {f.errors.message}
+        </p>
       </div>
 
       <div class="field consent" data-field="consent" data-kind="consent" data-required="true">
         <label class="check">
           <input type="checkbox" name="consent" required aria-describedby={id("consent-error")} />
           <span class="box" aria-hidden="true">
-            <svg viewBox="0 0 26 26"><path d="M7 13.5 L11.4 18 L19.4 8.6"></path></svg>
+            <svg viewBox="0 0 26 26">
+              <path d="M7 13.5 L11.4 18 L19.4 8.6"></path>
+            </svg>
           </span>
           <span>{f.consent}</span>
         </label>
-        <p class="error" id={id("consent-error")} hidden>{f.errors.consent}</p>
+        <p class="error" id={id("consent-error")} hidden>
+          {f.errors.consent}
+        </p>
       </div>
 
       <!-- Only robots see and fill this one. -->
@@ -146,28 +227,54 @@ const chats = [
         <input type="text" name="nickname_2" tabindex="-1" autocomplete="off" />
       </div>
 
-      <p class="summary" data-cf-summary role="alert" hidden>{f.errors.summary}</p>
-      <button class="btn btn-sun send" type="submit" data-cf-send data-label={f.send} data-busy={f.sending}>{f.send}</button>
+      <p class="summary" data-cf-summary role="alert" hidden>
+        {f.errors.summary}
+      </p>
+      <button
+        class="btn btn-sun send"
+        type="submit"
+        data-cf-send
+        data-label={f.send}
+        data-busy={f.sending}
+      >
+        {f.send}
+      </button>
     </form>
 
     <div class="cf-panel" data-cf-panel="stub" hidden>
       <h3 tabindex="-1">{f.stub.title}</h3>
-      <p>{f.stub.text} <span data-cf-short>{f.stub.ready}</span></p>
-      <p data-cf-long hidden>{f.mailLong}</p>
+      <p>
+        {f.stub.text} <span data-cf-short>{f.stub.ready}</span>
+      </p>
+      <p data-cf-long hidden>
+        {f.mailLong}
+      </p>
       <div class="cf-actions">
-        <a class="btn btn-sun" data-cf-mail href={`mailto:${PRIMARY_EMAIL}`}>{f.stub.mail}</a>
-        <button class="btn btn-ghost" type="button" data-cf-copy data-done={f.stub.copied}>{f.stub.copy}</button>
-        <button class="btn btn-ghost" type="button" data-cf-back>{f.stub.back}</button>
+        <a class="btn btn-sun" data-cf-mail href={`mailto:${PRIMARY_EMAIL}`}>
+          {f.stub.mail}
+        </a>
+        <button class="btn btn-ghost" type="button" data-cf-copy data-done={f.stub.copied}>
+          {f.stub.copy}
+        </button>
+        <button class="btn btn-ghost" type="button" data-cf-back>
+          {f.stub.back}
+        </button>
       </div>
     </div>
 
     <div class="cf-panel" data-cf-panel="failed" hidden>
       <h3 tabindex="-1">{f.failed.title}</h3>
       <p>{f.failed.text}</p>
-      <p data-cf-long hidden>{f.mailLong}</p>
+      <p data-cf-long hidden>
+        {f.mailLong}
+      </p>
       <div class="cf-actions">
-        <button class="btn btn-sun" type="button" data-cf-retry>{f.failed.retry}</button>
-        <a class="btn btn-ghost" data-cf-mail href={`mailto:${PRIMARY_EMAIL}`}>{f.failed.mail}</a>
+        <button class="btn btn-sun" type="button" data-cf-retry>
+          {f.failed.retry}
+        </button>
+        <a class="btn btn-ghost" data-cf-mail href={`mailto:${PRIMARY_EMAIL}`}>
+          {f.failed.mail}
+        </a>
       </div>
     </div>
 
@@ -184,45 +291,61 @@ const chats = [
     <dl>
       <div>
         <dt>{f.side.email}</dt>
-        {EMAILS.map((address) => <dd><a href={`mailto:${address}`} translate="no">{address}</a></dd>)}
+        {EMAILS.map((address) => (
+          <dd>
+            <a href={`mailto:${address}`} translate="no">
+              {address}
+            </a>
+          </dd>
+        ))}
       </div>
       <div>
         <dt>{f.side.linkedin}</dt>
-        <dd><a href={LINKS.linkedin.href} rel="noopener" target="_blank">{LINKS.linkedin.name}</a></dd>
+        <dd>
+          <a href={LINKS.linkedin.href} rel="noopener" target="_blank">
+            {LINKS.linkedin.name}
+          </a>
+        </dd>
       </div>
       <div>
         <dt>{f.side.youtube}</dt>
-        <dd><a href={LINKS.youtube.href} rel="noopener" target="_blank" translate="no">{LINKS.youtube.handle}</a></dd>
+        <dd>
+          <a href={LINKS.youtube.href} rel="noopener" target="_blank" translate="no">
+            {LINKS.youtube.handle}
+          </a>
+        </dd>
       </div>
       <div>
         <dt>{f.side.channel}</dt>
-        <dd><a href={LINKS.telegramChannel.href} rel="noopener" target="_blank" translate="no">{LINKS.telegramChannel.handle}</a></dd>
+        <dd>
+          <a href={LINKS.telegramChannel.href} rel="noopener" target="_blank" translate="no">
+            {LINKS.telegramChannel.handle}
+          </a>
+        </dd>
       </div>
     </dl>
     <div class="qr">
       <img src={qr.src} width="128" height="128" alt="" loading="lazy" decoding="async" />
       <p>{f.side.scan}</p>
     </div>
-    {
-      chats.length > 0 && (
-        <div class="chats">
-          <p>{f.side.chat}</p>
-          <div class="chat-row">
-            {chats.map((c) =>
-              c.state.kind === "link" ? (
-                <a class="btn chat" href={c.state.href} rel="noopener" target="_blank">
-                  {c.label}
-                </a>
-              ) : (
-                <span class="btn chat stub" aria-disabled="true">
-                  {c.label}
-                </span>
-              ),
-            )}
-          </div>
+    {chats.length > 0 && (
+      <div class="chats">
+        <p>{f.side.chat}</p>
+        <div class="chat-row">
+          {chats.map((c) =>
+            c.state.kind === "link" ? (
+              <a class="btn chat" href={c.state.href} rel="noopener" target="_blank">
+                {c.label}
+              </a>
+            ) : (
+              <span class="btn chat stub" aria-disabled="true">
+                {c.label}
+              </span>
+            ),
+          )}
         </div>
-      )
-    }
+      </div>
+    )}
   </aside>
 </div>
 

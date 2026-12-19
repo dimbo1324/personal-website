@@ -61,13 +61,18 @@ export function useI18n(code: LocaleCode): I18n {
       }).format(amount),
     month: (iso) =>
       keepTail(
-        new Intl.DateTimeFormat(code, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(iso)),
+        new Intl.DateTimeFormat(code, { month: "long", year: "numeric", timeZone: "UTC" }).format(
+          new Date(iso),
+        ),
       ),
     date: (iso) =>
       keepTail(
-        new Intl.DateTimeFormat(code, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
-          new Date(iso),
-        ),
+        new Intl.DateTimeFormat(code, {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          timeZone: "UTC",
+        }).format(new Date(iso)),
       ),
     sinceMonth: (iso) => {
       // Format with the day, then drop the day: Intl then gives the month in the right case.
@@ -79,7 +84,12 @@ export function useI18n(code: LocaleCode): I18n {
       }).formatToParts(new Date(iso));
       const at = parts.findIndex((p) => p.type === "day");
       if (at >= 0) parts.splice(at, parts[at + 1]?.type === "literal" ? 2 : 1);
-      return keepTail(parts.map((p) => p.value).join("").trim());
+      return keepTail(
+        parts
+          .map((p) => p.value)
+          .join("")
+          .trim(),
+      );
     },
     fill,
     rich,

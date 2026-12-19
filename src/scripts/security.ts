@@ -41,12 +41,17 @@ export function initSecurity(root: HTMLElement): void {
     const x = -60 + (end + 60) * p;
     const after = Math.max(0, t - lag - dur);
     const hit = span(t, lag + dur - 0.05, lag + dur + 0.12);
-    const bump = ok ? 0 : 14 * s * Math.exp(-6 * after) * Math.sin(after * 24) * (t > lag + dur ? 1 : 0);
+    const bump = ok
+      ? 0
+      : 14 * s * Math.exp(-6 * after) * Math.sin(after * 24) * (t > lag + dur ? 1 : 0);
     gates.forEach((gate, i) => {
       const bad = i === gateIndex;
       const shake = bad ? 14 * s * Math.exp(-5 * after) * Math.sin(after * 26) * hit : 0;
       const g = (gx[i] ?? 0) + shake;
-      gate.setAttribute("d", `M${g.toFixed(1)} ${(y - 66 * s).toFixed(1)} Q${(g + 26 * s).toFixed(1)} ${y} ${g.toFixed(1)} ${(y + 66 * s).toFixed(1)}`);
+      gate.setAttribute(
+        "d",
+        `M${g.toFixed(1)} ${(y - 66 * s).toFixed(1)} Q${(g + 26 * s).toFixed(1)} ${y} ${g.toFixed(1)} ${(y + 66 * s).toFixed(1)}`,
+      );
       gate.style.stroke = bad ? mix(IDLE, CORAL, hit) : x > (gx[i] ?? 0) ? SUN : IDLE;
     });
     const bend = ok ? 40 * s * spring(span(t, lag + dur, lag + dur + 1.1), 2.2, 5) : 0;
@@ -74,7 +79,8 @@ export function initSecurity(root: HTMLElement): void {
     stop = animate((t) => draw(k, t, lag));
   };
 
-  for (const input of inputs) input.addEventListener("change", () => input.checked && play(Number(input.value), 0.35));
+  for (const input of inputs)
+    input.addEventListener("change", () => input.checked && play(Number(input.value), 0.35));
   addEventListener("resize", () => draw(current, 99, 0));
 
   // The page starts with a photo on a screen, played once the scene is in view.

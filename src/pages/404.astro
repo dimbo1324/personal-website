@@ -21,20 +21,20 @@ const blocks = ENABLED_LOCALES.map((locale) => {
     <svg class="nf-line" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true">
       <path d="M-10 20 L1450 20" vector-effect="non-scaling-stroke"></path>
     </svg>
-    <span class="nf-coin" aria-hidden="true" translate="no">{i18n.money(5)}</span>
+    <span class="nf-coin" aria-hidden="true" translate="no">
+      {i18n.money(5)}
+    </span>
     <h1 class="sr-only">404</h1>
     <div class="wrap nf-list" data-nf-list>
-      {
-        blocks.map((b) => (
-          <div class="nf-block" lang={b.code} data-nf={b.prefix}>
-            <h2>{b.t.title}</h2>
-            <p>{b.t.text}</p>
-            <a class="btn btn-sun" href={b.home}>
-              {b.t.home}
-            </a>
-          </div>
-        ))
-      }
+      {blocks.map((b) => (
+        <div class="nf-block" lang={b.code} data-nf={b.prefix}>
+          <h2>{b.t.title}</h2>
+          <p>{b.t.text}</p>
+          <a class="btn btn-sun" href={b.home}>
+            {b.t.home}
+          </a>
+        </div>
+      ))}
     </div>
   </section>
   <script is:inline>

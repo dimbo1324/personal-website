@@ -27,11 +27,26 @@ const { t } = i18n;
   />
   <Edge color="var(--soft)" />
   <div class="wrap foot-in">
-    <h2 id="foot-title" class="foot-title fit" style={`--longest: ${longest(t.footer.title)}`}><span class="hl"><span>{t.footer.title}</span></span></h2>
-    <p class="foot-text" data-lang-fade>{t.footer.text}</p>
+    <h2 id="foot-title" class="foot-title fit" style={`--longest: ${longest(t.footer.title)}`}>
+      <span class="hl">
+        <span>{t.footer.title}</span>
+      </span>
+    </h2>
+    <p class="foot-text" data-lang-fade>
+      {t.footer.text}
+    </p>
   </div>
-  <svg class="foot-line" data-foot-line viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M-10 20 L520 20 C600 20 620 70 720 70 S840 20 920 20 L1450 20" vector-effect="non-scaling-stroke"></path>
+  <svg
+    class="foot-line"
+    data-foot-line
+    viewBox="0 0 1440 90"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    <path
+      d="M-10 20 L520 20 C600 20 620 70 720 70 S840 20 920 20 L1450 20"
+      vector-effect="non-scaling-stroke"
+    ></path>
   </svg>
   <div class="wrap">
     <Contacts i18n={i18n} />

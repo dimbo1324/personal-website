@@ -13,7 +13,11 @@ export const PRIMARY_EMAIL = EMAILS[0];
 export const LINKS = {
   telegramChannel: { href: "https://t.me/celeste_pos", handle: "@celeste_pos" },
   youtube: { href: "https://www.youtube.com/@celeste-pay", handle: "@celeste-pay" },
-  linkedin: { href: "https://www.linkedin.com/in/dimbo1324/", handle: "dimbo1324", name: "Dmitrii Prikhodko" },
+  linkedin: {
+    href: "https://www.linkedin.com/in/dimbo1324/",
+    handle: "dimbo1324",
+    name: "Dmitrii Prikhodko",
+  },
 } as const;
 
 /**

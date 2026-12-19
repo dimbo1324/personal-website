@@ -4,13 +4,17 @@ import { ENABLED_LOCALES } from "../i18n/locales";
 import { PAGES, alternates, pathFor } from "../i18n/routes";
 
 /** `sitemap.xml` exists only when the domain is known: every page in every enabled language. */
-export const getStaticPaths: GetStaticPaths = () => (SITE_URL ? [{ params: { sitemap: "sitemap" } }] : []);
+export const getStaticPaths: GetStaticPaths = () =>
+  SITE_URL ? [{ params: { sitemap: "sitemap" } }] : [];
 
 export const GET: APIRoute = () => {
   const urls = ENABLED_LOCALES.flatMap((locale) =>
     PAGES.map(({ key }) => {
       const links = alternates(key)
-        .map((a) => `    <xhtml:link rel="alternate" hreflang="${a.locale.code}" href="${absoluteUrl(a.path)}"/>`)
+        .map(
+          (a) =>
+            `    <xhtml:link rel="alternate" hreflang="${a.locale.code}" href="${absoluteUrl(a.path)}"/>`,
+        )
         .join("\n");
       return `  <url>\n    <loc>${absoluteUrl(pathFor(locale, key))}</loc>\n${links}\n  </url>`;
     }),

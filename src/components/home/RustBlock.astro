@@ -46,14 +46,29 @@ const CODE = [
   `}`,
 ];
 
-const KEYWORDS = new Set(["pub", "enum", "impl", "async", "fn", "let", "else", "return", "match", "self", "await"]);
+const KEYWORDS = new Set([
+  "pub",
+  "enum",
+  "impl",
+  "async",
+  "fn",
+  "let",
+  "else",
+  "return",
+  "match",
+  "self",
+  "await",
+]);
 
 /** Highlighting in the spirit of the mockup: keywords, types, calls, punctuation, comments. */
 function highlight(line: string): string {
   const comment = line.match(/^(\s*\/\/[!/]?)( ?)(.*)$/);
   if (comment) {
     const [, slashes = "", space = "", rest = ""] = comment;
-    const body = escapeHtml(rest).replace(/\*\*(.+?)\*\*/g, '</span><b class="rk">$1</b><span class="rc">');
+    const body = escapeHtml(rest).replace(
+      /\*\*(.+?)\*\*/g,
+      '</span><b class="rk">$1</b><span class="rc">',
+    );
     return `<span class="rc">${escapeHtml(slashes + space)}${body}</span>`;
   }
   return line.replace(/[A-Za-z_]+|\s+|[^A-Za-z_\s]+/g, (m, i: number) => {
@@ -65,7 +80,10 @@ function highlight(line: string): string {
   });
 }
 
-const lines = CODE.map((line) => ({ html: highlight(line) || "&nbsp;", length: line.trim().length }));
+const lines = CODE.map((line) => ({
+  html: highlight(line) || "&nbsp;",
+  length: line.trim().length,
+}));
 const figures = i18n.fill(t.rust.figures, { lines: RUST_LINES.value, tests: RUST_TESTS.value });
 
 // Sparks: the same pseudo-random field as in the mockup.
@@ -107,7 +125,8 @@ const embers = Array.from({ length: 46 }, (_, i) => {
                 fill="none"
                 stroke="#2E8BFF"
                 stroke-width="9"
-                stroke-linecap="round"></path>
+                stroke-linecap="round"
+              ></path>
               <circle cx="720" cy="656" r="58" fill="#FFC83D"></circle>
               <path
                 d="M699 657 L715 673 L743 640"
@@ -115,12 +134,18 @@ const embers = Array.from({ length: 46 }, (_, i) => {
                 stroke="#12123F"
                 stroke-width="8"
                 stroke-linecap="round"
-                stroke-linejoin="round"></path>
+                stroke-linejoin="round"
+              ></path>
             </svg>
             <div class="far-head">
-              <span class="far-brand"><img src={markColor.src} width="36" height="36" alt="" />Celeste</span>
+              <span class="far-brand">
+                <img src={markColor.src} width="36" height="36" alt="" />
+                Celeste
+              </span>
               <span class="far-nav">
-                {NAV_PAGES.map((key) => <span>{t.nav[key]}</span>)}
+                {NAV_PAGES.map((key) => (
+                  <span>{t.nav[key]}</span>
+                ))}
               </span>
               <span class="far-right">
                 <span>{locale.short}</span>
@@ -129,7 +154,9 @@ const embers = Array.from({ length: 46 }, (_, i) => {
               </span>
             </div>
             <p class="far-title" style={`font-size: ${Math.round(116 * locale.heroScale)}px`}>
-              {t.hero.title.map((l) => <span>{l}</span>)}
+              {t.hero.title.map((l) => (
+                <span>{l}</span>
+              ))}
             </p>
             <p class="far-sub">{t.hero.sub}</p>
             <p class="far-paid">{t.hero.paid}</p>
@@ -138,23 +165,30 @@ const embers = Array.from({ length: 46 }, (_, i) => {
 
         <div class="win" data-win>
           <div class="win-bar">
-            <i></i><i></i><i></i><span>smile.rs</span>
+            <i></i>
+            <i></i>
+            <i></i>
+            <span>smile.rs</span>
           </div>
           <div class="win-code" data-code>
-            {
-              lines.map((l, i) => (
-                <div class="cl" data-len={l.length}>
-                  <em>{i + 1}</em>
-                  <span class="ct" set:html={l.html} />
-                </div>
-              ))
-            }
+            {lines.map((l, i) => (
+              <div class="cl" data-len={l.length}>
+                <em>{i + 1}</em>
+                <span class="ct" set:html={l.html} />
+              </div>
+            ))}
             <i class="caret" data-caret></i>
           </div>
           <div class="win-term" data-term>
-            <div><b class="rk">$</b> cargo run --release</div>
-            <div><span class="rc">Running</span> smile</div>
-            <div><b class="rk">{t.rust.output.paid}</b> <span class="rc">{t.rust.output.bye}</span></div>
+            <div>
+              <b class="rk">$</b> cargo run --release
+            </div>
+            <div>
+              <span class="rc">Running</span> smile
+            </div>
+            <div>
+              <b class="rk">{t.rust.output.paid}</b> <span class="rc">{t.rust.output.bye}</span>
+            </div>
           </div>
           <div class="sweep"></div>
         </div>
@@ -163,21 +197,26 @@ const embers = Array.from({ length: 46 }, (_, i) => {
 
     <div class="shade" data-shade aria-hidden="true"></div>
     <div class="embers" aria-hidden="true">
-      {
-        embers.map((e) => (
-          <span
-            class:list={["ember", { hot: e.hot }]}
-            style={`--x:${e.x}%;--s:${e.size}px;--d:${e.duration}s;--delay:${e.delay}s;--sway:${e.sway}px;--sd:${e.swayDuration}s;--o:${e.opacity}`}
-          >
-            <i></i>
-          </span>
-        ))
-      }
+      {embers.map((e) => (
+        <span
+          class:list={["ember", { hot: e.hot }]}
+          style={`--x:${e.x}%;--s:${e.size}px;--d:${e.duration}s;--delay:${e.delay}s;--sway:${e.sway}px;--sd:${e.swayDuration}s;--o:${e.opacity}`}
+        >
+          <i></i>
+        </span>
+      ))}
     </div>
-    <div class="bars" data-bars aria-hidden="true"><i></i><i></i></div>
+    <div class="bars" data-bars aria-hidden="true">
+      <i></i>
+      <i></i>
+    </div>
 
     <div class="rust-copy wrap" data-rust-copy>
-      <h2 id="rust-title" class="rust-title fit" style={`--longest: ${longest(t.rust.title)}`}><span class="hl"><span>{t.rust.title}</span></span></h2>
+      <h2 id="rust-title" class="rust-title fit" style={`--longest: ${longest(t.rust.title)}`}>
+        <span class="hl">
+          <span>{t.rust.title}</span>
+        </span>
+      </h2>
       <div class="rust-text">
         <p data-lang-fade>{t.rust.lead}</p>
         <p data-lang-fade>{figures}</p>

@@ -19,12 +19,19 @@ export const back = (x: number) => {
 export const spring = (x: number, f = 2.4, k = 5) =>
   x <= 0 ? 0 : 1 - Math.exp(-k * x) * Math.cos(f * Math.PI * x);
 
-const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) as [number, number, number];
+const hex = (c: string) =>
+  [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) as [number, number, number];
 /** Mix two #rrggbb colours. */
 export const mix = (a: string, b: string, t: number) => {
   const x = hex(a);
   const y = hex(b);
-  return `#${x.map((v, i) => Math.round(lerp(v, y[i] as number, t)).toString(16).padStart(2, "0")).join("")}`;
+  return `#${x
+    .map((v, i) =>
+      Math.round(lerp(v, y[i] as number, t))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
 };
 
 export const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;

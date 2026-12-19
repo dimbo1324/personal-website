@@ -17,21 +17,25 @@ const { t } = Astro.props.i18n;
   <Edge color="var(--bg)" />
   <div class="wrap doubt-grid">
     <div class="doubt-head">
-      <h2 id="doubt-title" class="doubt-title fit" style={`--longest: ${longest(t.doubt.title)}`}><span class="hl"><span>{t.doubt.title}</span></span></h2>
-      <p class="doubt-text" data-lang-fade>{t.doubt.text}</p>
+      <h2 id="doubt-title" class="doubt-title fit" style={`--longest: ${longest(t.doubt.title)}`}>
+        <span class="hl">
+          <span>{t.doubt.title}</span>
+        </span>
+      </h2>
+      <p class="doubt-text" data-lang-fade>
+        {t.doubt.text}
+      </p>
     </div>
     <ul class="rows">
-      {
-        t.doubt.rows.map((row, i) => (
-          <li class:list={["row", { yes: i === 0 }]} data-row={i}>
-            <span class="case">{row.case}</span>
-            <svg class="row-line" viewBox="0 0 160 44" aria-hidden="true">
-              <path d={i === 0 ? "M6 6 C41.6 47.6 118.4 47.6 154 6" : "M6 20 L154 20"} />
-            </svg>
-            <span class="result">{row.result}</span>
-          </li>
-        ))
-      }
+      {t.doubt.rows.map((row, i) => (
+        <li class:list={["row", { yes: i === 0 }]} data-row={i}>
+          <span class="case">{row.case}</span>
+          <svg class="row-line" viewBox="0 0 160 44" aria-hidden="true">
+            <path d={i === 0 ? "M6 6 C41.6 47.6 118.4 47.6 154 6" : "M6 20 L154 20"} />
+          </svg>
+          <span class="result">{row.result}</span>
+        </li>
+      ))}
     </ul>
   </div>
 </section>

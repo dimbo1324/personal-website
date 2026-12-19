@@ -23,7 +23,12 @@ const CYRILLIC_EXT = "U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F
 
 type Subset = [name: string, range: string];
 
-const RANGES = { latin: LATIN, "latin-ext": LATIN_EXT, cyrillic: CYRILLIC, "cyrillic-ext": CYRILLIC_EXT };
+const RANGES = {
+  latin: LATIN,
+  "latin-ext": LATIN_EXT,
+  cyrillic: CYRILLIC,
+  "cyrillic-ext": CYRILLIC_EXT,
+};
 
 function nonEmpty<T>(items: T[], what: string): [T, ...T[]] {
   const [first, ...rest] = items;
@@ -31,7 +36,14 @@ function nonEmpty<T>(items: T[], what: string): [T, ...T[]] {
   return [first, ...rest];
 }
 
-function localFamily(name: string, cssVariable: string, dir: string, file: string, subsets: Subset[], fallbacks: string[]) {
+function localFamily(
+  name: string,
+  cssVariable: string,
+  dir: string,
+  file: string,
+  subsets: Subset[],
+  fallbacks: string[],
+) {
   return {
     provider: fontProviders.local(),
     name,
@@ -56,8 +68,16 @@ function localFamily(name: string, cssVariable: string, dir: string, file: strin
 
 /** npm packages of the families a language may ask for in `LocaleDef.fonts`. */
 const PACKAGES: Record<ExtraFont, { pkg: string; name: string; cssVariable: string }> = {
-  "noto-sans-sc": { pkg: "@fontsource-variable/noto-sans-sc", name: "Noto Sans SC", cssVariable: EXTRA_FONT_VARIABLE["noto-sans-sc"] },
-  "noto-sans-jp": { pkg: "@fontsource-variable/noto-sans-jp", name: "Noto Sans JP", cssVariable: EXTRA_FONT_VARIABLE["noto-sans-jp"] },
+  "noto-sans-sc": {
+    pkg: "@fontsource-variable/noto-sans-sc",
+    name: "Noto Sans SC",
+    cssVariable: EXTRA_FONT_VARIABLE["noto-sans-sc"],
+  },
+  "noto-sans-jp": {
+    pkg: "@fontsource-variable/noto-sans-jp",
+    name: "Noto Sans JP",
+    cssVariable: EXTRA_FONT_VARIABLE["noto-sans-jp"],
+  },
 };
 
 /** A Fontsource variable package as a local family: every unicode-range slice of its `index.css`. */
@@ -96,7 +116,8 @@ function packageFamily(key: ExtraFont, forLocale: string) {
 
 export function fontFamilies() {
   const extra = new Map<ExtraFont, string>();
-  for (const locale of ENABLED_LOCALES) for (const font of locale.fonts) extra.set(font, locale.code);
+  for (const locale of ENABLED_LOCALES)
+    for (const font of locale.fonts) extra.set(font, locale.code);
   return [
     localFamily(
       "Geologica",
