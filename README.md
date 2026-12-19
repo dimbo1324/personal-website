@@ -59,16 +59,25 @@ Each switch is one file; nothing else changes.
 
 ## Languages
 
-`src/i18n/locales.ts` lists eight languages; two are enabled. The menu, the addresses, the sitemap
-and `hreflang` are built from that list. All text lives in `src/i18n/dict/<code>.ts`, and
-components hold none.
+The site speaks nine languages, all enabled, in this menu order: English (US) at `/`, then Spanish
+(Latin America) `/es/`, Portuguese (Brazil) `/pt/`, French `/fr/`, German `/de/`, Russian `/ru/`,
+Chinese (Simplified) `/zh/`, Japanese `/ja/` and Arabic `/ar/`. `src/i18n/locales.ts` lists them;
+the menu, the addresses, the sitemap and `hreflang` are built from that list. All text lives in
+`src/i18n/dict/<code>.ts`, and components hold none. Each language is written for its readers, not
+word for word: see the note at the top of each dictionary.
 
-To add a language:
+- Chinese, Japanese and Arabic bring their own font (`@fontsource-variable/noto-sans-sc`, `-jp`,
+  `-arabic`), loaded on that language only.
+- Arabic is written right to left: the page has `dir="rtl"` and mirrors. Code, sums, handles and
+  figures (everything marked `translate="no"`) stay left to right, and so do the photo strip and the
+  keypad of the terminal. Numbers keep Western digits (`intl` in the locale).
+- Big headings fit their column by their longest unbreakable word (`longest()` in
+  `src/i18n/index.ts`); Chinese and Japanese break between characters, so only their Latin words
+  count.
 
-1. Fill its dictionary. The first screens of the other six are already drafted there.
-2. Set `enabled: true` in `src/i18n/locales.ts`. A missing string stops the build, which names it.
-3. For Chinese or Japanese, install the font the build asks for:
-   `npm install @fontsource-variable/noto-sans-sc` or `@fontsource-variable/noto-sans-jp`.
+To add a language: write its dictionary with every key of the English one, add it to
+`src/i18n/locales.ts` and `src/i18n/dictionaries.ts`. A missing string stops the build, which names
+it.
 
 ## The terminal mode
 

@@ -13,6 +13,8 @@ const escapeHtml = (s: string) =>
 export interface I18n {
   locale: Locale;
   code: LocaleCode;
+  /** The tag for Intl: `code`, or the locale's own (Arabic keeps Western digits). */
+  intl: string;
   t: Dictionary;
   /** A number in the language's own format: 115,000 or 115 000. */
   num: (n: number, options?: Intl.NumberFormatOptions) => string;
@@ -33,8 +35,9 @@ export interface I18n {
 export function useI18n(code: LocaleCode): I18n {
   const locale = getLocale(code);
   const t = getDictionary(code);
+  const intl = ("intl" in locale ? locale.intl : undefined) ?? code;
   const num = (n: number, options?: Intl.NumberFormatOptions) =>
-    new Intl.NumberFormat(code, options).format(n);
+    new Intl.NumberFormat(intl, options).format(n);
   const value = (v: string | number) => (typeof v === "number" ? num(v) : v);
   const fill = (template: string, values: Values = {}) =>
     template.replace(/\{(\w+)\}/g, (all, key: string) =>
@@ -50,24 +53,28 @@ export function useI18n(code: LocaleCode): I18n {
   return {
     locale,
     code,
+    intl,
     t,
     num,
-    money: (amount, currency = "USD") =>
-      new Intl.NumberFormat(code, {
+    money: (amount, currency = "USD") => {
+      const text = new Intl.NumberFormat(intl, {
         style: "currency",
         currency,
         currencyDisplay: "narrowSymbol",
         maximumFractionDigits: 0,
-      }).format(amount),
+      }).format(amount);
+      // In a right-to-left page "5 US$" would come apart around its sign: keep it one LTR piece.
+      return locale.dir === "rtl" ? `\u2066${text.replace(/\u200f/g, "")}\u2069` : text;
+    },
     month: (iso) =>
       keepTail(
-        new Intl.DateTimeFormat(code, { month: "long", year: "numeric", timeZone: "UTC" }).format(
+        new Intl.DateTimeFormat(intl, { month: "long", year: "numeric", timeZone: "UTC" }).format(
           new Date(iso),
         ),
       ),
     date: (iso) =>
       keepTail(
-        new Intl.DateTimeFormat(code, {
+        new Intl.DateTimeFormat(intl, {
           day: "numeric",
           month: "long",
           year: "numeric",
@@ -76,7 +83,7 @@ export function useI18n(code: LocaleCode): I18n {
       ),
     sinceMonth: (iso) => {
       // Format with the day, then drop the day: Intl then gives the month in the right case.
-      const parts = new Intl.DateTimeFormat(code, {
+      const parts = new Intl.DateTimeFormat(intl, {
         day: "numeric",
         month: "long",
         year: "numeric",
@@ -96,13 +103,33 @@ export function useI18n(code: LocaleCode): I18n {
   };
 }
 
+/** Chinese and Japanese characters and their punctuation: a line may break between any two. */
+const CJK = /[\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]/u;
 /**
- * The longest run of a text that cannot break (words joined by no-break spaces count as one).
- * Big headings use it to stay within their column in any language: see `.fit` in global.css.
+ * How many Latin letters wide the narrowest piece of CJK text that cannot break is: a character
+ * and the punctuation that may not start a line, each about 1.6 Latin letters wide.
+ */
+const CJK_PIECE = 3.2;
+
+/**
+ * The longest run of a text that cannot break (words joined by no-break spaces count as one), in
+ * Latin letters. Big headings use it to stay within their column in any language: see `.fit` in
+ * global.css. Chinese and Japanese break between characters, so only their Latin words are long.
  */
 export function longest(text: string | readonly string[]): number {
   const all = typeof text === "string" ? [text] : text;
-  return Math.max(1, ...all.flatMap((t) => t.split(/[ \n]+/)).map((w) => [...w].length));
+  let most = 1;
+  for (const word of all.flatMap((t) => t.split(/[ \n]+/))) {
+    let run = 0;
+    for (const char of word) {
+      if (CJK.test(char)) {
+        most = Math.max(most, run, CJK_PIECE);
+        run = 0;
+      } else run += 1;
+    }
+    most = Math.max(most, run);
+  }
+  return most;
 }
 
 export { escapeHtml };

@@ -32,7 +32,7 @@ const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "00", "0"];
   class:list={["tm", mode]}
   data-terminal={mode}
   data-state={state}
-  data-locale={i18n.code}
+  data-locale={i18n.intl}
   data-say={JSON.stringify(t.say)}
   inert={mode === "auto"}
 >
@@ -261,6 +261,11 @@ const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "00", "0"];
     letter-spacing: -0.03em;
     line-height: 1.1;
     white-space: nowrap;
+  }
+
+  /* A keypad reads left to right in every language, as on any phone. */
+  :global([dir="rtl"]) .keys {
+    direction: ltr;
   }
 
   .keys {

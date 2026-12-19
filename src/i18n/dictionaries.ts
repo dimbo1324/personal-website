@@ -1,3 +1,4 @@
+import ar from "./dict/ar.ts";
 import de from "./dict/de.ts";
 import en from "./dict/en-US.ts";
 import es from "./dict/es-419.ts";
@@ -27,6 +28,7 @@ const DICTIONARIES = {
   de,
   "zh-Hans": zh,
   ja,
+  ar,
 } satisfies Registry;
 
 /** Paths of strings the reference has and `dict` lacks; arrays must keep the same length. */

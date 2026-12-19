@@ -962,6 +962,18 @@ const facts = t.rust.facts.map((fact) =>
     animation: claw-wave 5.2s calc(var(--i) * 0.7s) ease-in-out infinite;
   }
 
+  /*
+   * Right to left: the scene is not mirrored (code reads left to right), so the logo, the figures
+   * and the title keep to its free side on the left; only their words run right to left.
+   */
+  :global([dir="rtl"]) :is(.hud, .rust-copy, .rust-scene) {
+    direction: ltr;
+  }
+
+  :global([dir="rtl"]) :is(.hud-facts li, .rust-title, .rust-text) {
+    direction: rtl;
+  }
+
   /* Ferris stands at the lower right, level with the end of the words, a little paler. */
   .floor-crab {
     position: absolute;

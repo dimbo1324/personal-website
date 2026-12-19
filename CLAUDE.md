@@ -5,9 +5,12 @@ the owner's "smile line" mockup: a flat line means no, a curved line means yes. 
 lives in `C:\Users\dimbo1324\Desktop\sources\from git\celeste-pos`.
 
 - Reports to the owner are in Russian. Code, names, comments and commit messages are in English.
-- Site copy is bilingual: en-US at `/`, ru at `/ru/`. All text lives in `src/i18n/dict/<code>.ts`;
-  components hold no strings. Languages are listed in `src/i18n/locales.ts` (eight, two enabled);
-  an enabled language with gaps fails the build and names the missing strings.
+- Site copy is in nine languages, all enabled: en-US at `/`, then es-419, pt-BR, fr, de, ru, zh-Hans,
+  ja and ar under their prefixes. All text lives in `src/i18n/dict/<code>.ts`; components hold no
+  strings. Languages are listed in `src/i18n/locales.ts`; an enabled language with gaps fails the
+  build and names the missing strings. Arabic is right to left (`dir`), with LTR islands for
+  anything marked `translate="no"`. Every language reads as if a native speaker wrote it: no em
+  dashes, no word-for-word calques.
 - Stack: Astro 7 static, strict TypeScript, Tailwind CSS v4, Lucide, plain TypeScript for motion.
   No backend, no UI framework. Fonts are self-hosted (Geologica, JetBrains Mono).
 - **Objectivity.** Show only what exists in the Celeste code and has been checked. Payments go

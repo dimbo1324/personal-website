@@ -193,6 +193,17 @@ body {
   font-family: var(--font-noto-sans-jp, sans-serif), var(--font-sans);
 }
 
+/* Arabic: its own family first (only Arabic glyphs), Geologica after it for the Latin letters. */
+:lang(ar) body {
+  font-family: var(--font-noto-sans-arabic, sans-serif), var(--font-sans);
+  line-height: 1.7;
+}
+
+/* A joined script: any tracking breaks the joins between its letters. */
+:lang(ar) :is(*, *::before, *::after) {
+  letter-spacing: 0 !important;
+}
+
 h1,
 h2,
 h3 {
@@ -207,6 +218,25 @@ h3 {
 :lang(zh-Hans) :is(h1, h2, h3),
 :lang(ja) :is(h1, h2, h3) {
   letter-spacing: -0.02em;
+}
+
+/*
+ * Right to left. Handles, sums, figures and the brand (all marked translate="no") stay one
+ * left-to-right piece, so "@celeste-pay" or "5 US$" never come apart; arrows that mean
+ * "forward" (.fwd) point the other way.
+ */
+[dir="rtl"] [translate="no"] {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+[dir="rtl"] .fwd {
+  scale: -1 1;
+}
+
+/* Arabic letters reach higher and lower than Latin ones: the big headings need more room. */
+:lang(ar) :is(h1, h2, h3) {
+  line-height: 1.32;
 }
 
 p {
@@ -397,7 +427,8 @@ html.motion.lang-in [data-lang-fade] {
   justify-content: center;
   gap: 0.75rem;
   min-height: 3.5rem;
-  padding: 0 1.75rem;
+  max-width: 100%;
+  padding: 0.5rem 1.75rem;
   border: 0;
   border-radius: 999px;
   font: inherit;
@@ -405,9 +436,11 @@ html.motion.lang-in [data-lang-fade] {
   font-weight: 520;
   letter-spacing: -0.01em;
   line-height: 1.2;
+  text-align: center;
   text-decoration: none;
+  /* One line where it fits; a long label in some language takes two rather than overflow. */
+  text-wrap: balance;
   cursor: pointer;
-  white-space: nowrap;
   transition:
     transform 0.2s var(--ease-out),
     background-color 0.2s;

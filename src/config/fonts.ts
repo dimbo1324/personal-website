@@ -2,10 +2,10 @@
  * Font families for Astro's font API. All files are served from the site itself (SIL OFL fonts),
  * never from a third-party server.
  *
- * Geologica (text) and JetBrains Mono (code) live in `src/assets/fonts`. Chinese and Japanese need
- * big families that come as npm packages together with their language: when a language with
- * `fonts: ["noto-sans-sc"]` is enabled, run `npm install @fontsource-variable/noto-sans-sc` and the
- * family is registered here by itself, loaded only on that language.
+ * Geologica (text) and JetBrains Mono (code) live in `src/assets/fonts`. Chinese, Japanese and
+ * Arabic need families that come as npm packages together with their language: when a language
+ * with `fonts: ["noto-sans-sc"]` is enabled, run `npm install @fontsource-variable/noto-sans-sc`
+ * and the family is registered here by itself, loaded only on that language.
  */
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -66,23 +66,41 @@ function localFamily(
   };
 }
 
-/** npm packages of the families a language may ask for in `LocaleDef.fonts`. */
-const PACKAGES: Record<ExtraFont, { pkg: string; name: string; cssVariable: string }> = {
+/** The files of a CJK package: numbered slices of the whole script. */
+const CJK_SLICES = /-\d+-wght-normal\.woff2$/;
+
+/**
+ * npm packages of the families a language may ask for in `LocaleDef.fonts`. `files` picks the
+ * slices that are needed: all of a CJK family, only the Arabic subset of Noto Sans Arabic (its
+ * Latin letters stay Geologica's).
+ */
+const PACKAGES: Record<
+  ExtraFont,
+  { pkg: string; name: string; cssVariable: string; files: RegExp }
+> = {
   "noto-sans-sc": {
     pkg: "@fontsource-variable/noto-sans-sc",
     name: "Noto Sans SC",
     cssVariable: EXTRA_FONT_VARIABLE["noto-sans-sc"],
+    files: CJK_SLICES,
   },
   "noto-sans-jp": {
     pkg: "@fontsource-variable/noto-sans-jp",
     name: "Noto Sans JP",
     cssVariable: EXTRA_FONT_VARIABLE["noto-sans-jp"],
+    files: CJK_SLICES,
+  },
+  "noto-sans-arabic": {
+    pkg: "@fontsource-variable/noto-sans-arabic",
+    name: "Noto Sans Arabic",
+    cssVariable: EXTRA_FONT_VARIABLE["noto-sans-arabic"],
+    files: /-arabic-wght-normal\.woff2$/,
   },
 };
 
 /** A Fontsource variable package as a local family: every unicode-range slice of its `index.css`. */
 function packageFamily(key: ExtraFont, forLocale: string) {
-  const { pkg, name, cssVariable } = PACKAGES[key];
+  const { pkg, name, cssVariable, files } = PACKAGES[key];
   const require = createRequire(import.meta.url);
   let root: string;
   try {
@@ -94,7 +112,7 @@ function packageFamily(key: ExtraFont, forLocale: string) {
   }
   const css = readFileSync(join(root, "index.css"), "utf8");
   const variants = [...css.matchAll(/url\(\.\/files\/([^)]+)\)[^}]*?unicode-range:\s*([^;]+);/gs)]
-    .filter((m) => /-\d+-wght-normal\.woff2$/.test(m[1] ?? ""))
+    .filter((m) => files.test(m[1] ?? ""))
     .map((m) => ({
       src: [`${pkg}/files/${m[1]}`] as [string],
       weight: "100 900",

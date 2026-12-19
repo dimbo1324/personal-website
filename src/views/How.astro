@@ -167,6 +167,12 @@ const titleLines = t.how.title.split("\n");
     display: none;
   }
 
+  /* Right to left the road runs the other way: from the counter on the right to the bank. */
+  :global([dir="rtl"]) .route-down {
+    left: auto;
+    right: 1.75rem;
+  }
+
   .route-down {
     position: absolute;
     left: 1.75rem;
@@ -270,6 +276,14 @@ const titleLines = t.how.title.split("\n");
       position: absolute;
       inset: 0;
       display: block;
+    }
+
+    :global([dir="rtl"]) .route-line {
+      scale: -1 1;
+    }
+
+    :global([dir="rtl"]) .stop {
+      left: calc(100% - var(--x));
     }
 
     .stop {

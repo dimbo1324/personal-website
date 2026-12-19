@@ -41,10 +41,13 @@ function initRoute(root: HTMLElement): void {
     return r;
   };
 
+  // Right to left the drawing is mirrored (How.astro), and so is the coin on it.
+  const rtl = document.documentElement.dir === "rtl";
   const place = (p: number, up: number) => {
     const r = size();
     const pt = path.getPointAtLength(Math.min(p, at[3] ?? 1) * total);
-    const x = (pt.x / W) * r.width;
+    const along = (pt.x / W) * r.width;
+    const x = rtl ? r.width - along : along;
     const y = (pt.y / H) * r.height - 84 * (r.height / H) * up;
     coin.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     coin.style.opacity = p > 0.01 ? "1" : "0";
