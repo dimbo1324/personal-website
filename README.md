@@ -87,7 +87,10 @@ To add a language:
   [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Anochecer_en_Colonia_del_Sacramento.jpg).
 - Fonts: Geologica and JetBrains Mono, SIL Open Font License 1.1 (`src/assets/fonts/*/OFL.txt`).
 - Icons: [Lucide](https://lucide.dev), ISC.
-- Photographs, emblem and film: Dmitrii Prikhodko.
+- Rust logo: © Rust Foundation, CC BY 4.0, unchanged in shape. Celeste is not affiliated with the
+  Rust Foundation.
+- Ferris the crab: Karen Rustad Tölva, [public domain](https://rustacean.net).
+- Photographs, emblem, film and the picture of the flag: from the Celeste project.
 
 ## Licence
 

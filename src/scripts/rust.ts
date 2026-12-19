@@ -9,12 +9,20 @@ const DURATION = 4.6; // seconds of the mockup's camera move played over the pin
 const PLAY_SHARE = 0.9; // the rest of the scroll holds the last frame and lets the bars go
 
 export function initRust(root: HTMLElement): void {
+  // Ferris stands on the figures, however many lines they take.
+  const text = root.querySelector<HTMLElement>("[data-rust-text]");
+  if (text) {
+    new ResizeObserver(() => root.style.setProperty("--text-h", `${text.offsetHeight}px`)).observe(
+      text,
+    );
+  }
   if (reducedMotion()) return;
   const q = <T extends Element>(sel: string) => root.querySelector<T>(sel) as T;
   const pin = q<HTMLElement>(".rust-pin");
   const world = q<HTMLElement>("[data-world]");
   const far = q<HTMLElement>("[data-far]");
   const win = q<HTMLElement>("[data-win]");
+  const gear = q<HTMLElement>("[data-big-gear]");
   const shade = q<HTMLElement>("[data-shade]");
   const caret = q<HTMLElement>("[data-caret]");
   const [barTop, barBottom] = [...root.querySelectorAll<HTMLElement>("[data-bars] i")];
@@ -62,6 +70,8 @@ export function initRust(root: HTMLElement): void {
       if (pinned) html.dataset.rust = "pinned";
       else delete html.dataset.rust;
     }
+
+    gear.style.setProperty("--turn", p.toFixed(4));
 
     // Camera: from right over the first lines back to the whole window and the site.
     const c = easeInOut(span(T, 0.35, 4.1));
