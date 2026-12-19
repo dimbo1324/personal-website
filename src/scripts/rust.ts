@@ -1,8 +1,8 @@
 /**
  * The Rust block: a camera move played by the scroll. The block is tall and its frame is sticky;
  * how far it has scrolled becomes a time `T` on the mockup's timeline (seconds). Nothing listens to
- * the wheel: the page scrolls as always. Between the scrolls only the forge lives: the gears creep
- * and throw a spark now and then.
+ * the wheel: the page scrolls as always. Between the scrolls only the forge lives and
+ * throws a spark now and then.
  */
 import { clamp, easeInOut, easeOut, lerp, reducedMotion, smooth, span } from "./motion";
 import { makeSparks } from "./sparks";
@@ -14,21 +14,14 @@ export function initRust(root: HTMLElement): void {
   if (reducedMotion()) return;
   const q = <T extends Element>(sel: string) => root.querySelector<T>(sel) as T;
   const pin = q<HTMLElement>(".rust-pin");
-  const world = q<HTMLElement>("[data-world]");
+  const worlds = [...root.querySelectorAll<HTMLElement>(".world")];
   const far = q<HTMLElement>("[data-far]");
   const win = q<HTMLElement>("[data-win]");
-  const gear = q<HTMLElement>("[data-big-gear]");
   const shade = q<HTMLElement>("[data-shade]");
   const crab = q<HTMLElement>("[data-crab]");
   const logo = q<HTMLElement>("[data-hud-gear]");
   const facts = [...root.querySelectorAll<HTMLElement>("[data-fact]")];
   const title = q<HTMLElement>(".rust-title");
-  const forge = q<HTMLElement>("[data-forge]");
-  const wheels = [...root.querySelectorAll<HTMLElement>("[data-wheel]")].map((el) => ({
-    el,
-    ratio: Number(el.dataset.ratio),
-    phase: Number(el.dataset.phase),
-  }));
   const caret = q<HTMLElement>("[data-caret]");
   const [barTop, barBottom] = [...root.querySelectorAll<HTMLElement>("[data-bars] i")];
   const rows = [...root.querySelectorAll<HTMLElement>(".cl")];
@@ -57,7 +50,7 @@ export function initRust(root: HTMLElement): void {
     const k = phoneQuery.matches
       ? Math.min(Math.max(w / 390, h / 844), (h / 844) * 1.15)
       : Math.max(w / 1440, h / 900);
-    world.style.setProperty("--k", k.toFixed(4));
+    for (const w of worlds) w.style.setProperty("--k", k.toFixed(4));
   };
 
   let titled = false;
@@ -77,8 +70,6 @@ export function initRust(root: HTMLElement): void {
       if (pinned) html.dataset.rust = "pinned";
       else delete html.dataset.rust;
     }
-
-    gear.style.setProperty("--turn", p.toFixed(4));
 
     // Camera: from right over the first lines back to the whole window and the site.
     const c = easeInOut(span(T, 0.35, 4.1));
@@ -155,9 +146,11 @@ export function initRust(root: HTMLElement): void {
 
   // ---- the forge ----
   const canvas = q<HTMLCanvasElement>("[data-sparks]");
+  const front = q<HTMLCanvasElement>("[data-sparks-front]");
   const small = phoneQuery.matches || innerWidth < 900;
-  const sparks = makeSparks(canvas, small ? 60 : 170, Math.min(devicePixelRatio, small ? 1 : 1.5));
-  let angle = 0;
+  const density = Math.min(devicePixelRatio, small ? 1 : 1.5);
+  const sparks = makeSparks(canvas, small ? 50 : 150, density);
+  const struck = makeSparks(front, small ? 24 : 90, density);
   let lastY = scrollY;
   let lastT = 0;
   let owed = 0;
@@ -170,43 +163,40 @@ export function initRust(root: HTMLElement): void {
     lastT = now;
     const moved = scrollY - lastY;
     lastY = scrollY;
-    // The scroll turns the mechanism; on its own it only creeps.
-    angle += moved * 0.16 + dt * 7;
-    for (const w of wheels)
-      w.el.style.transform = `rotate(${(w.phase + w.ratio * angle).toFixed(2)}deg)`;
+    const push = Math.min(1, Math.abs(moved) / 40);
     if (sparks) {
-      const at = canvas.getBoundingClientRect();
-      const f = forge.getBoundingClientRect();
-      const u = f.width / 700;
-      const push = Math.min(1, Math.abs(moved) / 40);
-      owed += dt * (9 + push * (small ? 70 : 190));
+      owed += dt * (14 + push * (small ? 70 : 190));
       const n = Math.floor(owed);
       owed -= n;
-      // Where the first two wheels meet: the iron grinds there.
-      if (n)
+      // Out of the hot seam in the floor, a handful at a time from one place, like blows.
+      for (let left = n; left > 0; left -= 6)
         sparks.strike(
-          f.left - at.left + 311 * u,
-          f.top - at.top + 272 * u,
-          n,
-          -2.35,
-          0.75,
-          420 + push * 420,
+          sparks.width * (0.3 + Math.random() * 0.66),
+          sparks.height - 4,
+          Math.min(6, left),
+          -1.57 + (Math.random() - 0.5) * 0.5,
+          0.5,
+          620 + push * 380,
         );
+      sparks.step(dt);
+    }
+    if (struck) {
       if (blow) {
-        blow = false;
+        const from = front.getBoundingClientRect();
         const b = title.getBoundingClientRect();
         for (const x of [0.12, 0.45, 0.8])
-          sparks.strike(
-            b.left - at.left + b.width * x,
-            b.bottom - at.top - 8,
-            small ? 14 : 34,
+          struck.strike(
+            b.left - from.left + b.width * x,
+            b.bottom - from.top - 8,
+            small ? 8 : 30,
             -1.57,
             1.25,
             620,
           );
       }
-      sparks.step(dt);
+      struck.step(dt);
     }
+    blow = false;
     beat = requestAnimationFrame(forgeFrame);
   };
   new IntersectionObserver(([entry]) => {
@@ -233,6 +223,7 @@ export function initRust(root: HTMLElement): void {
   addEventListener("resize", () => {
     fit();
     sparks?.resize();
+    struck?.resize();
     schedule();
   });
   phoneQuery.addEventListener("change", () => {
