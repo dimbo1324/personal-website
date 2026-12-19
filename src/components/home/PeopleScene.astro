@@ -118,7 +118,7 @@ const windows = [
     <circle
       cx={sx}
       cy={sy}
-      r={sr * (kind === "dusk" ? 3 : 3.7)}
+      r={sr * { dawn: 3.7, noon: 2.1, dusk: 3 }[kind]}
       fill={`url(#${id("glow")})`}
     ></circle>
     <circle class="halo" cx={sx} cy={sy} r={sr * 1.72} fill={GLOW} opacity="0.2"></circle>
