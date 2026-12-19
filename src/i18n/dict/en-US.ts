@@ -101,6 +101,8 @@ const en = {
       },
       { title: "Paid.", text: "The cashier sees the result. You take your coffee." },
     ],
+    camera: "Pay with your own smile",
+    drawn: "Or try a drawn terminal",
   },
 
   doubt: {
@@ -140,7 +142,12 @@ const en = {
     play: "Play the video",
     pause: "Pause the video",
     close: "Close the small player",
-    cover: "The Celeste emblem in a face frame, the cover of the video",
+    cover: "A Celeste terminal taking one payment after another, the cover of the video",
+    seek: "Move through the video",
+    full: "Full screen",
+    more: "More",
+    speed: "Speed",
+    again: "Repeat",
   },
 
   people: {
@@ -189,7 +196,7 @@ const en = {
   gallery: {
     title: "Behind the smile",
     text: "The counter, the code and the city where Celeste is made. The photographs are on their way: these places are waiting for them.",
-    soon: "Photo coming soon",
+    soon: "A drawing, photo soon",
     open: "Open the picture: {title}",
     prev: "Previous picture",
     next: "Next picture",
@@ -204,6 +211,117 @@ const en = {
       { title: "The author", alt: "Dmitrii Prikhodko at work" },
       { title: "Late evening", alt: "Work on Celeste in the evening" },
       { title: "Montevideo", alt: "The city where Celeste is made" },
+    ],
+  },
+
+  terminal: {
+    demo: "DEMO",
+    amount: "Amount",
+    total: "Total to pay",
+    erase: "Erase the last digit",
+    charge: "Pay with a smile",
+    again: "New payment",
+    retry: "Try again",
+    checks: ["Distance", "Light", "Calm face", "Smile"],
+    say: {
+      look: "Look at the camera",
+      lookHint: "Put your face inside the oval",
+      smile: "Smile to pay",
+      smileHint: "Pull the line down",
+      smileHintCamera: "A real one is best",
+      smileHintNone: "No camera, so press the button",
+      check: "Checking…",
+      checkHint: "The server does this on a real terminal",
+      paid: "Paid",
+      paidNote: "An imitation: no money has moved",
+      refused: "Not charged",
+      refusedText: "No smile, no payment. Looking isn’t paying.",
+      loading: "One moment, the camera is waking up",
+      noFace: "I can’t see a face yet",
+      closer: "Come a little closer",
+      dark: "It is too dark here",
+      calm: "First a calm face, please",
+    },
+    receipt: {
+      demo: "DEMO, NOT A RECEIPT",
+      sum: "AMOUNT",
+      smile: "SMILE",
+      yes: "YES",
+      note: "NO MONEY HAS MOVED",
+    },
+    try: {
+      title: "Try it yourself",
+      text: "This terminal works like the real one, only it is drawn. Type an amount, look, smile.",
+      steps: [
+        "Type any amount and press “Pay with a smile”.",
+        "The terminal looks for a face: not too far, enough light, calm.",
+        "Now the smile. Pull the line on the screen down, or press the button.",
+        "The answer. With a smile the paper comes out, without one nothing is charged.",
+      ],
+      smile: "Smile",
+      noSmile: "Don’t smile",
+      note: "The checks here are slowed down so you can see them. The best real result so far is {seconds} seconds.",
+    },
+    mode: {
+      name: "Terminal mode",
+      title: "Pay with your own smile",
+      offer:
+        "Turn this phone or computer into a Celeste terminal: your camera, your smile, no sign-up.",
+      open: "Open the terminal",
+      text: "Type an amount, press the button and smile at the camera.",
+      privacy:
+        "This is an imitation: nobody is recognized and no money moves. The camera is read only on this device, the picture is not kept and not sent.",
+      short: "An imitation. The picture stays on this device.",
+      smile: "Smile without a camera",
+      close: "Leave the terminal mode",
+    },
+  },
+
+  journal: {
+    title: "Journal",
+    text: "What was done and when. The dates come from the history of the code, not from memory.",
+    link: "The journal of the project",
+    entries: [
+      {
+        title: "This site",
+        text: "Built by the same developer: one line that smiles, in two languages for now.",
+      },
+      {
+        title: "Trial operation",
+        text: "Celeste runs on real terminals with the test server and a bank simulator.",
+      },
+      {
+        title: "The server judges the smile",
+        text: "It reads a short series of frames and compares them with the calm face. Without a smile nothing is charged.",
+      },
+      {
+        title: "The name Celeste",
+        text: "The project got its name and its emblem, a capybara in a face frame.",
+      },
+      {
+        title: "A small server is enough",
+        text: "Everything fits on {cores} cores and {memory} GB, without a graphics card.",
+      },
+      {
+        title: "{ms} milliseconds",
+        text: "The quickest payment so far, measured on a terminal from the smile to the answer.",
+      },
+      {
+        title: "A bank simulator with accounts",
+        text: "Test customers got balances, so a payment can also be declined for lack of money.",
+      },
+      {
+        title: "Consent on the terminal",
+        text: "A customer turns Celeste on at the counter and agrees to it first.",
+      },
+      {
+        title: "The server in Rust",
+        text: "The gateway, the face service and the audit log: the first three services.",
+      },
+      {
+        title: "The first commit",
+        text: "The Android app of the terminal. Everything started here.",
+      },
     ],
   },
 

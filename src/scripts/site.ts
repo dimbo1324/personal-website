@@ -15,6 +15,8 @@ import { initReveal } from "./reveal";
 import { initRust } from "./rust";
 import { initScrollLine } from "./scrollline";
 import { initSecurity } from "./security";
+import { initDemo } from "./terminal";
+import { initTerminalMode } from "./terminalMode";
 import { initTheme } from "./theme";
 import { initVideo } from "./video";
 
@@ -39,6 +41,8 @@ const scenes: [string, (el: HTMLElement) => void][] = [
   ["[data-gates]", initSecurity],
   ["[data-bars]", initInside],
   ["[data-sline]", initScrollLine],
+  ["[data-demo]", initDemo],
+  ["[data-tmode]", (el) => initTerminalMode(el as HTMLDialogElement)],
 ];
 for (const [selector, init] of scenes) {
   const el = document.querySelector<HTMLElement>(selector);

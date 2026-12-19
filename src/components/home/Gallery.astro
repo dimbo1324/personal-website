@@ -2,14 +2,14 @@
 /**
  * The gallery: photographs hang on the line that runs through the site, and it gives under each of
  * them. The row scrolls sideways (wheel, finger, drag or the glass buttons), the pictures swing a
- * little; a press opens one on the whole screen. Places without a photo show a drawn placeholder:
+ * little; a press opens one on the whole screen. Places without a photo show a drawing:
  * see src/data/gallery.ts.
  */
 import { Picture } from "astro:assets";
 import { GALLERY } from "../../data/gallery";
 import { longest, type I18n } from "../../i18n";
 import Edge from "../ui/Edge.astro";
-import GalleryBlank from "./GalleryBlank.astro";
+import GalleryArt from "./GalleryArt.astro";
 
 interface Props {
   i18n: I18n;
@@ -87,7 +87,7 @@ const items = GALLERY.map((place, i) => {
                     draggable="false"
                   />
                 ) : (
-                  <GalleryBlank sky={item.sky} label={t.gallery.soon} />
+                  <GalleryArt file={item.file} label={t.gallery.soon} />
                 )}
               </span>
               <span class="caption">{item.title}</span>
@@ -327,12 +327,11 @@ const items = GALLERY.map((place, i) => {
     transition: transform 0.7s var(--ease-out);
   }
 
-  .frame:hover .shot :global(img),
-  .frame:hover .shot :global(.blank-sun) {
+  .frame:hover .shot :global(:is(img, .art svg)) {
     scale: 1.06;
   }
 
-  .shot :global(.blank-sun) {
+  .shot :global(:is(img, .art svg)) {
     transition: scale 0.7s var(--ease-out);
   }
 

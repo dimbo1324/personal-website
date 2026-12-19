@@ -3,6 +3,7 @@
 import { FASTEST_PAYMENT, TRIAL_SINCE } from "../../data/facts";
 import Edge from "../ui/Edge.astro";
 import type { I18n } from "../../i18n";
+import { pathFor } from "../../i18n/routes";
 
 interface Props {
   i18n: I18n;
@@ -30,6 +31,9 @@ const note = i18n.fill(t.facts.note, {
         </li>
       ))}
     </ul>
+    <a class="to-journal" href={`${pathFor(i18n.locale, "inside")}#journal`}>
+      {t.journal.link}
+    </a>
   </div>
 </section>
 
@@ -83,6 +87,17 @@ const note = i18n.fill(t.facts.note, {
     margin-top: clamp(2rem, 4vw, 3rem);
     color: var(--tx2);
     font-size: var(--fs-small);
+  }
+
+  .to-journal {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 2rem;
+    font-weight: 480;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
   }
 
   .status {

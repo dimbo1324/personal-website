@@ -1,6 +1,7 @@
 ---
 /** Inside: the server is Rust, what Celeste is made of, what you need to run it. */
 import Closing from "../components/chrome/Closing.astro";
+import Journal from "../components/inside/Journal.astro";
 import Edge from "../components/ui/Edge.astro";
 import { ANDROID_MIN, KOTLIN_LINES, RUST_LINES, SERVER } from "../data/facts";
 import Base from "../layouts/Base.astro";
@@ -88,7 +89,9 @@ const need = i18n.rich(t.inside.need, {
     </div>
   </section>
 
-  <Closing i18n={i18n} next="contact" above="var(--soft)" slot="after" />
+  <Journal i18n={i18n} />
+
+  <Closing i18n={i18n} next="contact" above="var(--bg)" slot="after" />
 </Base>
 
 <style>
