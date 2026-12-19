@@ -87,6 +87,11 @@ const LOOK: { topic: Topic; kind: Kind; sky: string[]; ground: string; ink: stri
                     <path d="M5 12h14M13 6l6 6-6 6" />
                   </svg>
                 </span>
+                <svg class="sign" viewBox="-30 -24 60 40" aria-hidden="true">
+                  <circle cx="-9" cy="-14" r="3"></circle>
+                  <circle cx="9" cy="-14" r="3"></circle>
+                  <path d="M-22 4 Q0 4 22 4"></path>
+                </svg>
               </span>
             </a>
           </li>
@@ -207,6 +212,54 @@ const LOOK: { topic: Topic; kind: Kind; sky: string[]; ground: string; ink: stri
 
   .go svg {
     transition: transform 0.4s var(--ease-out);
+  }
+
+  /* The sign of the site: flat at rest, under the pointer it bends and gets its two dots. */
+  .sign {
+    position: absolute;
+    right: calc(var(--pad) - 0.25rem);
+    bottom: calc(var(--pad) - 0.125rem);
+    width: 3.25rem;
+    overflow: visible;
+  }
+
+  .sign path {
+    fill: none;
+    stroke: var(--sun);
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    transition: d 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .sign circle {
+    fill: var(--sun);
+    transform: scale(0);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.25s;
+  }
+
+  .card:is(:hover, :focus-visible) .sign path {
+    d: path("M-22 0 Q0 24 22 0");
+  }
+
+  .card:is(:hover, :focus-visible) .sign circle {
+    transform: none;
+    transition: transform 0.3s 0.28s cubic-bezier(0.34, 1.8, 0.64, 1);
+  }
+
+  .card:is(:hover, :focus-visible) .sign circle:nth-child(2) {
+    transition-delay: 0.38s;
+  }
+
+  @media (hover: none) {
+    .sign path {
+      d: path("M-22 0 Q0 24 22 0");
+    }
+
+    .sign circle {
+      transform: none;
+    }
   }
 
   .go path {

@@ -5,7 +5,7 @@
  * - noon: a bank and a payment terminal with a coin running between them (built into your product);
  * - dusk: Montevideo's Palacio Salvo and palms against the setting sun (the engineer lives here).
  * Drawn on a 900 × 240 canvas around its middle, so a wider card simply shows more of the shore.
- * On hover the sun climbs and smiles.
+ * On hover the sun climbs.
  */
 interface Props {
   kind: "dawn" | "noon" | "dusk";
@@ -124,11 +124,6 @@ const windows = [
     <circle class="halo" cx={sx} cy={sy} r={sr * 1.72} fill={GLOW} opacity="0.2"></circle>
     <circle class="halo" cx={sx} cy={sy} r={sr * 1.34} fill={GLOW} opacity="0.34"></circle>
     <circle cx={sx} cy={sy} r={sr} fill={`url(#${id("disc")})`}></circle>
-    <g class="face" transform={`translate(${sx} ${sy}) scale(${sr / 36})`}>
-      <circle cx="-10" cy="-8" r="3"></circle>
-      <circle cx="10" cy="-8" r="3"></circle>
-      <path d="M-14 3 Q0 19 14 3"></path>
-    </g>
   </g>
 
   {kind !== "noon" && (
@@ -348,22 +343,6 @@ const windows = [
     transition: transform 1.1s var(--ease-out);
   }
 
-  .face {
-    opacity: 0;
-    transition: opacity 0.35s 0.1s;
-  }
-
-  .face circle {
-    fill: #12123f;
-  }
-
-  .face path {
-    fill: none;
-    stroke: #12123f;
-    stroke-width: 4;
-    stroke-linecap: round;
-  }
-
   .halo {
     transform-box: fill-box;
     transform-origin: center;
@@ -393,7 +372,7 @@ const windows = [
     transform-origin: 0 0;
   }
 
-  /* The card under the pointer: the sun climbs and smiles, its track stretches. */
+  /* The card under the pointer: the sun climbs, its track stretches. */
   :global(:is(.card:hover, .card:focus-visible)) .sun {
     transform: translateY(var(--climb));
   }
@@ -408,10 +387,6 @@ const windows = [
 
   .dusk {
     --climb: -40px;
-  }
-
-  :global(:is(.card:hover, .card:focus-visible)) .face {
-    opacity: 1;
   }
 
   :global(:is(.card:hover, .card:focus-visible)) .halo {
@@ -434,12 +409,8 @@ const windows = [
     offset-distance: 96%;
   }
 
-  /* A finger has no hover: the sun simply smiles. */
+  /* A finger has no hover: the suns are already up. */
   @media (hover: none) {
-    .face {
-      opacity: 1;
-    }
-
     .dawn .sun,
     .dusk .sun {
       transform: translateY(-34px);
