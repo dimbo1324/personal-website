@@ -161,7 +161,8 @@ const LOOK: { topic: Topic; sky: [string, string, string]; ground: string; ink: 
 
   .card-text {
     max-width: 21rem;
-    margin-top: 1rem;
+    /* Room for the sun: the text never runs into it. */
+    margin: 1rem 0 6.5rem;
     font-size: clamp(1rem, 0.95rem + 0.2vw, 1.1875rem);
     line-height: 1.45;
   }
@@ -172,7 +173,7 @@ const LOOK: { topic: Topic; sky: [string, string, string]; ground: string; ink: 
     align-items: center;
     gap: 0.5rem;
     color: #ffffff;
-    font-size: 1.125rem;
+    font-size: clamp(1rem, 0.85rem + 0.75vw, 1.125rem);
     font-weight: 600;
   }
 

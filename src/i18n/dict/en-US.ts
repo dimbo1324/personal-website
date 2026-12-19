@@ -245,7 +245,7 @@ const en = {
       { lead: "No name.", text: "The numbers sit under an ID, apart from your details." },
     ],
     faceLabel: "A face becomes numbers under an ID",
-    note: "Right now, on the test server, we also keep snapshots for up to {days} days to find mistakes. While that happens, the terminal shows a red notice.",
+    note: "Right now, on the test server, we also keep snapshots for up to {days}\u00a0days to find mistakes. While that happens, the terminal shows a red notice.",
   },
 
   inside: {

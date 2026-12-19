@@ -47,7 +47,8 @@ const note = i18n.fill(t.facts.note, {
     font-size: clamp(2.25rem, 1.6rem + 3.9vw, 6rem);
     font-weight: 360;
     letter-spacing: -0.04em;
-    line-height: 1.1;
+    /* Where the text wraps, the smile under the figure needs air above the next line. */
+    line-height: 1.28;
     text-wrap: balance;
   }
 
@@ -104,6 +105,12 @@ const note = i18n.fill(t.facts.note, {
     margin-top: 0.5rem;
     color: var(--tx2);
     font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  }
+
+  @media (min-width: 80rem) {
+    .statement {
+      line-height: 1.1;
+    }
   }
 
   @media (min-width: 48rem) {

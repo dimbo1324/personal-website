@@ -243,6 +243,27 @@ const START = 1; // a photo on a screen: the first try the page shows
     margin-top: clamp(4.5rem, 7vw, 6rem);
   }
 
+  /* The narrowest phones: the names of the gates take turns on two rows. */
+  @media (max-width: 24rem) {
+    .gate-labels li {
+      width: 34vw;
+      margin-left: -17vw;
+    }
+
+    .gate-labels li:last-child {
+      width: 30vw;
+      margin-left: -15vw;
+    }
+
+    .gate-labels li:nth-child(even) {
+      top: calc(50% + 7.25rem);
+    }
+
+    .verdicts {
+      margin-top: 6.5rem;
+    }
+  }
+
   .verdict {
     display: none;
     font-size: clamp(1.875rem, 1.3rem + 2.6vw, 3.75rem);
