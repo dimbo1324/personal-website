@@ -5,7 +5,16 @@
  * throws a spark now and then. After the last frame the scroll heats the figures one by one, the
  * lowest first; how the metal runs is up to gravity (melt.ts).
  */
-import { clamp, easeInOut, easeOut, lerp, reducedMotion, smooth, span } from "./motion";
+import {
+  clamp,
+  easeInOut,
+  easeOut,
+  lerp,
+  reducedMotion,
+  smooth,
+  span,
+  touchScreen,
+} from "./motion";
 import { type Melt, makeMelt } from "./melt";
 import { makeSparks } from "./sparks";
 
@@ -181,7 +190,7 @@ export function initRust(root: HTMLElement): void {
   const small = phoneQuery.matches || innerWidth < 900;
   const density = Math.min(devicePixelRatio, small ? 1 : 1.5);
   const sparks = makeSparks(canvas, small ? 50 : 150, density);
-  const touch = matchMedia("(hover: none)").matches;
+  const touch = touchScreen();
   const struck = touch ? null : makeSparks(front, 90, density);
   let lastY = scrollY;
   let lastT = 0;

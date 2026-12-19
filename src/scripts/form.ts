@@ -4,11 +4,15 @@
  * written; "Sent" appears only after a real answer of the service. A failed send keeps the text.
  */
 import { FORM } from "../config/form";
+import { parseJson } from "../lib/json";
 import { composeLetter, fillThanks, mailLink, mailSubject, validField } from "../lib/form-rules";
 import { initEdge } from "./edge";
 import { type Mate, makeMate } from "./mate";
 import { recall, remember, returned } from "./memory";
 import { animate, clamp, reducedMotion, spring } from "./motion";
+
+/** How long the copy button says "Copied" before it is itself again. */
+const COPIED_FOR = 2200; // ms
 
 type Panel = "stub" | "failed" | "sent";
 
@@ -112,7 +116,7 @@ function initForm(root: HTMLElement, scroller: HTMLElement | null): FormHandle |
 
   const value = (name: string) =>
     (form.elements.namedItem(name) as HTMLInputElement | null)?.value.trim() ?? "";
-  const topics = JSON.parse(root.dataset.topics ?? "{}") as Record<string, string>;
+  const topics = parseJson<Record<string, string>>(root.dataset.topics, {});
   const topic = () =>
     (form.querySelector<HTMLInputElement>('input[name="topic"]:checked')?.value ?? "") as string;
 
@@ -267,7 +271,7 @@ function initForm(root: HTMLElement, scroller: HTMLElement | null): FormHandle |
       if (!(await copyLetter())) return;
       copy.textContent = copy.dataset.done ?? "";
       clearTimeout(timer);
-      timer = window.setTimeout(() => (copy.textContent = label), 2200);
+      timer = window.setTimeout(() => (copy.textContent = label), COPIED_FOR);
     });
   }
 

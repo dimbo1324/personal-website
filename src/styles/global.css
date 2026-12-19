@@ -273,7 +273,7 @@ img {
   border-radius: 6px;
 }
 
-.skip {
+.skip-link {
   position: fixed;
   left: 1rem;
   top: 1rem;
@@ -287,7 +287,7 @@ img {
   transform: translateY(-200%);
 }
 
-.skip:focus-visible {
+.skip-link:focus-visible {
   transform: none;
 }
 

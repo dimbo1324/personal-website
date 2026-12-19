@@ -9,6 +9,9 @@
 import { lerp, reducedMotion } from "./motion";
 import { initLiveCover } from "./terminal";
 
+/** How often the controls look at how light the video is under them. */
+const LIGHT_EVERY = 250; // ms
+
 export function initVideo(root: HTMLElement): void {
   const player = root.querySelector<HTMLElement>("[data-player]");
   const slot = root.querySelector<HTMLElement>("[data-video-slot]");
@@ -207,7 +210,7 @@ export function initVideo(root: HTMLElement): void {
       const light = sum / (data.length / 4) / 255;
       // Two thresholds, so the colour does not flicker between them.
       ctl.classList.toggle("bright", light > (ctl.classList.contains("bright") ? 0.42 : 0.52));
-    }, 250);
+    }, LIGHT_EVERY);
     signal.addEventListener("abort", () => {
       clearInterval(watch);
       clearTimeout(rest);

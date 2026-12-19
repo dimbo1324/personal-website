@@ -34,6 +34,9 @@ export const mix = (a: string, b: string, t: number) => {
     .join("")}`;
 };
 
+/** A screen without hover (a phone, a tablet): the scenes draw lighter versions there. */
+export const touchScreen = () => matchMedia("(hover: none)").matches;
+
 /** The system asks for less motion, or the visitor pressed "Less motion" on the site. */
 export const reducedMotion = () =>
   document.documentElement.classList.contains("calm") ||

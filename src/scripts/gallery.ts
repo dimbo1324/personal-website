@@ -8,6 +8,9 @@ import { nextStop } from "../lib/carousel";
 import { recall, remember, returned } from "./memory";
 import { animate, clamp, easeOut, lerp, reducedMotion } from "./motion";
 
+/** The place in the row is noted this long after the scrolling stops, not on every frame. */
+const NOTE_AFTER = 200; // ms
+
 export function initGallery(root: HTMLElement): void {
   const row = root.querySelector<HTMLElement>("[data-gallery-row]");
   const rail = root.querySelector<HTMLElement>("[data-gallery-rail]");
@@ -77,7 +80,7 @@ export function initGallery(root: HTMLElement): void {
     () => {
       if (!reduce && !frame) frame = requestAnimationFrame(settle);
       clearTimeout(note);
-      note = window.setTimeout(() => remember("gallery", Math.round(row.scrollLeft)), 200);
+      note = window.setTimeout(() => remember("gallery", Math.round(row.scrollLeft)), NOTE_AFTER);
     },
     { passive: true },
   );

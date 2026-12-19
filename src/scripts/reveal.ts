@@ -3,7 +3,18 @@
  * others try and fall flat, then their answers appear), the underline of "0.3 seconds", the line
  * of the footer that bends under its own weight. With reduced motion everything is already there.
  */
-import { animate, back, clamp, lerp, mix, reducedMotion, smooth, spring } from "./motion";
+import { LINE_IDLE, SUN } from "../lib/palette";
+import {
+  animate,
+  back,
+  clamp,
+  lerp,
+  mix,
+  reducedMotion,
+  smooth,
+  spring,
+  touchScreen,
+} from "./motion";
 
 const smile = (w: number, h: number, y: number) =>
   `M6 ${y.toFixed(2)} C${w * 0.26} ${(y + h * 1.3).toFixed(2)} ${w * 0.74} ${(y + h * 1.3).toFixed(2)} ${w - 6} ${y.toFixed(2)}`;
@@ -30,7 +41,7 @@ export function initReveal(): void {
     for (const e of entries) e.target.classList.toggle("awake", e.isIntersecting);
   });
   // A phone keeps its frames for the scroll: there only the small things move.
-  const touch = matchMedia("(hover: none)").matches;
+  const touch = touchScreen();
   for (const el of document.querySelectorAll<HTMLElement>("[data-awake]"))
     if (!touch || el.offsetHeight < 200) awake.observe(el);
 
@@ -51,7 +62,7 @@ export function initReveal(): void {
     const w = 150;
     for (const p of paths) {
       p.setAttribute("d", smile(w, 0, 22));
-      p.style.stroke = "#8E98DC";
+      p.style.stroke = LINE_IDLE;
     }
     once(
       group.querySelector("ul") ?? group,
@@ -62,7 +73,7 @@ export function initReveal(): void {
               animate((t) => {
                 const k = clamp(t / 0.7);
                 p.setAttribute("d", smile(w, 36 * back(k), lerp(22, 6, clamp(k * 1.4))));
-                p.style.stroke = mix("#8E98DC", "#FFC83D", smooth(k));
+                p.style.stroke = mix(LINE_IDLE, SUN, smooth(k));
                 return k < 1;
               }),
             i * 420,

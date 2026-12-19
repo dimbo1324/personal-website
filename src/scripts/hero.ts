@@ -6,6 +6,7 @@
  * into the sun with a tick, the day comes) → day. A short pull springs back flat ("no"). In the
  * day, the coin is a button that brings the night back. The keyboard runs the same pull.
  */
+import { SUN } from "../lib/palette";
 import {
   animate,
   clamp,
@@ -22,7 +23,6 @@ import {
 
 const INK = "#12123F";
 const BLUE = "#2E8BFF";
-const SUN = "#FFC83D";
 const KEY = "celeste-hero";
 
 type State = "idle" | "drag" | "yes" | "no" | "day" | "reset";

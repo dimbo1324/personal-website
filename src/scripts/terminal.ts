@@ -7,8 +7,12 @@
  * - "camera": a real camera and a real smile, in the terminal mode (`terminalMode.ts`).
  * Nothing is paid and nothing is sent.
  */
+import { parseJson } from "../lib/json";
 import { animate, back, clamp, lerp, reducedMotion } from "./motion";
 import type { Camera } from "./smile";
+
+/** The payment starts once the page has rested on the terminal this long. */
+const REST_BEFORE = 350; // ms
 
 type State = "entry" | "look" | "smile" | "check" | "paid" | "refused";
 type Say = Record<string, string>;
@@ -37,7 +41,7 @@ export class Terminal {
   constructor(root: HTMLElement) {
     this.root = root;
     this.mode = root.dataset.terminal ?? "drawn";
-    this.say = JSON.parse(root.dataset.say ?? "{}") as Say;
+    this.say = parseJson<Say>(root.dataset.say, {});
     this.money = new Intl.NumberFormat(root.dataset.locale, {
       style: "currency",
       currency: "USD",
@@ -364,7 +368,7 @@ export function initLiveCover(root: HTMLElement): { stop: () => void } {
   let rest = 0;
   const settle = () => {
     clearTimeout(rest);
-    if (seen && !playing && !over) rest = window.setTimeout(begin, 350);
+    if (seen && !playing && !over) rest = window.setTimeout(begin, REST_BEFORE);
   };
   const begin = () => {
     if (!on() || playing) return;

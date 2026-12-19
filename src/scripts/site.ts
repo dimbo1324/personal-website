@@ -20,15 +20,24 @@ import { initTerminalMode } from "./terminalMode";
 import { initTheme } from "./theme";
 import { initVideo } from "./video";
 
-initTheme();
-initHeader();
-initLangLinks();
-initGlass();
-initDraw();
-initReveal();
-initForms();
-initLeave();
-initCalm();
+/** Runs one part of the page; if it fails, the others still run and the console says which. */
+function run(name: string, init: () => void): void {
+  try {
+    init();
+  } catch (error) {
+    console.error(`Celeste: ${name} did not start`, error);
+  }
+}
+
+run("theme", initTheme);
+run("header", initHeader);
+run("language links", initLangLinks);
+run("glass", initGlass);
+run("lines", initDraw);
+run("reveal", initReveal);
+run("forms", initForms);
+run("leave", initLeave);
+run("calm", initCalm);
 
 const scenes: [string, (el: HTMLElement) => void][] = [
   // Not just [data-hero]: <html> carries data-hero="day" once the visitor has smiled.
@@ -46,5 +55,5 @@ const scenes: [string, (el: HTMLElement) => void][] = [
 ];
 for (const [selector, init] of scenes) {
   const el = document.querySelector<HTMLElement>(selector);
-  if (el) init(el);
+  if (el) run(selector, () => init(el));
 }

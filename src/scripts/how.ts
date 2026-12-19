@@ -5,6 +5,10 @@
  */
 import { animate, back, clamp, reducedMotion, smooth, span } from "./motion";
 
+/** The switch shows itself once in view: off after this long, then on again. */
+const SHOW_OFF = 1100; // ms
+const SHOW_ON = 2300; // ms
+
 const W = 1440;
 const H = 260;
 
@@ -111,8 +115,8 @@ function initSwitch(root: HTMLElement): void {
     ([entry]) => {
       if (!entry?.isIntersecting) return;
       io.disconnect();
-      setTimeout(() => !touched && set(false), 1100);
-      setTimeout(() => !touched && set(true), 2300);
+      setTimeout(() => !touched && set(false), SHOW_OFF);
+      setTimeout(() => !touched && set(true), SHOW_ON);
     },
     { threshold: 0.6 },
   );

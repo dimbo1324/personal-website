@@ -7,8 +7,14 @@
  * - to another language: the new page starts under the same glass (`restore.js`), so the text
  *   changes out of sight and nothing jumps.
  */
+import { parsePoint } from "../lib/json";
 import { remember } from "./memory";
 import { animate, back, clamp, easeOut, reducedMotion, span } from "./motion";
+
+/** A tab that opened in the background: the glass leaves after this long. */
+const BACKGROUND_TAB = 1100; // ms
+/** How long the glass covers whatever opened on top before it leaves again. */
+const GLASS_AGAIN = 260; // ms
 
 const NAMES: Record<string, string> = {
   "youtube.com": "YouTube",
@@ -136,7 +142,10 @@ export function initLeave(): void {
       tab.opener = null;
       away = true;
       // The tab opened in the background: no need to wait for a return.
-      timer = window.setTimeout(() => document.visibilityState === "visible" && close(), 1100);
+      timer = window.setTimeout(
+        () => document.visibilityState === "visible" && close(),
+        BACKGROUND_TAB,
+      );
     });
 
   const speak = (link: HTMLAnchorElement, x: number, y: number) => {
@@ -155,14 +164,15 @@ export function initLeave(): void {
         // Whatever has just opened on top: the glass goes over it again, then leaves.
         root.hidePopover();
         root.showPopover();
-        timer = window.setTimeout(close, 260);
+        timer = window.setTimeout(close, GLASS_AGAIN);
       });
     },
   };
 
   // Arrived in another language under the glass: once the letters are here, let it run off.
-  if (root.dataset.arrive) {
-    const note = JSON.parse(root.dataset.arrive) as { x: number; y: number };
+  // A note it cannot read stays, and restore.js takes the glass away by itself.
+  const note = parsePoint(root.dataset.arrive);
+  if (note) {
     delete root.dataset.arrive;
     busy = true;
     place(Math.min(note.x, innerWidth), Math.min(note.y, innerHeight));

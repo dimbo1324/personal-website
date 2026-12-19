@@ -12,6 +12,7 @@ import {
   smoothSpan,
   span,
   spring,
+  touchScreen,
 } from "../../src/scripts/motion";
 
 describe("motion helpers", () => {
@@ -70,6 +71,13 @@ describe("browser-facing helpers", () => {
     expect(reducedMotion()).toBe(true);
     stubPage(false, true);
     expect(reducedMotion()).toBe(true);
+  });
+
+  it("knows a screen without hover", () => {
+    stubPage(false, true);
+    expect(touchScreen()).toBe(true);
+    stubPage(false, false);
+    expect(touchScreen()).toBe(false);
   });
 
   it("runs frames until one says stop, and can be cancelled", () => {
