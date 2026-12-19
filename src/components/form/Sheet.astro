@@ -1,7 +1,8 @@
 ---
 /**
  * The form as a sheet that slides in from the right over any page (full screen on a phone). A
- * native modal <dialog>: focus stays inside, Escape closes it.
+ * native modal <dialog>: focus stays inside, Escape closes it. Instead of a scrollbar the left
+ * edge shows the place: a yellow line grows along it (src/scripts/edge.ts).
  */
 import ContactForm from "./ContactForm.astro";
 import type { I18n } from "../../i18n";
@@ -19,7 +20,13 @@ const { i18n } = Astro.props;
       <path d="M6 6l12 12M18 6L6 18"></path>
     </svg>
   </button>
-  <ContactForm i18n={i18n} prefix="sheet" />
+  <div class="sheet-scroll" data-edge-scroll>
+    <ContactForm i18n={i18n} prefix="sheet" />
+  </div>
+  <svg class="sheet-edge" data-edge aria-hidden="true">
+    <path class="track"></path>
+    <path class="fill"></path>
+  </svg>
 </dialog>
 
 <style>
@@ -33,12 +40,43 @@ const { i18n } = Astro.props;
     margin: 0;
     padding: 0;
     border: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: var(--line) transparent;
+    overflow: hidden;
     background: var(--bg);
     color: var(--tx);
+  }
+
+  .sheet-scroll {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .sheet-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sheet-edge {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .sheet-edge path {
+    fill: none;
+    stroke-width: 5px;
+    stroke-linecap: round;
+  }
+
+  .sheet-edge .track {
+    stroke: var(--hair);
+  }
+
+  .sheet-edge .fill {
+    stroke: var(--sun);
   }
 
   .sheet::backdrop {
@@ -47,14 +85,14 @@ const { i18n } = Astro.props;
   }
 
   .sheet-close {
-    position: sticky;
+    position: absolute;
     top: 0.75rem;
+    right: 0.75rem;
     z-index: 2;
     display: grid;
     place-items: center;
     width: 3rem;
     height: 3rem;
-    margin: 0.75rem 0.75rem -3.75rem auto;
     padding: 0;
     border: 0;
     border-radius: 50%;

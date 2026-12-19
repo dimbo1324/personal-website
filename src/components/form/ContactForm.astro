@@ -15,6 +15,7 @@ import {
   WHATSAPP_CHAT,
 } from "../../data/contact";
 import { longest, type I18n } from "../../i18n";
+import Mate from "./Mate.astro";
 import { resolveChannel, telegramLink, whatsappLink } from "../../lib/channels";
 
 interface Props {
@@ -287,6 +288,8 @@ const chats = [
     </div>
   </div>
 
+  <Mate />
+
   <aside class="cf-side" aria-label={t.footer.contacts}>
     <dl>
       <div>
@@ -351,6 +354,7 @@ const chats = [
 
 <style>
   .cf {
+    position: relative;
     display: grid;
     min-height: 100%;
     background: var(--bg);
@@ -544,6 +548,15 @@ const chats = [
     outline: none;
   }
 
+  .ta textarea::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .ta textarea::-webkit-scrollbar-thumb {
+    border-radius: 3px;
+    background: var(--line);
+  }
+
   .ta:focus-within {
     box-shadow: 0 0 0 2px var(--line);
   }
@@ -694,7 +707,7 @@ const chats = [
 
   /* The side panel */
   .cf-side {
-    padding: clamp(1.75rem, 4vw, 3rem) clamp(1.25rem, 3vw, 2.5rem);
+    padding: clamp(1.75rem, 4vw, 3rem) clamp(1.25rem, 2vw, 2.5rem);
     background: var(--soft);
   }
 
@@ -798,7 +811,7 @@ const chats = [
 
   @media (min-width: 64rem) {
     .cf {
-      grid-template-columns: minmax(0, 1fr) clamp(18rem, 25vw, 22.25rem);
+      grid-template-columns: minmax(0, 1fr) clamp(21rem, 25vw, 22.25rem);
     }
   }
 </style>

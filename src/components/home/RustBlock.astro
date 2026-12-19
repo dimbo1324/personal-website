@@ -964,7 +964,7 @@ const facts = t.rust.facts.map((fact) =>
   }
 
   :global(html.js.motion) .drawn:not(.molten) .pin-crab :global(.pincer.left) {
-    animation: wave 5.2s calc(var(--i) * 0.7s) ease-in-out infinite;
+    animation: claw-wave 5.2s calc(var(--i) * 0.7s) ease-in-out infinite;
   }
 
   .rust-text {
@@ -977,7 +977,7 @@ const facts = t.rust.facts.map((fact) =>
   }
 
   :global(html.js.motion) .rust.arrived .hud-crab :global(.claw-left) {
-    animation: wave 4.6s 0.4s ease-in-out infinite;
+    animation: claw-wave 4.6s 0.4s ease-in-out infinite;
   }
 
   :global(html.js.motion) .rust.arrived .hud-crab :global(.claw-right) {
@@ -988,7 +988,7 @@ const facts = t.rust.facts.map((fact) =>
     animation: blink-eye 3.9s 1.4s infinite;
   }
 
-  @keyframes wave {
+  @keyframes claw-wave {
     0%,
     36%,
     100% {

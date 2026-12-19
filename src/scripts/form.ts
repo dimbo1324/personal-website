@@ -3,6 +3,8 @@
  * In "stub" mode nothing is sent and the visitor gets their own email app with the message
  * written; "Sent" appears only after a real answer of the service. A failed send keeps the text.
  */
+import { initEdge } from "./edge";
+import { type Mate, makeMate } from "./mate";
 import { recall, remember, returned } from "./memory";
 import { animate, clamp, reducedMotion, spring } from "./motion";
 
@@ -20,6 +22,7 @@ type Panel = "stub" | "failed" | "sent";
 interface FormHandle {
   /** The sheet closed: go back from the outcome to the form. The text stays unless it was sent. */
   settle: () => void;
+  mate: Mate | null;
 }
 
 function check(field: HTMLElement): boolean {
@@ -45,7 +48,7 @@ function check(field: HTMLElement): boolean {
   }
 }
 
-function initForm(root: HTMLElement): FormHandle | null {
+function initForm(root: HTMLElement, scroller: HTMLElement | null): FormHandle | null {
   const form = root.querySelector<HTMLFormElement>("[data-cf-form]");
   const head = root.querySelector<HTMLElement>("[data-cf-head]");
   const send = root.querySelector<HTMLButtonElement>("[data-cf-send]");
@@ -122,8 +125,12 @@ function initForm(root: HTMLElement): FormHandle | null {
     }
     for (const field of fields) mark(field, false);
   }
-  form.addEventListener("input", keepDraft);
-  form.addEventListener("change", keepDraft);
+  const mate = makeMate(root, scroller);
+  for (const event of ["input", "change"])
+    form.addEventListener(event, () => {
+      keepDraft();
+      mate?.wrote(fields.every(check));
+    });
 
   const value = (name: string) =>
     (form.elements.namedItem(name) as HTMLInputElement | null)?.value.trim() ?? "";
@@ -177,6 +184,7 @@ function initForm(root: HTMLElement): FormHandle | null {
     form.hidden = panel !== null;
     if (head) head.hidden = panel === "sent";
     for (const [name, el] of Object.entries(panels)) if (el) el.hidden = name !== panel;
+    mate?.turn(panel === null ? "form" : panel === "sent" ? "sent" : "other");
     if (panel) {
       prepareMail();
       panels[panel]?.querySelector<HTMLElement>("h3")?.focus();
@@ -290,6 +298,7 @@ function initForm(root: HTMLElement): FormHandle | null {
   }
 
   return {
+    mate,
     settle: () => {
       if (!form.hidden) return;
       const wasSent = panels.sent?.hidden === false;
@@ -319,9 +328,12 @@ export function initForms(): void {
   const sheet = document.querySelector<HTMLDialogElement>("[data-sheet]");
   let inSheet: FormHandle | null = null;
   for (const root of document.querySelectorAll<HTMLElement>("[data-contact-form]")) {
-    const handle = initForm(root);
-    if (sheet?.contains(root)) inSheet = handle;
+    const inside = sheet?.contains(root);
+    const handle = initForm(root, inside ? root.closest<HTMLElement>("[data-edge-scroll]") : null);
+    if (inside) inSheet = handle;
+    else handle?.mate?.wake();
   }
+  if (sheet) initEdge(sheet);
 
   const reduce = reducedMotion();
   const easing = "cubic-bezier(0.22, 1, 0.36, 1)";
@@ -333,6 +345,7 @@ export function initForms(): void {
     sheet.showModal();
     remember("sheet", location.pathname);
     sheet.querySelector<HTMLInputElement>(".cf-form:not([hidden]) .fields input")?.focus();
+    inSheet?.mate?.wake();
     if (!reduce && !quietly) {
       sheet.animate([{ transform: "translateX(100%)" }, { transform: "none" }], {
         duration: 800,
@@ -349,6 +362,7 @@ export function initForms(): void {
     if (!sheet?.open) return;
     const done = () => {
       sheet.close();
+      inSheet?.mate?.sleep();
       remember("sheet", null);
       inSheet?.settle();
       opener?.focus({ preventScroll: true });
