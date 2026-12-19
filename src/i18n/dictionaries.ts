@@ -7,7 +7,12 @@ import ja from "./dict/ja.ts";
 import pt from "./dict/pt-BR.ts";
 import ru from "./dict/ru.ts";
 import zh from "./dict/zh-Hans.ts";
-import { ENABLED_LOCALES, type EnabledLocaleCode, type LocaleCode } from "./locales.ts";
+import {
+  ENABLED_LOCALES,
+  type EnabledLocaleCode,
+  type Locale,
+  type LocaleCode,
+} from "./locales.ts";
 import type { Dictionary, PartialDictionary } from "./types.ts";
 
 /**
@@ -19,7 +24,7 @@ type Registry = {
   readonly [K in LocaleCode]: K extends EnabledLocaleCode ? Dictionary : PartialDictionary;
 };
 
-const DICTIONARIES = {
+export const DICTIONARIES = {
   "en-US": en,
   ru,
   "es-419": es,
@@ -32,7 +37,7 @@ const DICTIONARIES = {
 } satisfies Registry;
 
 /** Paths of strings the reference has and `dict` lacks; arrays must keep the same length. */
-function missingKeys(reference: unknown, dict: unknown, path = ""): string[] {
+export function missingKeys(reference: unknown, dict: unknown, path = ""): string[] {
   if (typeof reference === "string") {
     return typeof dict === "string" && dict.trim() !== "" ? [] : [path];
   }
@@ -51,22 +56,32 @@ function missingKeys(reference: unknown, dict: unknown, path = ""): string[] {
 
 let checked = false;
 
-/** Fails the build when an enabled language misses any string of the English dictionary. */
-export function assertComplete(): void {
-  if (checked) return;
-  const problems = ENABLED_LOCALES.map((locale) => {
-    const missing = missingKeys(en, DICTIONARIES[locale.code]);
-    return missing.length
-      ? `  ${locale.code} misses ${missing.length} string(s):\n${missing.map((m) => `    - ${m}`).join("\n")}`
-      : "";
-  }).filter(Boolean);
+/**
+ * Fails the build when an enabled language misses any string of the English dictionary. The
+ * languages and dictionaries can be given, for a test; by default they are the site's own, and
+ * then the check runs once.
+ */
+export function assertComplete(
+  locales: readonly Locale[] = ENABLED_LOCALES,
+  dictionaries: Readonly<Record<string, unknown>> = DICTIONARIES,
+): void {
+  const own = locales === ENABLED_LOCALES && dictionaries === DICTIONARIES;
+  if (own && checked) return;
+  const problems = locales
+    .map((locale) => {
+      const missing = missingKeys(en, dictionaries[locale.code]);
+      return missing.length
+        ? `  ${locale.code} misses ${missing.length} string(s):\n${missing.map((m) => `    - ${m}`).join("\n")}`
+        : "";
+    })
+    .filter(Boolean);
   if (problems.length) {
     throw new Error(
       `Incomplete dictionaries in src/i18n/dict for enabled languages:\n${problems.join("\n")}\n` +
         "Fill the strings or switch the language off in src/i18n/locales.ts.",
     );
   }
-  checked = true;
+  if (own) checked = true;
 }
 
 export function getDictionary(code: LocaleCode): Dictionary {

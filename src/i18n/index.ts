@@ -32,6 +32,19 @@ export interface I18n {
   rich: (template: string, values?: Values) => string;
 }
 
+/** A formatted date without its day and the mark that follows the day ("1 de", "1.", "1日"). */
+export function dropDay(parts: readonly Intl.DateTimeFormatPart[]): string {
+  const at = parts.findIndex((p) => p.type === "day");
+  const kept =
+    at < 0
+      ? parts
+      : parts.filter((_, i) => i !== at && !(i === at + 1 && parts[i]?.type === "literal"));
+  return kept
+    .map((p) => p.value)
+    .join("")
+    .trim();
+}
+
 export function useI18n(code: LocaleCode): I18n {
   const locale = getLocale(code);
   const t = getDictionary(code);
@@ -89,14 +102,7 @@ export function useI18n(code: LocaleCode): I18n {
         year: "numeric",
         timeZone: "UTC",
       }).formatToParts(new Date(iso));
-      const at = parts.findIndex((p) => p.type === "day");
-      if (at >= 0) parts.splice(at, parts[at + 1]?.type === "literal" ? 2 : 1);
-      return keepTail(
-        parts
-          .map((p) => p.value)
-          .join("")
-          .trim(),
-      );
+      return keepTail(dropDay(parts));
     },
     fill,
     rich,

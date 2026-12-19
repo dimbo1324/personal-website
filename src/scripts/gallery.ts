@@ -4,6 +4,7 @@
  * picture on the whole screen. The buttons go a picture at a time and round: from the last to the
  * first and back. The place in the row is kept over a reload.
  */
+import { nextStop } from "../lib/carousel";
 import { recall, remember, returned } from "./memory";
 import { animate, clamp, easeOut, lerp, reducedMotion } from "./motion";
 
@@ -87,15 +88,7 @@ export function initGallery(root: HTMLElement): void {
     const max = row.scrollWidth - row.clientWidth;
     const start = parseFloat(getComputedStyle(rail).paddingLeft) || 0;
     const stops = items.map((li) => clamp(li.offsetLeft - start, 0, max));
-    const now = row.scrollLeft;
-    const to =
-      way > 0
-        ? now >= max - 4
-          ? 0
-          : (stops.find((x) => x > now + 4) ?? max)
-        : now <= 4
-          ? max
-          : (stops.findLast((x) => x < now - 4) ?? 0);
+    const to = nextStop(stops, row.scrollLeft, max, way > 0 ? 1 : -1);
     row.scrollTo({ left: to, behavior: reduce ? "instant" : "smooth" });
   };
   prev.addEventListener("click", () => step(-1));

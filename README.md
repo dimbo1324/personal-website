@@ -42,7 +42,16 @@ npm run dev        # http://localhost:4321
 npm run build      # the static site in dist/
 npm run preview    # serve dist/
 npm run check      # types, including the dictionaries
+npm test           # unit tests (Vitest)
+npm run test:coverage  # the same with coverage: 100% of the logic is required
+npm run test:e2e   # end-to-end tests in the installed Chrome (Playwright), on the built site
 ```
+
+The unit tests cover what needs no browser: the dictionaries of all nine languages (same keys,
+same values, no machine typography), formatting, routes, data, the rules of the form, the gallery
+and the free room of the form's smiley (`src/lib`). The end-to-end tests open every page in every
+language on a computer and a phone and check the theme, the gallery, the gates, the form and the
+Rust block.
 
 ## What is still a stub, and where to switch it on
 

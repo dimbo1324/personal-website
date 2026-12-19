@@ -3,9 +3,8 @@
  * site (src/lib/whatsapp.ts at 38b7d85): a channel never pretends a link exists.
  */
 import type { ChannelMode } from "../data/contact";
+import { phoneDigits, plausibleDigits } from "./phone";
 
-const MIN_E164_DIGITS = 8;
-const MAX_E164_DIGITS = 15;
 const MAX_MESSAGE_LENGTH = 1000;
 const TELEGRAM_USERNAME = /^[A-Za-z][A-Za-z0-9_]{4,31}$/;
 
@@ -20,8 +19,8 @@ function boundedText(message: string | undefined): string {
 
 /** `https://wa.me/<digits>?text=…`, or null for a number that cannot be real. */
 export function whatsappLink(phone: string, message?: string): string | null {
-  const digits = phone.replace(/\D/g, "");
-  if (digits.length < MIN_E164_DIGITS || digits.length > MAX_E164_DIGITS) return null;
+  const digits = phoneDigits(phone);
+  if (!plausibleDigits(digits)) return null;
   const text = boundedText(message);
   const base = `https://wa.me/${digits}`;
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;

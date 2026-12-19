@@ -26,6 +26,10 @@ lives in `C:\Users\dimbo1324\Desktop\sources\from git\celeste-pos`.
 - The smile sign is a bare line that bends and gets two dots (the curve of the menu), never an emoji face.
 - Check motion on a real mid-range phone: continuous blur, wide shadows and off-screen animation cost
   frames there, so `(hover: none)` gets lighter versions.
-- For now: no tests, CI or quality gates. Work on a branch, small commits; never push or merge
-  without the owner's word.
-- Check a change in a real browser at 320, 390, 1440 and 2560 px, both themes, both languages.
+- Tests: `npm test` (Vitest, the logic: i18n, dictionaries, data, rules in `src/lib`; keep coverage
+  at 100% with `npm run test:coverage`) and `npm run test:e2e` (Playwright in the installed Chrome,
+  the built site on a computer and a phone). Logic that needs no DOM goes to `src/lib` with a unit
+  test; scripts in `src/scripts` only wire it to the page. No CI yet. Work on a branch, small
+  commits; never push or merge without the owner's word.
+- Check a change in a real browser at 320, 390, 1440 and 2560 px, both themes, every language
+  (Arabic right to left).

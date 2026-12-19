@@ -30,9 +30,20 @@ const files = import.meta.glob<{ default: ImageMetadata }>(
   { eager: true },
 );
 
-export const GALLERY = PLACES.flatMap((place, i) => {
-  const found = Object.entries(files).find(([path]) =>
-    path.split("/").pop()?.startsWith(`${place.file}.`),
-  );
-  return found ? [{ ...place, words: i, photo: found[1].default }] : [];
-});
+/**
+ * The places that have a photo, each with the index of its words in `gallery.items` and the photo
+ * itself; a place whose file is missing is left out.
+ */
+export function placesWithPhotos<T>(
+  places: readonly GalleryPlace[],
+  found: Readonly<Record<string, { default: T }>>,
+): (GalleryPlace & { words: number; photo: T })[] {
+  return places.flatMap((place, i) => {
+    const hit = Object.entries(found).find(([path]) =>
+      path.split("/").pop()?.startsWith(`${place.file}.`),
+    );
+    return hit ? [{ ...place, words: i, photo: hit[1].default }] : [];
+  });
+}
+
+export const GALLERY = placesWithPhotos(PLACES, files);

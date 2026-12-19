@@ -3,18 +3,12 @@
  * In "stub" mode nothing is sent and the visitor gets their own email app with the message
  * written; "Sent" appears only after a real answer of the service. A failed send keeps the text.
  */
+import { FORM } from "../config/form";
+import { composeLetter, fillThanks, mailLink, mailSubject, validField } from "../lib/form-rules";
 import { initEdge } from "./edge";
 import { type Mate, makeMate } from "./mate";
 import { recall, remember, returned } from "./memory";
 import { animate, clamp, reducedMotion, spring } from "./motion";
-
-/** Letters of any alphabet with hyphens, apostrophes, dots, spaces and the joiners some scripts need. */
-const NAME = /^[\p{L}\p{M}][\p{L}\p{M}\s'’‘ʼ.·‐‑\u200c\u200d-]*$/u;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const PHONE = /^\+[\d\s().-]+$/;
-
-/** Windows hands a mail link over only up to about 2,000 characters; Cyrillic takes six per letter. */
-const MAX_MAILTO = 1900;
 
 type Panel = "stub" | "failed" | "sent";
 
@@ -27,25 +21,9 @@ interface FormHandle {
 
 function check(field: HTMLElement): boolean {
   const kind = field.dataset.kind;
-  const required = field.dataset.required === "true";
   if (kind === "consent") return Boolean(field.querySelector<HTMLInputElement>("input")?.checked);
   const input = field.querySelector<HTMLInputElement | HTMLTextAreaElement>("input, textarea");
-  const value = (input?.value ?? "").trim();
-  if (!value) return !required;
-  switch (kind) {
-    case "name":
-      return value.length <= 100 && NAME.test(value);
-    case "email":
-      return value.length <= 254 && EMAIL.test(value);
-    case "phone": {
-      const digits = value.replace(/\D/g, "").length;
-      return PHONE.test(value) && digits >= 8 && digits <= 15;
-    }
-    case "message":
-      return value.length >= 10;
-    default:
-      return true;
-  }
+  return validField(kind, input?.value ?? "", field.dataset.required === "true");
 }
 
 function initForm(root: HTMLElement, scroller: HTMLElement | null): FormHandle | null {
@@ -139,19 +117,19 @@ function initForm(root: HTMLElement, scroller: HTMLElement | null): FormHandle |
     (form.querySelector<HTMLInputElement>('input[name="topic"]:checked')?.value ?? "") as string;
 
   /** The visitor's message as a letter: what they wrote, then who they are. */
-  const letter = () => {
-    const familyFirst = form.querySelector('[data-field="family"]') === fields[0];
-    const name = (
-      familyFirst
-        ? [value("family"), value("given"), value("middle")]
-        : [value("given"), value("middle"), value("family")]
-    )
-      .filter(Boolean)
-      .join(" ");
-    return [value("message"), "", name, value("org"), value("email"), value("phone")]
-      .filter((line, i) => i < 2 || line)
-      .join("\n");
-  };
+  const letter = () =>
+    composeLetter(
+      {
+        message: value("message"),
+        given: value("given"),
+        middle: value("middle"),
+        family: value("family"),
+        org: value("org"),
+        email: value("email"),
+        phone: value("phone"),
+      },
+      form.querySelector('[data-field="family"]') === fields[0],
+    );
 
   const copyLetter = async (): Promise<boolean> => {
     try {
@@ -166,15 +144,11 @@ function initForm(root: HTMLElement, scroller: HTMLElement | null): FormHandle |
   let tooLong = false;
   const prepareMail = () => {
     const chosen = topic();
-    const label = chosen && chosen !== "other" ? topics[chosen] : "";
-    const subject = label
-      ? (root.dataset.subject ?? "{topic}").replace("{topic}", label)
-      : "Celeste";
-    const link = (body: string) =>
-      `mailto:${root.dataset.email ?? ""}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g, "\r\n"))}`;
-    const full = link(letter());
-    tooLong = full.length > MAX_MAILTO;
-    const href = tooLong ? link(root.dataset.paste ?? "") : full;
+    const label = chosen && chosen !== "other" ? (topics[chosen] ?? "") : "";
+    const subject = mailSubject(root.dataset.subject ?? "{topic}", label);
+    const mail = mailLink(root.dataset.email ?? "", subject, letter(), root.dataset.paste ?? "");
+    tooLong = mail.tooLong;
+    const href = mail.href;
     for (const a of root.querySelectorAll<HTMLAnchorElement>("[data-cf-mail]")) a.href = href;
     for (const note of root.querySelectorAll<HTMLElement>("[data-cf-long]")) note.hidden = !tooLong;
     for (const note of root.querySelectorAll<HTMLElement>("[data-cf-short]")) note.hidden = tooLong;
@@ -196,10 +170,7 @@ function initForm(root: HTMLElement, scroller: HTMLElement | null): FormHandle |
     const title = panels.sent?.querySelector<HTMLElement>("[data-cf-sent-title]");
     const text = panels.sent?.querySelector<HTMLElement>("[data-cf-sent-text]");
     const fill = (s: string) =>
-      s
-        .replace("{given}", value("given"))
-        .replace("{family}", value("family"))
-        .replace("{email}", value("email"));
+      fillThanks(s, { given: value("given"), family: value("family"), email: value("email") });
     if (title) title.textContent = fill(root.dataset.sentTitle ?? "");
     if (text) text.textContent = fill(root.dataset.sentText ?? "");
     show("sent");
@@ -233,7 +204,10 @@ function initForm(root: HTMLElement, scroller: HTMLElement | null): FormHandle |
 
     busy(true);
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), Number(root.dataset.timeout) || 15000);
+    const timer = setTimeout(
+      () => controller.abort(),
+      Number(root.dataset.timeout) || FORM.timeoutMs,
+    );
     try {
       const data = {
         topic: topic(),

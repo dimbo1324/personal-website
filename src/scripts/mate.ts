@@ -10,6 +10,7 @@
  * keeps well away from words and fields, and it is as big as the free room allows: it shrinks
  * only where nothing else fits, and hides only where nothing fits at all.
  */
+import { type Box, clearance } from "../lib/room";
 import { clamp, reducedMotion } from "./motion";
 
 const FLAT = 1500; // ms without writing until the line goes flat
@@ -23,13 +24,6 @@ const AIR = 96; // px of free space around it beyond which more is no better
 const NEED = 24; // px it must keep from any word, field or button
 const NEED_NARROW = 14; // the same in a narrow form, where room is short
 const NARROW = 600; // px: a form this wide or less is narrow
-
-interface Box {
-  l: number;
-  t: number;
-  r: number;
-  b: number;
-}
 
 export interface Mate {
   /** Something was written; `whole` when nothing is left to fill in. */
@@ -152,17 +146,8 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
     return boxes;
   };
 
-  const air = (x: number, y: number, k: number, boxes: Box[], need: number) => {
-    let least = AIR;
-    for (const b of boxes) {
-      const dx = Math.max(b.l - (x + W * k), x - b.r, 0);
-      const dy = Math.max(b.t - (y + H * k), y - b.b, 0);
-      const gap = dx && dy ? Math.hypot(dx, dy) : Math.max(dx, dy);
-      if (gap < least) least = gap;
-      if (least < need) return -1;
-    }
-    return least;
-  };
+  const air = (x: number, y: number, k: number, boxes: Box[], need: number) =>
+    clearance(x, y, W * k, H * k, boxes, AIR, need);
 
   const place = () => {
     if (!awake || !root.offsetWidth) return;
