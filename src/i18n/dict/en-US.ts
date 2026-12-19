@@ -386,6 +386,12 @@ const en = {
     tryLabel: "Who stands at the terminal",
     tries: ["A real customer", "A photo on a screen", "No smile", "Not enough money"],
     gates: ["Live person", "Known customer", "Smile", "Enough money"],
+    hints: [
+      "Not a photo or a video on a screen",
+      "A face that turned Celeste on",
+      "Read across several frames",
+      "The bank approves the amount",
+    ],
     verdicts: [
       "Paid.",
       "Stopped. A screen isn’t a person.",

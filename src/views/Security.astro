@@ -1,5 +1,6 @@
 ---
 /** Security: try to fool it with the four gates, then what happens to your face. */
+import { Activity, Check, Landmark, Smartphone, UserCheck, Wallet, X } from "@lucide/astro";
 import Closing from "../components/chrome/Closing.astro";
 import Edge from "../components/ui/Edge.astro";
 import { EMBEDDING_SIZE } from "../data/facts";
@@ -12,7 +13,8 @@ interface Props {
 
 const { i18n } = Astro.props;
 const { t } = i18n;
-const GATES = [0.299, 0.479, 0.66, 0.84];
+/** What each gate checks, in the order the coin meets them; the smile is drawn, never a face. */
+const GATE_ICONS = [Activity, UserCheck, null, Wallet] as const;
 const NUMS = [
   "0.127  −0.041  0.308  0.092",
   "−0.215  0.066  0.174  −0.133",
@@ -40,38 +42,65 @@ const START = 1; // a photo on a screen: the first try the page shows
         ))}
       </fieldset>
     </div>
-    <div class="gates" data-gates-scene>
-      <svg
-        class="gates-svg"
-        data-gates-svg
-        viewBox="0 0 1440 260"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path class="gates-rail" d="M-10 130 L1450 130" vector-effect="non-scaling-stroke"></path>
-        <path
-          class="gates-line"
-          data-gates-line
-          d="M-10 130 L397 130"
-          vector-effect="non-scaling-stroke"
-        ></path>
-        {GATES.map((g, i) => (
-          <path
-            class:list={["gate", { stop: i === 0 }]}
-            data-gate={i}
-            d={`M${g * 1440} 64 Q${g * 1440 + 26} 130 ${g * 1440} 196`}
-            vector-effect="non-scaling-stroke"
-          />
-        ))}
+    <div class="wrap gates" data-gates-scene>
+      <svg class="gates-svg" data-gates-svg aria-hidden="true">
+        <path class="gates-rail" data-gates-rail d="M0 0"></path>
+        <path class="gates-line" data-gates-line d="M0 0"></path>
       </svg>
+      <ol class="nodes" aria-hidden="true">
+        <li class="node end">
+          <span class="num"></span>
+          <span class="seat">
+            <span class="disc" data-gates-start>
+              <Smartphone />
+            </span>
+          </span>
+          <span class="name">{t.how.stops[1]?.title}</span>
+        </li>
+        {t.security.gates.map((label, i) => {
+          const Icon = GATE_ICONS[i];
+          return (
+            <li class="node gate" data-gate={i}>
+              <span class="num" translate="no">
+                {i + 1}
+              </span>
+              <span class="seat">
+                <span class="disc">
+                  {Icon ? (
+                    <Icon />
+                  ) : (
+                    <svg class="smile" viewBox="0 0 24 24">
+                      <circle cx="8.5" cy="9" r="1.6" />
+                      <circle cx="15.5" cy="9" r="1.6" />
+                      <path d="M5.5 13.5 Q12 20.5 18.5 13.5" />
+                    </svg>
+                  )}
+                  <span class="mark yes">
+                    <Check />
+                  </span>
+                  <span class="mark no">
+                    <X />
+                  </span>
+                </span>
+              </span>
+              <span class="name">{label}</span>
+              <span class="hint">{t.security.hints[i]}</span>
+            </li>
+          );
+        })}
+        <li class="node end bank" data-gates-bank>
+          <span class="num"></span>
+          <span class="seat">
+            <span class="disc" data-gates-end>
+              <Landmark />
+            </span>
+          </span>
+          <span class="name">{t.how.stops[3]?.title}</span>
+        </li>
+      </ol>
       <span class="gates-coin" data-gates-coin aria-hidden="true" translate="no">
         {i18n.money(5)}
       </span>
-      <ul class="gate-labels" aria-hidden="true">
-        {GATES.map((g, i) => (
-          <li style={`--x: ${g * 100}%`}>{t.security.gates[i]}</li>
-        ))}
-      </ul>
     </div>
     <div class="wrap verdicts" aria-live="polite">
       {t.security.verdicts.map((v, i) => (
@@ -192,11 +221,17 @@ const START = 1; // a photo on a screen: the first try the page shows
     border-color: #ffffff;
   }
 
-  /* The gates scene: fixed height, positions in percent; the script draws it to the pixel. */
+  /*
+   * The gates scene: the terminal, four numbered gates and the bank on one line. Each gate says
+   * what it checks; a gate the coin has passed shows a tick, the one that stops it a cross, and
+   * those it never reaches dim. Across on a wide screen, down on a phone. The script measures the
+   * discs and draws the line and the coin between them.
+   */
   .gates {
+    --d: clamp(3.75rem, 5.2vw, 5rem);
+    --end: calc(var(--d) * 0.74);
     position: relative;
-    height: clamp(12rem, 18vw, 16.25rem);
-    margin-top: clamp(1.5rem, 4vw, 3rem);
+    margin-top: clamp(2.25rem, 4.5vw, 3.75rem);
   }
 
   .gates-svg {
@@ -205,95 +240,238 @@ const START = 1; // a photo on a screen: the first try the page shows
     width: 100%;
     height: 100%;
     overflow: visible;
+    pointer-events: none;
   }
 
   .gates-rail {
     fill: none;
     stroke: #ffffff30;
     stroke-width: 3px;
+    stroke-dasharray: 2 9;
+    stroke-linecap: round;
   }
 
   .gates-line {
     fill: none;
     stroke: #ffffff;
-    stroke-width: clamp(7px, 0.62vw, 9px);
+    stroke-width: clamp(6px, 0.55vw, 8px);
     stroke-linecap: round;
   }
 
-  .gate {
-    fill: none;
-    stroke: #7f89d6;
-    stroke-width: clamp(6px, 0.56vw, 8px);
-    stroke-linecap: round;
-  }
-
-  .gate.stop {
-    stroke: var(--coral);
-  }
-
-  .gates-coin {
-    position: absolute;
-    left: calc(29.9% - 34px);
-    top: 50%;
+  .nodes {
+    position: relative;
     display: grid;
-    place-items: center;
-    width: 3.125rem;
-    height: 3.125rem;
-    margin: -1.5625rem 0 0 -1.5625rem;
-    border-radius: 50%;
-    background: var(--sun);
-    color: var(--ink);
-    font-size: 1.125rem;
-    font-weight: 640;
-    letter-spacing: -0.03em;
-    white-space: nowrap;
-  }
-
-  :global(html.js) .gates-coin {
-    left: 0;
-  }
-
-  .gate-labels {
+    grid-template-columns: minmax(4.5rem, 0.7fr) repeat(4, minmax(0, 1fr)) minmax(4.5rem, 0.7fr);
+    gap: clamp(0.5rem, 1.5vw, 1.5rem);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .gate-labels li {
-    position: absolute;
-    left: var(--x);
-    top: calc(50% + clamp(4.5rem, 7vw, 5.5rem));
-    width: clamp(4.5rem, 14vw, 12.5rem);
-    margin-left: calc(clamp(4.5rem, 14vw, 12.5rem) / -2);
-    font-size: clamp(0.875rem, 0.8rem + 0.4vw, 1.1875rem);
-    font-weight: 450;
-    line-height: 1.3;
+  .node {
+    display: grid;
+    grid-template-rows: 1.25rem var(--d) auto auto;
+    justify-items: center;
+    align-content: start;
+    gap: 0.625rem;
     text-align: center;
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    color: #ffffff99;
+  }
+
+  .seat {
+    display: grid;
+    place-items: center;
+    width: var(--d);
+    height: var(--d);
+  }
+
+  .disc {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--d);
+    height: var(--d);
+    border: 3px solid #7f89d6;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--band1) 45%, var(--band2));
+    color: #c9cff8;
+    transition:
+      border-color 0.3s,
+      color 0.3s,
+      background-color 0.3s,
+      opacity 0.3s;
+  }
+
+  .end .disc {
+    width: var(--end);
+    height: var(--end);
+    border-width: 2px;
+    border-style: dashed;
+  }
+
+  .disc > :global(svg) {
+    width: 44%;
+    height: 44%;
+    stroke-width: 2;
+  }
+
+  .smile {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+  }
+
+  .smile circle {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  .mark {
+    position: absolute;
+    right: -0.375rem;
+    top: -0.375rem;
+    display: grid;
+    place-items: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: 50%;
+    transform: scale(0);
+    transition: transform 0.35s cubic-bezier(0.34, 1.6, 0.64, 1);
+  }
+
+  .mark > :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    stroke-width: 3.2;
+  }
+
+  .mark.yes {
+    background: var(--sun);
+    color: var(--ink);
+  }
+
+  .mark.no {
+    background: var(--coral);
+    color: #ffffff;
+  }
+
+  .name {
+    font-size: clamp(0.9375rem, 0.86rem + 0.35vw, 1.1875rem);
+    font-weight: 560;
+    line-height: 1.25;
+  }
+
+  .hint {
+    max-width: 13rem;
+    font-size: clamp(0.8125rem, 0.78rem + 0.15vw, 0.9375rem);
+    line-height: 1.35;
+    color: #ffffffb3;
+    text-wrap: balance;
+  }
+
+  /* States, set by the script as the coin goes (and by CSS alone without it, below). */
+  .node.is-pass .disc {
+    border-color: var(--sun);
+    color: var(--sun);
+  }
+
+  .node.is-pass .mark.yes,
+  .node.is-stop .mark.no {
+    transform: scale(1);
+  }
+
+  .node.is-stop .disc {
+    border-color: var(--coral);
+    color: var(--coral);
+    background: color-mix(in srgb, var(--coral) 16%, var(--band2));
+    transform: translateX(var(--shake, 0));
+  }
+
+  .node.is-missed :is(.disc, .name, .hint, .num) {
+    opacity: 0.42;
+  }
+
+  .bank.is-pass .disc {
+    border-style: solid;
+    background: var(--sun);
+    color: var(--ink);
+  }
+
+  .gates-coin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 3.125rem;
+    height: 3.125rem;
+    border-radius: 50%;
+    background: var(--sun);
+    box-shadow: 0 6px 16px -6px #0b103899;
+    color: var(--ink);
+    font-size: 1.0625rem;
+    font-weight: 640;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
   }
 
   .verdicts {
     min-height: 4.5rem;
-    margin-top: clamp(4.5rem, 7vw, 6rem);
+    margin-top: clamp(2.5rem, 5vw, 4rem);
   }
 
-  /* The narrowest phones: the names of the gates take turns on two rows. */
-  @media (max-width: 24rem) {
-    .gate-labels li {
-      width: 34vw;
-      margin-left: -17vw;
+  /* A phone: the same road, downwards, the words beside each disc. */
+  @media (max-width: 47.99rem) {
+    .gates {
+      --d: 3.5rem;
     }
 
-    .gate-labels li:last-child {
-      width: 30vw;
-      margin-left: -15vw;
+    .nodes {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.75rem;
     }
 
-    .gate-labels li:nth-child(even) {
-      top: calc(50% + 7.25rem);
+    .node {
+      grid-template: "seat num" auto "seat name" auto "seat hint" auto / var(--d) minmax(0, 1fr);
+      justify-items: start;
+      align-items: center;
+      column-gap: 1rem;
+      row-gap: 0.125rem;
+      text-align: left;
     }
 
-    .verdicts {
-      margin-top: 6.5rem;
+    .seat {
+      grid-area: seat;
+      align-self: center;
+    }
+
+    .num {
+      grid-area: num;
+      line-height: 1;
+    }
+
+    .num:empty {
+      display: none;
+    }
+
+    .name {
+      grid-area: name;
+    }
+
+    .hint {
+      grid-area: hint;
+      max-width: none;
     }
   }
 
